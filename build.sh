@@ -110,7 +110,7 @@ $VERIF@@PRELOAD_IMAGE@@
 <link rel="preload" as="font" type="font/woff2" href="assets/polices/archivo.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/polices/archivo-black.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/polices/baloo2.woff2" crossorigin>
-<meta name="theme-color" content="#15181b">
+<meta name="theme-color" content="#132c25">
 <link rel="canonical" href="$URL">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Benkashoes">
