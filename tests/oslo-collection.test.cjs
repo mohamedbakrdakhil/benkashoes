@@ -68,7 +68,8 @@ test('les liens directs Oslo gardent le coloris composé et les trois vraies vue
     ctx.couleur=c;
     const gallery=run('galerie(prod("oslo"),couleur)');
     const files=[...gallery.matchAll(/src="([^"]+)"/g)].map(m=>m[1]);
-    assert.deepEqual(files,['','-2','-3'].map(view=>'assets/oslo/'+c+view+'.jpg'));
+    assert.equal(run('productCard(prod("oslo"),couleur,0)').match(/src="([^"]+)"/)[1],files[0]);
+    assert.deepEqual(files,['-2','','-3'].map(view=>'assets/oslo/'+c+view+'.jpg'));
     for(const file of files)assert.ok(fs.existsSync(file),file);
     const sets=[...gallery.matchAll(/srcset="([^"]+)"/g)].flatMap(m=>m[1].split(',').map(item=>item.split(' ')[0]));
     assert.equal(sets.length,9);

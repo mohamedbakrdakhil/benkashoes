@@ -15,6 +15,9 @@
 .look-photo{position:relative;overflow:hidden;aspect-ratio:1.4;background:var(--surface-2)}
 .look-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 57%}
 .look-opus .look-photo img{object-position:center 62%}
+/* Les photos portées de l’Opus se présentent dans le même sens que l’AS.
+   Le zoom au survol utilise transform et se compose avec ce reflet. */
+.photo-miroir{scale:-1 1}
 .look-caption{display:flex;flex:1;flex-direction:column;padding:clamp(1rem,2vw,1.75rem)}
 .look-meta{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem;font:500 .8rem/1.35 var(--fu);color:var(--fg-soft)}
 .look-meta span:last-child{font-variant-numeric:tabular-nums;color:var(--fg);white-space:nowrap}

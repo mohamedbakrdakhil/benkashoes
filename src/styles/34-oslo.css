@@ -50,7 +50,7 @@
     grid-template-columns:repeat(2,minmax(0,1fr));
     align-items:stretch;
   }
-  .look-oslo .look-photo,.home-oslo .home-signature-photo {aspect-ratio:1.18}
+  .look-oslo .look-photo,.home-oslo .home-signature-photo {width:100%;min-width:0;aspect-ratio:1.18}
   .look-oslo .look-caption,.home-oslo .home-signature-caption {justify-content:center;padding:12px}
   .look-oslo .look-meta {flex-wrap:wrap;align-items:center;gap:2px 7px}
   .look-oslo .look-caption h2 {margin:.32rem 0 .15rem}
