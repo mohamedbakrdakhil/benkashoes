@@ -149,6 +149,28 @@ for (const destination of ['', 'public']) {
     }
   });
 
+  test(`${label} : seule la première photo de la campagne est préchargée sur l’accueil`, () => {
+    for (const page of pagesFor(destination)) {
+      const preloads = page.elements.filter(({tag, attrs}) =>
+        tag === 'link' && attrs.rel === 'preload' && attrs.as === 'image');
+      const sources = page.elements.filter(({tag, attrs}) =>
+        tag === 'source' && attrs.srcset?.includes('/assets/campagne/'));
+      if (page.route !== '/') {
+        assert.equal(preloads.length, 0, page.route);
+        assert.equal(sources.length, 0, page.route);
+        continue;
+      }
+      assert.equal(sources.length, 3);
+      assert.equal(preloads.length, 1);
+      const preload = preloads[0].attrs;
+      assert.equal(preload.type, 'image/webp');
+      assert.equal(preload.fetchpriority, 'high');
+      assert.equal(preload.imagesrcset, sources[0].attrs.srcset);
+      assert.equal(preload.imagesizes, sources[0].attrs.sizes);
+      assert.equal(new Set(sources.map(({attrs}) => attrs.srcset)).size, 3);
+    }
+  });
+
   test(`${label} : la CSP scelle les scripts réellement livrés après réécriture des URL`, () => {
     for (const page of pagesFor(destination)) {
       const policy = page.elements.find(el => el.tag === 'meta' && el.attrs['http-equiv']?.toLowerCase() === 'content-security-policy');

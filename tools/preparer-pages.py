@@ -21,6 +21,16 @@ PAGES={
 def absolute_assets(content):
     return re.sub(r'(?<![/\w-])assets/', '/assets/', content)
 
+def home_image_preload(body):
+    """Reprend les candidats de la première photo pour télécharger le même fichier que <picture>."""
+    picture = re.search(r'<picture\b[^>]*>(.*?)</picture>', body, re.S)
+    source = re.search(r'<source\b([^>]*)>', picture[1]) if picture else None
+    attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', source[1])) if source else {}
+    if attrs.get('type') != 'image/webp' or not attrs.get('srcset') or not attrs.get('sizes'):
+        raise ValueError("La première photo de l'accueil doit fournir un srcset WebP et son attribut sizes.")
+    return (f'<link rel="preload" as="image" type="image/webp" imagesrcset="{attrs["srcset"]}" '
+            f'imagesizes="{attrs["sizes"]}" fetchpriority="high">')
+
 def schema_for(source,route,url,title,description):
     graph=[]
     for item in source.get('@graph',[]):
@@ -47,8 +57,7 @@ def main():
             page=re.sub(r'(<meta '+key+r' content=")[^"]*(")',lambda m:m[1]+html.escape(val,quote=True)+m[2],page,count=1)
         page=re.sub(r'<link rel="canonical" href="[^"]*">','<link rel="canonical" href="'+origin+path+'">',page,count=1)
         page=re.sub(r'<script type="application/ld\+json">.*?</script>',lambda m:'<script type="application/ld+json">'+schema_for(seo,route,origin+path,title,desc)+'</script>',page,count=1,flags=re.S)
-        page=re.sub(r'<link rel="preload" as="image"[^>]*>','',page)
-        # The priority image is already explicit in each page; no obsolete preload.
+        page=page.replace('@@PRELOAD_IMAGE@@',home_image_preload(body) if route=='home' else '')
         page=absolute_assets(page)
         out=Path(path)/'index.html';out.parent.mkdir(parents=True,exist_ok=True);out.write_text(page)
         minifier(str(out))

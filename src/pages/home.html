@@ -1,21 +1,52 @@
-<section class="maison-cover" aria-labelledby="home-title">
-  <div class="maison-cover-copy">
-    <p class="maison-cover-location">Maison Benka <span aria-hidden="true">/</span> Fès, Maroc</p>
-    <h1 id="home-title">Les mules <br><em>de Fès.</em></h1>
-    <p class="maison-cover-intro">La boucle carrée d’Oslo rejoint la bride ajourée de l’Opus et les clous argentés de l’AS by BENKA. Découvrez les trois modèles de la maison.</p>
-    <div class="maison-cover-actions">
-      <a href="/collection/">Voir la collection <span aria-hidden="true">↗</span></a>
-      <a href="/showroom/">Visiter le showroom <span aria-hidden="true">↗</span></a>
+<section class="campagne" id="home-carousel" aria-labelledby="home-title" aria-roledescription="carrousel">
+  <div class="campagne-interieur">
+    <div class="campagne-texte">
+      <p class="campagne-lieu">Maison Benka <span aria-hidden="true">/</span> Fès, Maroc</p>
+      <h1 id="home-title">L’Opus <em>en studio.</em></h1>
+      <p class="campagne-intro">Une bride ajourée, un talon ouvert. Le mocassin-mule de Fès se décline en huit coloris.</p>
+      <div class="campagne-liens">
+        <a class="campagne-boutique" href="/collection/">Voir la collection <span aria-hidden="true">↗</span></a>
+        <a class="campagne-showroom" href="/showroom/">Visiter le showroom</a>
+      </div>
+    </div>
+    <div class="campagne-photos" id="campagne-photos" data-carousel-track tabindex="0" role="group" aria-label="Photographies de la campagne Opus">
+      <figure class="campagne-photo" data-carousel-slide aria-label="1 sur 3, Portrait avec l’Opus">
+        <picture>
+          <source type="image/webp" srcset="/assets/campagne/opus-portrait-640.webp 640w, /assets/campagne/opus-portrait-960.webp 960w, /assets/campagne/opus-portrait-1440.webp 1440w" sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1160px) 42vw, 490px">
+          <img src="/assets/campagne/opus-portrait-960.jpg" width="960" height="1440" alt="Une femme tient une mule Opus devant son œil. La bride et le marquage Benka sont visibles." fetchpriority="high" decoding="async">
+        </picture>
+        <figcaption><a href="/collection/#modeles">Voir les coloris <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+      <figure class="campagne-photo" data-carousel-slide aria-label="2 sur 3, L’Opus au porté">
+        <picture>
+          <source type="image/webp" srcset="/assets/campagne/opus-gris-porte-640.webp 640w, /assets/campagne/opus-gris-porte-960.webp 960w, /assets/campagne/opus-gris-porte-1440.webp 1440w" sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1160px) 42vw, 490px">
+          <img src="/assets/campagne/opus-gris-porte-960.jpg" width="960" height="1440" alt="Assise sur un tabouret en bois, une femme en jean porte des mules Opus grises." loading="lazy" decoding="async">
+        </picture>
+        <figcaption><a href="/collection/#opus-gris">Voir l’Opus Gris <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+      <figure class="campagne-photo" data-carousel-slide aria-label="3 sur 3, La paire en bordeaux">
+        <picture>
+          <source type="image/webp" srcset="/assets/campagne/opus-bordeaux-640.webp 640w, /assets/campagne/opus-bordeaux-960.webp 960w, /assets/campagne/opus-bordeaux-1440.webp 1440w" sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1160px) 42vw, 490px">
+          <img src="/assets/campagne/opus-bordeaux-960.jpg" width="960" height="1440" alt="Une femme présente deux mules Opus bordeaux de face, les deux brides tournées vers l’objectif." loading="lazy" decoding="async">
+        </picture>
+        <figcaption><a href="/collection/#opus-burgundy">Voir l’Opus Burgundy <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+    </div>
+    <div class="campagne-commandes" data-carousel-controls hidden>
+      <div class="campagne-miniatures" role="group" aria-label="Choisir une photo">
+        <button type="button" data-carousel-to="0" aria-label="Afficher la photo 1 – Portrait" aria-controls="campagne-photos" aria-pressed="true"><img src="/assets/campagne/opus-portrait-apercu.webp" width="112" height="168" alt="" decoding="async"></button>
+        <button type="button" data-carousel-to="1" aria-label="Afficher la photo 2 – Gris porté" aria-controls="campagne-photos" aria-pressed="false"><img src="/assets/campagne/opus-gris-porte-apercu.webp" width="112" height="168" alt="" decoding="async"></button>
+        <button type="button" data-carousel-to="2" aria-label="Afficher la photo 3 – Paire bordeaux" aria-controls="campagne-photos" aria-pressed="false"><img src="/assets/campagne/opus-bordeaux-apercu.webp" width="112" height="168" alt="" decoding="async"></button>
+      </div>
+      <div class="campagne-pagination">
+        <button type="button" data-carousel-prev aria-controls="campagne-photos" aria-label="Photo précédente"><span aria-hidden="true">←</span></button>
+        <span class="campagne-compteur" aria-live="polite" aria-atomic="true"><span class="sr-only">Photo </span><b data-carousel-current>01</b><span aria-hidden="true"> / </span><span class="sr-only"> sur </span>03</span>
+        <button type="button" data-carousel-next aria-controls="campagne-photos" aria-label="Photo suivante"><span aria-hidden="true">→</span></button>
+      </div>
     </div>
   </div>
-  <a class="maison-cover-photo" href="/collection/#opus-beige" aria-label="Découvrir l’Opus Beige porté sur la photo">
-    <picture>
-      <source type="image/webp" srcset="/assets/produits/opus-beige-5-480.webp 480w, /assets/produits/opus-beige-5-640.webp 640w, /assets/produits/opus-beige-5-960.webp 960w" sizes="(min-width: 761px) 52vw, 100vw">
-      <img src="/assets/produits/opus-beige-5-960.jpg" width="960" height="1280" alt="L’Opus Beige porté avec un jean bleu devant une boîte Benka." fetchpriority="high" decoding="async">
-    </picture>
-    <span class="maison-cover-caption">Sur la photo <strong>Opus Beige</strong> <i aria-hidden="true">↗</i></span>
-  </a>
 </section>
+<script defer src="/assets/js/carrousel-accueil.js"></script>
 
 <section class="home-showroom" aria-labelledby="home-showroom-title">
   <div class="home-container home-showroom-inner">
