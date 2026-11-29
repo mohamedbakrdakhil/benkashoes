@@ -97,7 +97,7 @@ function productCard(p,c,i){
     const packPrice=p.id==='opus'&&priceOf(p)===279?699:p.id==='as'&&priceOf(p)===299?799:0;
     const ticket=!out&&packPrice?`<span class="bf-card-ticket" aria-hidden="true"><span>BLACK FRIDAY</span><b>TRIO · ${packPrice} DH</b></span>`:'';
     return `<button class="card" data-act="open" data-id="${p.id}" data-c="${c}">
-      <div class="card-art">${ruban}${visuel(p,c)}${ticket}<span class="card-discover">Découvrir</span></div>
+      <div class="card-art">${ruban}${visuel(p,c,false,p.ordreGalerie?.[0])}${ticket}<span class="card-discover">Découvrir</span></div>
       <div><div class="card-name"><h3>${p.name} <span>${colorName(p,c)}</span></h3><span class="p num">${prixModeleHTML(p)}</span></div>
       <div class="card-meta"><span>${out?'Actuellement épuisé':sizesOf(p).filter((s,i)=>stockCol(p,c,i)>0).join(' · ')+' EU'}</span><span class="dots"><i style="background:linear-gradient(135deg,${COLORS[c].c},${COLORS[c].d})"></i></span></div><span class="card-choose">${out?'Voir les autres coloris':'Choisir ma pointure'} <b aria-hidden="true">↗</b></span></div>
     </button>`;}
