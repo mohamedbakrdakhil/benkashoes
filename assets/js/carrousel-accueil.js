@@ -4,6 +4,7 @@
   const track = carousel.querySelector('[data-carousel-track]');
   const controls = carousel.querySelector('[data-carousel-controls]');
   const current = carousel.querySelector('[data-carousel-current]');
+  const playback = carousel.querySelector('[data-carousel-playback]');
   const previous = carousel.querySelector('[data-carousel-prev]');
   const next = carousel.querySelector('[data-carousel-next]');
   const thumbnails = controls.querySelectorAll('[data-carousel-to]');
@@ -13,6 +14,27 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let visible = -1;
   let target = null;
+  let playing = Boolean(playback) && !reducedMotion.matches;
+  let onScreen = !window.IntersectionObserver;
+  let pointerHeld = false;
+  let hovering = false;
+  let timer;
+
+  function schedule() {
+    window.clearTimeout(timer);
+    if (!playing || !onScreen || document.hidden || pointerHeld || hovering) return;
+    timer = window.setTimeout(() => move(1), 5000);
+  }
+
+  function setPlayback(enabled) {
+    playing = enabled;
+    const label = enabled ? 'Mettre le diaporama en pause' : 'Lancer le diaporama';
+    playback.setAttribute('aria-label', label);
+    playback.title = label;
+    playback.toggleAttribute('data-paused', !enabled);
+    current.parentElement.setAttribute('aria-live', enabled ? 'off' : 'polite');
+    schedule();
+  }
 
   function sync() {
     const width = track.clientWidth;
@@ -35,11 +57,15 @@
   function goTo(index) {
     target = (index + slides.length) % slides.length;
     const wrap = Math.abs(target - visible) > 1;
+    if (wrap && !reducedMotion.matches && track.animate) {
+      track.animate([{opacity: .4}, {opacity: 1}], {duration: 320, easing: 'ease-out'});
+    }
     track.scrollTo({
       left: target * track.clientWidth,
       behavior: reducedMotion.matches || wrap ? 'instant' : 'smooth'
     });
     sync();
+    schedule();
   }
 
   // Une seconde pression pendant l'animation part de la photo demandée.
@@ -64,11 +90,48 @@
   track.addEventListener('keydown', navigateWithKeyboard);
   controls.addEventListener('keydown', navigateWithKeyboard);
 
-  function releaseTarget() { target = null; }
-  track.addEventListener('pointerdown', releaseTarget, {passive: true});
-  track.addEventListener('wheel', releaseTarget, {passive: true});
+  track.addEventListener('pointerdown', () => {
+    target = null;
+    pointerHeld = true;
+    schedule();
+  }, {passive: true});
+  function releasePointer() {
+    if (!pointerHeld) return;
+    pointerHeld = false;
+    schedule();
+  }
+  window.addEventListener('pointerup', releasePointer, {passive: true});
+  window.addEventListener('pointercancel', releasePointer, {passive: true});
+  track.addEventListener('wheel', () => { target = null; schedule(); }, {passive: true});
   track.addEventListener('scroll', sync, {passive: true});
   window.addEventListener('resize', sync);
   sync();
   controls.hidden = false;
+  if (!playback) return;
+
+  playback.addEventListener('click', () => setPlayback(!playing));
+  carousel.addEventListener('focusin', event => {
+    if (event.target !== playback && event.target.matches(':focus-visible')) setPlayback(false);
+  });
+  track.addEventListener('pointerenter', event => {
+    hovering = event.pointerType === 'mouse';
+    schedule();
+  });
+  track.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+  document.addEventListener('visibilitychange', () => {
+    pointerHeld = false;
+    schedule();
+  });
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) setPlayback(false);
+  });
+  if (window.IntersectionObserver) {
+    const observer = new window.IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting && entry.intersectionRatio >= .15;
+      schedule();
+    }, {threshold: .15});
+    observer.observe(track);
+  }
+  playback.hidden = false;
+  setPlayback(playing);
 })();

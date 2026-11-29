@@ -11,11 +11,17 @@ function packDestination(mode,cart){
 }
 function goPackCollection(){
   const target=packDestination(S.packMode,S.cart);
-  if(S.panel)fermerPanneau();
   const section=document.querySelector(target);
   if(!section){location.assign('/collection/'+target);return;}
-  section?.scrollIntoView({behavior:MOTION?'smooth':'auto',block:'start'});
-  if(section){section.setAttribute('tabindex','-1');section.focus({preventScroll:true});}
+  if(location.hash!==target){
+    // Éviter le retour à l’ancienne fiche pendant la navigation vers la suivante.
+    if(S.panel)fermerPanneau(false);
+    location.hash=target;
+    return;
+  }
+  if(S.panel)fermerPanneau();
+  section.scrollIntoView({behavior:MOTION?'smooth':'auto',block:'start'});
+  section.focus({preventScroll:true});
 }
 function startPack(mode){
   if(!['opus','as','mixte'].includes(mode))return;

@@ -69,6 +69,26 @@ for (const destination of ['', 'public']) {
     lacks(aide, ['grid', 'as-grid', 'packs', 'visite', 'anatfig']);
   });
 
+  test(`${label} : chaque modèle de la Collection mène à ses coloris et chaque pack à un modèle éligible`, () => {
+    const page = documentFor(PAGES.find(page => page.route === '/collection/'), destination);
+    const links = page.elements.filter(({tag}) => tag === 'a').map(({attrs}) => attrs);
+    const cards = links.filter(attrs => (attrs.class || '').split(/\s+/).includes('look-card'));
+    const models = ['#oslo', '#as-by-benka', '#modeles'];
+    assert.deepEqual(cards.map(card => new URL(card.href, ORIGIN + page.route).hash), models);
+    assert.ok(cards.every(card => card['data-act'] !== 'open'), 'Une carte doit ouvrir les coloris du modèle');
+
+    const families = page.elements.filter(({attrs}) => 'data-family' in attrs);
+    assert.deepEqual(families.map(({attrs}) => attrs['data-family']).sort(), ['as', 'opus', 'oslo']);
+    assert.ok(families.every(({attrs}) => !('data-active' in attrs)), 'Les grilles sont fermées dans le HTML initial');
+    assert.ok(page.ids.has('collection'));
+    assert.ok(links.some(link => new URL(link.href, ORIGIN + page.route).hash === '#collection'));
+    const packs = links.filter(link => link['data-act'] === 'pack-start');
+    assert.deepEqual(packs.map(link => link['data-pack']).sort(), ['as', 'mixte', 'opus']);
+    for (const pack of packs) {
+      assert.equal(new URL(pack.href, ORIGIN + page.route).hash, pack['data-pack'] === 'opus' ? '#modeles' : '#as-by-benka');
+    }
+  });
+
   test(`${label} : chaque page a son titre, son URL canonique et une structure accessible complète`, () => {
     const titles = new Set();
     for (const page of pagesFor(destination)) {

@@ -9,28 +9,31 @@
         <a class="campagne-showroom" href="/showroom/">Visiter le showroom</a>
       </div>
     </div>
-    <div class="campagne-photos" id="campagne-photos" data-carousel-track tabindex="0" role="group" aria-label="Photographies de la campagne Opus">
-      <figure class="campagne-photo" data-carousel-slide aria-label="1 sur 3, Portrait avec l’Opus">
-        <picture>
-          <source type="image/webp" srcset="/assets/campagne/opus-portrait-640.webp 640w, /assets/campagne/opus-portrait-960.webp 960w, /assets/campagne/opus-portrait-1440.webp 1440w" sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1160px) 42vw, 490px">
-          <img src="/assets/campagne/opus-portrait-960.jpg" width="960" height="1440" alt="Une femme tient une mule Opus devant son œil. La bride et le marquage Benka sont visibles." fetchpriority="high" decoding="async">
-        </picture>
-        <figcaption><a href="/collection/#modeles">Voir les coloris <span aria-hidden="true">↗</span></a></figcaption>
-      </figure>
-      <figure class="campagne-photo" data-carousel-slide aria-label="2 sur 3, L’Opus au porté">
-        <picture>
-          <source type="image/webp" srcset="/assets/campagne/opus-gris-porte-640.webp 640w, /assets/campagne/opus-gris-porte-960.webp 960w, /assets/campagne/opus-gris-porte-1440.webp 1440w" sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1160px) 42vw, 490px">
-          <img src="/assets/campagne/opus-gris-porte-960.jpg" width="960" height="1440" alt="Assise sur un tabouret en bois, une femme en jean porte des mules Opus grises." loading="lazy" decoding="async">
-        </picture>
-        <figcaption><a href="/collection/#opus-gris">Voir l’Opus Gris <span aria-hidden="true">↗</span></a></figcaption>
-      </figure>
-      <figure class="campagne-photo" data-carousel-slide aria-label="3 sur 3, La paire en bordeaux">
-        <picture>
-          <source type="image/webp" srcset="/assets/campagne/opus-bordeaux-640.webp 640w, /assets/campagne/opus-bordeaux-960.webp 960w, /assets/campagne/opus-bordeaux-1440.webp 1440w" sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1160px) 42vw, 490px">
-          <img src="/assets/campagne/opus-bordeaux-960.jpg" width="960" height="1440" alt="Une femme présente deux mules Opus bordeaux de face, les deux brides tournées vers l’objectif." loading="lazy" decoding="async">
-        </picture>
-        <figcaption><a href="/collection/#opus-burgundy">Voir l’Opus Burgundy <span aria-hidden="true">↗</span></a></figcaption>
-      </figure>
+    <div class="campagne-galerie">
+      <button class="campagne-lecture" data-carousel-playback type="button" aria-label="Mettre le diaporama en pause" title="Mettre le diaporama en pause" aria-controls="campagne-photos" hidden><span aria-hidden="true"></span></button>
+      <div class="campagne-photos" id="campagne-photos" data-carousel-track tabindex="0" role="group" aria-label="Photographies de la campagne Opus">
+        <figure class="campagne-photo" data-carousel-slide aria-label="1 sur 3, Portrait avec l’Opus">
+          <picture>
+            <source type="image/webp" srcset="/assets/campagne/opus-portrait-640.webp 640w, /assets/campagne/opus-portrait-960.webp 960w, /assets/campagne/opus-portrait-1440.webp 1440w" sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1160px) 42vw, 490px">
+            <img src="/assets/campagne/opus-portrait-960.jpg" width="960" height="1440" alt="Une femme tient une mule Opus devant son œil. La bride et le marquage Benka sont visibles." fetchpriority="high" decoding="async">
+          </picture>
+          <figcaption><a href="/collection/#modeles">Voir les coloris <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <figure class="campagne-photo" data-carousel-slide aria-label="2 sur 3, L’Opus au porté">
+          <picture>
+            <source type="image/webp" srcset="/assets/campagne/opus-gris-porte-640.webp 640w, /assets/campagne/opus-gris-porte-960.webp 960w, /assets/campagne/opus-gris-porte-1440.webp 1440w" sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1160px) 42vw, 490px">
+            <img src="/assets/campagne/opus-gris-porte-960.jpg" width="960" height="1440" alt="Assise sur un tabouret en bois, une femme en jean porte des mules Opus grises." loading="lazy" decoding="async">
+          </picture>
+          <figcaption><a href="/collection/#opus-gris">Voir l’Opus Gris <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <figure class="campagne-photo" data-carousel-slide aria-label="3 sur 3, La paire en bordeaux">
+          <picture>
+            <source type="image/webp" srcset="/assets/campagne/opus-bordeaux-640.webp 640w, /assets/campagne/opus-bordeaux-960.webp 960w, /assets/campagne/opus-bordeaux-1440.webp 1440w" sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1160px) 42vw, 490px">
+            <img src="/assets/campagne/opus-bordeaux-960.jpg" width="960" height="1440" alt="Une femme présente deux mules Opus bordeaux de face, les deux brides tournées vers l’objectif." loading="lazy" decoding="async">
+          </picture>
+          <figcaption><a href="/collection/#opus-burgundy">Voir l’Opus Burgundy <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+      </div>
     </div>
     <div class="campagne-commandes" data-carousel-controls hidden>
       <div class="campagne-miniatures" role="group" aria-label="Choisir une photo">
@@ -40,13 +43,13 @@
       </div>
       <div class="campagne-pagination">
         <button type="button" data-carousel-prev aria-controls="campagne-photos" aria-label="Photo précédente"><span aria-hidden="true">←</span></button>
-        <span class="campagne-compteur" aria-live="polite" aria-atomic="true"><span class="sr-only">Photo </span><b data-carousel-current>01</b><span aria-hidden="true"> / </span><span class="sr-only"> sur </span>03</span>
+        <span class="campagne-compteur" aria-live="off" aria-atomic="true"><span class="sr-only">Photo </span><b data-carousel-current>01</b><span aria-hidden="true"> / </span><span class="sr-only"> sur </span>03</span>
         <button type="button" data-carousel-next aria-controls="campagne-photos" aria-label="Photo suivante"><span aria-hidden="true">→</span></button>
       </div>
     </div>
   </div>
 </section>
-<script defer src="/assets/js/carrousel-accueil.js"></script>
+<script defer src="/assets/js/carrousel-accueil.js?v=2"></script>
 
 <section class="home-showroom" aria-labelledby="home-showroom-title">
   <div class="home-container home-showroom-inner">

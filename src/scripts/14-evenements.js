@@ -375,9 +375,9 @@ document.addEventListener('keydown',e=>{
     else if(!e.shiftKey&&document.activeElement===dernier){e.preventDefault();premier?.focus();}
   }
 });
-function fermerPanneau(){
+function fermerPanneau(effacerLien=true){
   if(S.panel==='cart'&&S.step===2&&$('#f_name'))S.form=readForm();
-  S.panel=null;S.manual=null;draw();if(depuisLien())poserLien('');
+  S.panel=null;S.manual=null;draw();if(effacerLien&&depuisLien())poserLien('');
 }
 /* ───────── l'adresse désigne une fiche ─────────
 
@@ -419,6 +419,22 @@ function poserLien(h){
     }
     return;
   }
+  if(/^\/collection(?:\/index\.html|\/)?$/.test(location.pathname)){
+    const fiche=depuisLien();
+    if(h){
+      if(location.hash===h)return;
+      if(fiche)history.replaceState(history.state,'',h);
+      else history.pushState({benkaFicheCollection:true},'',h);
+    }else if(history.state?.benkaFicheCollection){
+      history.back();
+    }else if(fiche){
+      // Une fiche ouverte depuis un favori retrouve la palette de son modèle.
+      history.replaceState(null,'',ancreModele(fiche.id));
+      const card=document.querySelector('[data-family][data-active] [data-c="'+fiche.c+'"]');
+      card?.focus();
+    }
+    return;
+  }
   if((location.hash||'')===h)return;
   lienInterne=true;
   if(h)location.hash=h;
@@ -433,7 +449,17 @@ addEventListener('hashchange',()=>{
   const admin=location.hash==='#admin';
   const fiche=depuisLien();
   if(fiche){S.sheet=fiche;S.tab='fiche';S.panel='sheet';draw();ancienAdmin=admin;return;}
+  const previousModel=document.body.dataset.collectionModel;
   S.panel=null;draw();
+  if($('#collection')&&previousModel!==document.body.dataset.collectionModel){
+    // Quand la cible était masquée, le saut d’ancre du navigateur peut
+    // précéder le changement de vue. Replacer le contenu puis le focus.
+    const target=document.getElementById(location.hash.slice(1))||$('#collection');
+    target.scrollIntoView({block:'start',behavior:'instant'});
+    const focus=target.id==='collection'&&previousModel
+      ? target.querySelector('a[href="'+ancreModele(previousModel)+'"]') : target;
+    focus?.focus({preventScroll:true});
+  }
   if(admin||ancienAdmin)window.scrollTo(0,0);
   ancienAdmin=admin;
 });
