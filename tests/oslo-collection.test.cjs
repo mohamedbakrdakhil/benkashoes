@@ -94,6 +94,32 @@ test('Oslo : seules les pointures et le prix confirmés par le service ouvrent l
   assert.equal(run('cartSub()'),897);
 });
 
+test('pendant la composition, la fiche AS affiche uniquement le trio choisi avec Oslo',()=>{
+  const {ctx,run}=storefront();
+  for(const file of ['08-panier','19-parcours-packs'])run(fs.readFileSync('src/scripts/'+file+'.js','utf8'));
+  run('S.sheet={id:"as",c:"noir",s:39};');
+  for(const [pack,second,prix,nom] of [
+    ['oslo-as','as',799,'Trio Oslo + 2 AS'],
+    ['oslo-mixte','opus',749,'Trio Oslo + AS + Opus']
+  ]){
+    ctx.pack=pack;
+    run('S.packMode=pack;S.cart=[{id:"oslo",c:"noir",s:36,q:1}]');
+    for(const step of [2,3]){
+      const fiche=run('sheetHTML()');
+      const offre=fiche.match(/<div class="sheet-offer">([\s\S]*?)<\/div>/)[1];
+      assert.ok(offre.includes(nom));
+      assert.ok(offre.includes('<strong>'+prix+' DH</strong>'));
+      assert.ok(offre.includes('Livraison offerte au Maroc.'));
+      assert.doesNotMatch(offre,/Ou composez|Le trio Black Friday · AS/);
+      assert.ok(fiche.includes('paire '+step+'/3'));
+      ctx.second=second;
+      if(step===2)run('S.cart.push({id:second,c:second==="as"?"camel":"beige",s:39,q:1})');
+    }
+  }
+  run('S.packMode=null');
+  assert.match(run('sheetHTML()'),/Le trio Black Friday · AS by BENKA/);
+});
+
 test('les liens directs Oslo gardent le coloris composé et les trois vraies vues de chaque variante',()=>{
   const {ctx,run}=storefront();
   const events=fs.readFileSync('src/scripts/14-evenements.js','utf8');
