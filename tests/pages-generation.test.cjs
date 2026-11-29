@@ -83,9 +83,9 @@ for (const destination of ['', 'public']) {
     assert.ok(page.ids.has('collection'));
     assert.ok(links.some(link => new URL(link.href, ORIGIN + page.route).hash === '#collection'));
     const packs = links.filter(link => link['data-act'] === 'pack-start');
-    assert.deepEqual(packs.map(link => link['data-pack']).sort(), ['as', 'mixte', 'opus']);
+    assert.deepEqual(packs.map(link => link['data-pack']).sort(), ['as', 'mixte', 'opus', 'oslo-as', 'oslo-mixte']);
     for (const pack of packs) {
-      assert.equal(new URL(pack.href, ORIGIN + page.route).hash, pack['data-pack'] === 'opus' ? '#modeles' : '#as-by-benka');
+      assert.equal(new URL(pack.href, ORIGIN + page.route).hash, pack['data-pack'].startsWith('oslo-') ? '#oslo' : pack['data-pack'] === 'opus' ? '#modeles' : '#as-by-benka');
     }
   });
 

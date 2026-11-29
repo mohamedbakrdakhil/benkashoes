@@ -49,10 +49,11 @@ test('un lien invalide est refusé en bloc sans modifier le panier',()=>{
     env.run('importerTrio()');assert.equal(env.state.cart,old);
   }
 });
-test('les trois tarifs et les prix hors pack viennent du même calcul que le panier',()=>{
+test('les tarifs des cinq packs et les prix hors pack viennent du même calcul que le panier',()=>{
   const env=boutique();
   for(const [composition,prix] of [['as-noir-37,as-camel-39,as-noir-37',799],['opus-beige-37,opus-tabac-38,opus-beige-39',699],
-    ['as-noir-37,opus-beige-38,as-noir-39',749],['opus-beige-37,opus-tabac-38,as-noir-39',749],['as-noir-37,opus-beige-38',578]]){
+    ['as-noir-37,opus-beige-38,as-noir-39',749],['opus-beige-37,opus-tabac-38,as-noir-39',749],['as-noir-37,opus-beige-38',578],['oslo-bleu-marine-36,as-noir-38,as-camel-39',799],
+    ['as-noir-38,opus-beige-39,oslo-tabac-40',749],['oslo-beige-36,oslo-tabac-40,as-camel-39',897]]){
     visite(env,'#trio=v1.'+composition);
     assert.match(env.element.innerHTML,new RegExp('>'+prix+' DH<'));
   }
@@ -85,4 +86,22 @@ test('stock de deux paires identiques revérifié au clic, pointure modifiable a
   env.events.change({target:{closest:()=>field}});
   env.run('importerTrio()');
   assert.deepEqual(JSON.parse(env.storage.get('benkashoes.cart')),[ligne('as','camel',37),ligne('as','camel',38)]);
+});
+
+test('un trio Oslo partagé retrouve le coloris, les pointures et le prix au panier après contrôle de disponibilité',()=>{
+  const env=boutique();
+  const cart=[ligne('oslo','bleu-marine',36),ligne('as','camel',39),ligne('opus','beige',39)];
+  env.state.cart=cart;
+  const hash=new URL(env.run('lienPartageTrio()')).hash;
+  assert.equal(hash,'#trio=v1.oslo-bleu-marine-36,as-camel-39,opus-beige-39');
+  assert.equal(env.run("decoderTrio('#trio=v1.oslo-bleu-marine-41')"),null);
+  env.state.cart=[];
+  visite(env,hash);
+  env.run('importerTrio()');
+  assert.equal(env.state.cart.length,0);
+  env.state.prixOsloConfirme=299;
+  env.run('importerTrio()');
+  assert.deepEqual(JSON.parse(JSON.stringify(env.state.cart)),cart);
+  assert.equal(env.state.packMode,'oslo-mixte');
+  assert.equal(env.run('cartPricing().sub'),749);
 });

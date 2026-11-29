@@ -4,7 +4,7 @@ function encoderTrio(lignes){
   if(!Array.isArray(lignes)||!lignes.length||lignes.length>3)return null;
   for(const ligne of lignes){
     const p=ligne&&prod(ligne.id);
-    if(!p||!['as','opus'].includes(p.id)||!p.colors.includes(ligne.c)||!SIZES.includes(ligne.s)
+    if(!p||!p.colors.includes(ligne.c)||!sizesOf(p).includes(ligne.s)
       ||!Number.isInteger(ligne.q)||ligne.q<1||paires.length+ligne.q>3)return null;
     for(let i=0;i<ligne.q;i++)paires.push([p.id,ligne.c,ligne.s].join('-'));
   }
@@ -16,10 +16,11 @@ function decoderTrio(hash){
   if(refs.length>3)return null;
   const paires=[];
   for(const ref of refs){
-    const parts=/^(opus|as)-([a-z]+)-(\d{2})$/.exec(ref);
+    const parts=/^(opus|as|oslo)-([a-z]+(?:-[a-z]+)*)-(\d{2})$/.exec(ref);
     if(!parts)return null;
     const [,id,c,taille]=parts,s=Number(taille);
-    if(!prod(id)?.colors.includes(c)||!SIZES.includes(s))return null;
+    const p=prod(id);
+    if(!p?.colors.includes(c)||!sizesOf(p).includes(s))return null;
     paires.push({id,c,s,q:1});
   }
   return paires;
@@ -34,7 +35,7 @@ function actionsPartageTrio(){
   const url=lienPartageTrio();
   if(!url)return '';
   const whatsapp='https://wa.me/?text='+encodeURIComponent('Ma sélection Benka Shoes\n'+url);
-  return `<details class="trio-share"><summary>Partager mon trio <span aria-hidden="true">↗</span></summary>
+  return `<details class="trio-share"><summary>Partager ma sélection <span aria-hidden="true">↗</span></summary>
     <div class="trio-share-body"><p>Envoyez les modèles et les pointures de votre sélection.</p>
     <div class="trio-share-options"><a href="${att(whatsapp)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
     <button type="button" data-trio-action="copy">Copier le lien</button>
@@ -51,12 +52,15 @@ function lignesTrio(paires){
   return lignes;
 }
 function trioDisponible(lignes){
-  return lignes.every(ligne=>stockCol(prod(ligne.id),ligne.c,SIZES.indexOf(ligne.s))>=ligne.q);
+  return lignes.every(ligne=>{
+    const p=prod(ligne.id);
+    return commandable(p)&&stockCol(p,ligne.c,sizesOf(p).indexOf(ligne.s))>=ligne.q;
+  });
 }
 function cartePairePartagee(paire,index){
-  const p=prod(paire.id),coloris=COLORS[paire.c].n;
-  const couleurs=p.colors.map(c=>`<option value="${c}"${c===paire.c?' selected':''}>${esc(COLORS[c].n)}</option>`).join('');
-  const tailles=SIZES.map((taille,n)=>{
+  const p=prod(paire.id),coloris=colorName(p,paire.c);
+  const couleurs=p.colors.map(c=>`<option value="${c}"${c===paire.c?' selected':''}>${esc(colorName(p,c))}</option>`).join('');
+  const tailles=sizesOf(p).map((taille,n)=>{
     const dispo=stockCol(p,paire.c,n)>0;
     return `<option value="${taille}"${taille===paire.s?' selected':''}${dispo?'':' disabled'}>${taille}${dispo?'':' · épuisée'}</option>`;
   }).join('');
@@ -76,18 +80,21 @@ function afficherTrioPartage(){
   const recu=S.trioRecu;
   let html;
   if(!recu.paires?.length){
-    html=`<h2 id="shared-trio-title">Sélection indisponible</h2><p>Retrouvez les deux modèles dans la collection pour composer votre trio.</p>
+    html=`<h2 id="shared-trio-title">Sélection indisponible</h2><p>Retrouvez les modèles dans la collection pour composer votre trio.</p>
       <button type="button" class="btn btn-out" data-trio-action="dismiss">Voir la collection</button>`;
   }else{
     const lignes=lignesTrio(recu.paires),dispo=trioDisponible(lignes);
     const prix=prixBlackFriday(lignes.map(l=>({...l,unit:priceOf(prod(l.id))})));
     if(recu.panierAConfirmer!==JSON.stringify(S.cart))recu.panierAConfirmer=null;
     const confirmation=!!recu.panierAConfirmer;
+    const indisponible=lignes.some(ligne=>!commandable(prod(ligne.id)))
+      ? 'La commande d’Oslo est momentanément indisponible.'
+      : 'La quantité choisie dépasse le stock dans une pointure. Changez la couleur, la pointure ou retirez une paire.';
     html=`<div class="shared-trio-copy"><span class="eyebrow">Trio Benka</span><h2 id="shared-trio-title">Une sélection pour vous.</h2>
       <p>Ajustez les couleurs et les pointures avant d’ajouter cette sélection à votre panier.</p></div>
       <div class="shared-trio-edit"><ul class="shared-pairs">${recu.paires.map(cartePairePartagee).join('')}</ul>
       <div class="shared-trio-total"><span>${prix.pack?blackFridayPackLabel(prix.pack):prix.quantity+' paire'+(prix.quantity>1?'s':'')}</span><strong>${fmt(prix.sub)}</strong></div>
-      ${!dispo?'<p class="shared-warning" role="status">La quantité choisie dépasse le stock dans une pointure. Changez la couleur, la pointure ou retirez une paire.</p>':''}
+      ${!dispo?`<p class="shared-warning" role="status">${indisponible}</p>`:''}
       ${confirmation?`<p class="shared-warning" role="status">Votre panier contient ${cartCount()} paire${cartCount()>1?'s':''}. Voulez-vous le remplacer par cette sélection ?</p>`:''}
       <div class="shared-buttons"><button class="btn btn-pri" type="button" data-trio-action="apply"${dispo&&!S.envoi?'':' disabled'}>${confirmation?'Confirmer le remplacement':'Reprendre cette sélection'}</button>
       <button class="btn btn-out" type="button" data-trio-action="dismiss">${confirmation?'Garder mon panier':'Voir la collection'}</button></div></div>`;
@@ -117,7 +124,7 @@ function importerTrio(){
     return;
   }
   S.cart=lignes;
-  S.packMode=lignes.every(l=>l.id===lignes[0].id)?lignes[0].id:'mixte';
+  S.packMode=cartPricing().pack;
   S.step=1;S.panel='cart';S.checkoutError='';
   quitterTrioPartage();syncCart();draw();
 }
@@ -126,7 +133,7 @@ document.addEventListener('change',event=>{
   if(!field||!recu?.paires||recu.hash!==location.hash)return;
   const paire=recu.paires[Number(field.dataset.pair)];if(!paire)return;
   if(field.dataset.trioField==='c'&&prod(paire.id).colors.includes(field.value))paire.c=field.value;
-  else if(field.dataset.trioField==='s'&&SIZES.includes(Number(field.value)))paire.s=Number(field.value);
+  else if(field.dataset.trioField==='s'&&sizesOf(prod(paire.id)).includes(Number(field.value)))paire.s=Number(field.value);
   recu.panierAConfirmer=null;afficherTrioPartage();
 });
 document.addEventListener('click',async event=>{

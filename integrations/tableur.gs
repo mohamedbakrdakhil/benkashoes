@@ -523,19 +523,40 @@ function nouvelleReference(f) {
   return 'BS-' + aa + '-' + Date.now().toString(36).toUpperCase();
 }
 
-/* Offre réservée à un panier d’exactement trois paires Opus et/ou AS.
-   Le total est réparti au prorata des prix catalogue, en dirhams entiers.
-   Les serveurs appellent cette fonction APRÈS avoir validé le catalogue. */
+/* Les offres s’appliquent à un panier entier de trois paires aux prix de campagne. */
+const PRIX_TRIOS_BLACK_FRIDAY = {opus:699, as:799, mixte:749, 'oslo-as':799, 'oslo-mixte':749};
+const COMPOSITIONS_BLACK_FRIDAY = [
+  {pack:'opus',       opus:3, as:0, oslo:0},
+  {pack:'as',         opus:0, as:3, oslo:0},
+  {pack:'mixte',      opus:1, as:2, oslo:0},
+  {pack:'mixte',      opus:2, as:1, oslo:0},
+  {pack:'oslo-as',    opus:0, as:2, oslo:1},
+  {pack:'oslo-mixte', opus:1, as:1, oslo:1}
+];
+
 function prixBlackFriday(items, active = true) {
-  const eligible = i => ((i.id === 'opus' && i.unit === 279) || (i.id === 'as' && i.unit === 299)) && Number.isInteger(i.q) && i.q > 0;
-  const count = items.reduce((n, i) => n + (eligible(i) ? i.q : 0), 0);
-  const quantity = items.reduce((n, i) => n + i.q, 0);
-  const opusCount = items.reduce((n, i) => n + (eligible(i) && i.id === 'opus' ? i.q : 0), 0);
-  const asCount = count - opusCount;
-  const packs = active && quantity === 3 && items.length > 0 && items.every(eligible) ? 1 : 0;
-  const pack = packs ? (opusCount === 3 ? 'opus' : asCount === 3 ? 'as' : 'mixte') : null;
-  const gross = items.reduce((n, i) => n + i.unit * i.q, 0);
-  const sub = packs ? {opus:699, as:799, mixte:749}[pack] : gross;
+  const unitPrices = {opus:279, as:299, oslo:299};
+  const counts = {opus:0, as:0, oslo:0};
+  let quantity = 0;
+  let gross = 0;
+  let allEligible = true;
+  for (const item of items) {
+    quantity += item.q;
+    gross += item.unit * item.q;
+    if (Number.isInteger(item.q) && item.q > 0 && Object.prototype.hasOwnProperty.call(unitPrices, item.id) && unitPrices[item.id] === item.unit) {
+      counts[item.id] += item.q;
+    } else {
+      allEligible = false;
+    }
+  }
+  const {opus:opusCount, as:asCount, oslo:osloCount} = counts;
+  const count = opusCount + asCount + osloCount;
+  const offer = active && allEligible && quantity === 3 && COMPOSITIONS_BLACK_FRIDAY.find(
+    trio => trio.opus === opusCount && trio.as === asCount && trio.oslo === osloCount
+  );
+  const pack = offer ? offer.pack : null;
+  const packs = pack ? 1 : 0;
+  const sub = pack ? PRIX_TRIOS_BLACK_FRIDAY[pack] : gross;
   let net = items.map(item => ({...item}));
   if (packs) {
     // Une ligne de trois AS peut devenir 2 × 266 + 1 × 267 : ni arrondi
@@ -553,7 +574,7 @@ function prixBlackFriday(items, active = true) {
       grouped.forEach((q, unit) => net.push({...item, q, unit}));
     });
   }
-  return {items:net, count, quantity, opusCount, asCount, packs, pack, gross, sub, discount:gross - sub};
+  return {items:net, count, quantity, opusCount, asCount, osloCount, packs, pack, gross, sub, discount:gross - sub};
 }
 
 /* ───────── validation de la commande ───────── */
@@ -1010,6 +1031,7 @@ function doGet() {
                    revision: 'oslo-2026-11-29',
                    catalogue: {as:{prix:CATALOGUE.as.prix,coloris:CATALOGUE.as.coloris},
                                oslo:{prix:CATALOGUE.oslo.prix,coloris:CATALOGUE.oslo.coloris,pointures:CATALOGUE.oslo.pointures}},
-                   promotion: {version:'bf-exact3-699-v2',packsVersion:'bf-trios-opus-as-mixte-v3',modele:'opus',quantite:3,quantiteExacte:true,prix:699,packs:{opus:699,as:799,mixte:749},livraison:0},
+                   promotion: {version:'bf-exact3-699-v2',packsVersion:'bf-trios-opus-as-mixte-v3',osloPacksVersion:'bf-trios-oslo-v1',
+                               modele:'opus',quantite:3,quantiteExacte:true,prix:699,packs:PRIX_TRIOS_BLACK_FRIDAY,livraison:0},
                    stock: stock });
 }

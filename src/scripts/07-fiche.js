@@ -150,10 +150,21 @@ function fitGuideHTML(selected,product){
     </table><a href="/aide/#tailles">Voir aussi les largeurs</a></div></details>`;
 }
 
+function offreFiche(p,pack){
+  if(pack)return `<div class="sheet-offer"><b>${blackFridayPackLabel(pack)}</b>
+    <span>Les 3 paires à <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY[pack])}</strong></span><small>Livraison offerte au Maroc.</small></div>`;
+  if(p.id==='oslo')return `<div class="sheet-offer"><b>Les trios avec Oslo</b>
+    <span>1 Oslo + 2 AS · <strong>799 DH</strong></span><span>1 Oslo + 1 AS + 1 Opus · <strong>749 DH</strong></span><small>Livraison offerte au Maroc.</small></div>`;
+  if(p.id!=='opus'&&p.id!=='as')return '';
+  return `<div class="sheet-offer"><b>Le trio Black Friday · ${p.name}</b>
+    <span>3 ${p.id==='as'?'AS':'Opus'} à <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY[p.id])}</strong> · Livraison offerte</span>
+    <small>Ou composez un trio mixte Opus + AS à <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY.mixte)}</strong>. Couleurs et pointures au choix, pour un panier d’exactement 3 paires.</small></div>`;
+}
+
 function sheetHTML(){
   const p=prod(S.sheet.id),c=S.sheet.c,si=S.sheet.s;
   const sizes=sizesOf(p),st=si==null?null:stockCol(p,c,sizes.indexOf(si));
-  const canBuy=commandable(p),inPack=S.packMode&&p.id!=='oslo';
+  const canBuy=commandable(p),inPack=S.packMode&&modelesRestants(S.packMode,S.cart).some(modele=>modele.id===p.id);
   return `<div class="panel plein" data-product="${p.id}" role="dialog" aria-modal="true" aria-label="${p.name}">
     <div class="panel-hd"><span class="eyebrow">${p.id==='as'?'AS by BENKA · LA COLLECTION':'BENKA · LA COLLECTION '+p.name.toUpperCase()}</span>
       <button class="close" data-act="closep" style="margin-left:auto" aria-label="Fermer">✕</button></div>
@@ -166,7 +177,7 @@ function sheetHTML(){
       </div>
       <div class="sheet-details"><span class="eyebrow">${p.id==='as'?'Mule à boucle · Clous argentés':p.id==='oslo'?p.sub:'Daim de veau · Atelier de Fès'}</span>
       <div class="sheet-top"><h2>${p.name}</h2><span class="sheet-price num">${prixModeleHTML(p)}</span></div>
-      <p class="serif">${p.blurb}</p>${p.id==='opus'||p.id==='as'?`<div class="sheet-offer"><b>Le trio Black Friday · ${p.id==='as'?'AS by BENKA':'Opus'}</b><span>3 ${p.id==='as'?'AS':'Opus'} à <strong>${p.id==='as'?'799':'699'} DH</strong> · Livraison offerte</span><small>Ou composez un trio mixte Opus + AS à <strong>749 DH</strong>. Couleurs et pointures au choix, pour un panier d’exactement 3 paires.</small></div>`:''}
+      <p class="serif">${p.blurb}</p>${offreFiche(p,inPack?S.packMode:null)}
       <div class="fld"><div class="fld-lab"><span class="t">Coloris</span><span class="v">${colorName(p,c)}</span></div>
         <div class="colrow">${p.colors.map(k=>`<button class="colopt" data-act="setcol" data-k="${k}" aria-pressed="${k===c}"><i style="background:linear-gradient(135deg,${COLORS[k].c},${COLORS[k].d})"></i>${colorName(p,k)}</button>`).join('')}</div></div>
       <div class="fld"><div class="fld-lab"><span class="t">Pointure EU</span><span class="v">${si?`${si} · ${st>0?st+' en stock':'épuisé'}`:'Choisissez votre pointure'}</span></div>

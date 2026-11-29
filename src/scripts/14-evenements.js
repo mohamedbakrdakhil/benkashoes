@@ -169,16 +169,15 @@ document.addEventListener('click',async e=>{
     const product=prod(id);
     if(!product||!product.colors.includes(c)||!sizesOf(product).includes(s)){toast('Choisissez une pointure');return;}
     if(!commandable(product)){toast('La commande de ce modèle sera bientôt disponible.');return;}
-    if(id==='oslo')S.packMode=null;
     if(S.packMode&&packProgress(S.cart).count>=3){S.panel='cart';S.step=1;draw();toast('Votre trio est complet. Ajustez votre sélection dans le panier.');return;}
     const ex=S.cart.find(i=>i.id===id&&i.c===c&&i.s===s);
     const max=Math.min(10,stockCol(product,c,sizesOf(product).indexOf(s)));
     if(max<1){toast('Cette pointure est épuisée. Choisissez-en une autre.');draw();return;}
-    if(ex){if(ex.q>=max){toast('Stock atteint pour cette pointure');return;}ex.q++;}else S.cart.push({id,c,s,q:1});
+    if(ex&&ex.q>=max){toast('Stock atteint pour cette pointure');return;}
+    if(S.packMode&&!modelesRestants(S.packMode,S.cart).some(modele=>modele.id===id))S.packMode=null;
+    if(ex)ex.q++;else S.cart.push({id,c,s,q:1});
     syncCart();S.step=1;
-    if(!commandable(product)){toast('La commande de ce modèle sera bientôt disponible.');return;}
-    if(id==='oslo')S.packMode=null;
-    if(S.packMode&&packProgress(S.cart).missing>0){fermerPanneau();toast('Paire ajoutée · encore '+packProgress(S.cart).missing+' pour votre trio');}
+    if(S.packMode&&packProgress(S.cart).missing>0){goPackCollection();toast('Paire ajoutée · encore '+packProgress(S.cart).missing+' pour votre trio');}
     else{S.panel='cart';draw();toast(S.packMode?'Votre trio est prêt':'Ajouté au panier');}
     bumpCart();
     const pr=prod(id);
