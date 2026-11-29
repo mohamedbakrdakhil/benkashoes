@@ -41,7 +41,7 @@ test('validation : ponctuation seule et numéro trop court refusés',()=>{
   env.form.email='a@';assert.ok(vm.runInContext('erreursLivraison(form).email',env));
 });
 function dataEnv(){
-  const env=vm.createContext({CATALOG:[{id:'opus',colors:['beige'],price:279,stock:{beige:[3,0,2,1,1]}}],SIZES:[37,38,39,40,41],STATUS:{nouvelle:'Nouvelle'},COLORS:{beige:{n:'Beige'}},SHIPCOST:0,SHIPFREE:0});
+  const env=vm.createContext({CATALOG:[{id:'opus',colors:['beige'],price:279,stock:{beige:[3,0,2,1,1]}}],SIZES:[37,38,39,40,41],sizesOf:p=>p.sizes||[37,38,39,40,41],STATUS:{nouvelle:'Nouvelle'},COLORS:{beige:{n:'Beige'}},SHIPCOST:0,SHIPFREE:0});
   vm.runInContext(outils,env);return env;
 }
 test('catalogue importé : prix injecté, stock infini ou incomplet rejetés',()=>{
@@ -78,7 +78,7 @@ test('Apps Script : une clé apparue pendant l’attente du verrou ne retire auc
 for(const outcome of ['failure','success'])test('commande complète simulée : '+outcome+' conserve ou vide le panier au bon moment',async()=>{
   const env=receiver(()=>{});let purchases=0,draws=0;
   env.S={cart:[{id:'opus',c:'beige',s:37,q:3}],step:2,panel:'cart',orders:[]};
-  env.MODE='local';env.readForm=()=>({name:'Test',phone:'0600000000',email:'test@example.invalid',addr:'Test',city:'Fès',country:'Maroc',note:''});
+  env.MODE='local';env.prod=id=>({id});env.commandable=()=>true;env.readForm=()=>({name:'Test',phone:'0600000000',email:'test@example.invalid',addr:'Test',city:'Fès',country:'Maroc',note:''});
   env.afficherErreursLivraison=()=>{};env.toast=()=>{};env.draw=()=>{draws++};
   env.cartPricing=()=>({items:order.items,sub:699,discount:138,packs:1});env.shipCost=()=>0;
   env.newRef=()=> 'BS-LOCAL';env.cleCommande=()=> 'stable-test';env.nettoyerCommande=o=>o;

@@ -153,7 +153,7 @@ test('AS : 1, 2, 4, 5, 6 paires et packs désactivés restent au tarif normal',(
   assert.equal(prixBlackFriday([{...asRow(3),unit:300}]).sub,900);
 });
 test('stock Apps Script : les prix arrondis du trio AS retirent exactement trois paires une seule fois',()=>{
-  const env=vm.createContext({});vm.runInContext(apps,env);
+  const env=vm.createContext({SpreadsheetApp:{flush(){}}});vm.runInContext(apps,env);
   let stock=5,writes=0;
   env.feuilleStock=()=>({getRange:()=>({getValue:()=>stock,setValue:n=>{stock=n;writes++;}})});
   env.caseStock=()=>({rangee:1,colonne:1});env.CacheService={getScriptCache:()=>({remove(){}})};

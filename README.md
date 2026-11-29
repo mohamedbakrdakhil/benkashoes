@@ -6,6 +6,7 @@ Boutique publique : [benkashoes.ma](https://www.benkashoes.ma/). Le site est ass
 
 - AS by BENKA : quatre coloris (Camel, Cognac, Noir, Chocolat), pointures 37 à 41, 299 DH la paire. Référence initiale corrigée le 22 novembre 2026 : 12 paires par pointure en Noir, 6 par pointure en Camel, Cognac et Chocolat, soit 150 paires avant déduction des commandes. Cette référence ne réinitialise ni le stock du tableur ni une base Node existante.
 - Opus : huit coloris, pointures 37 à 41, 279 DH la paire.
+- Oslo se décline en Noir, Gris, Bleu marine, Burgundy, Marron, Tabac, Beige et Taupe, du 36 au 40. Le prix de lancement est de **299 DH** pour un prix de référence de 349 DH. Un panier contenant Oslo est facturé à la paire.
 - Black Friday : un panier d’exactement trois paires coûte 699 DH pour trois Opus, 799 DH pour trois AS by BENKA, ou 749 DH pour un mélange des deux modèles (1 + 2 ou 2 + 1), livraison offerte au Maroc. Quatre, cinq ou six paires restent au tarif unitaire ; aucun pack multiple automatique.
 - Le stock reçu d’Apps Script remplace le stock de repli du catalogue. Le service recalcule les prix et vérifie la disponibilité avant réception.
 - Les livraisons internationales nécessitent un devis auprès de l’atelier.
@@ -49,6 +50,8 @@ Une confirmation s’affiche seulement après une réponse positive vérifiable.
 
 Voir [le compte rendu d’audit](AUDIT-2026-11-20.md), [l’intégration du tableur](integrations/LISEZMOI.md) et [le référencement](REFERENCEMENT.md).
 
-## Installation du modèle AS
+## Installation des modèles AS et Oslo
 
-Après remplacement du code Apps Script, exécuter `installerCollectionAS` une fois puis publier une nouvelle version du déploiement existant. La migration ajoute seulement les lignes AS absentes ; elle préserve le stock Opus et toute ligne AS déjà présente. Vérifier le GET public : révision `as-2026-11-21`, prix AS 299 et quatre lignes de stock.
+Dans Apps Script, `installerCollectionAS` ajoute les coloris AS manquants dans l’onglet `Stock`. Cet onglet regroupe les 12 coloris Opus et AS, avec les pointures 37 à 41 en colonnes D à H.
+
+Pour lancer Oslo, exécuter `installerCollectionOslo` puis publier une nouvelle version du déploiement existant. La fonction crée l’onglet séparé `Stock Oslo` avec huit coloris et les pointures 36 à 40 en colonnes D à H. Le stock de départ est de 223 paires. Une nouvelle exécution conserve les quantités ajustées après les ventes. Vérifier que le GET public renvoie la révision `oslo-2026-11-29`, `catalogue.oslo.prix` à 299 et huit lignes de cinq quantités dans `stock.oslo`. La boutique ouvre les commandes Oslo lorsque le service confirme le tarif et le stock.

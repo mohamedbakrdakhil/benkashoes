@@ -1,11 +1,11 @@
 /* Préremplir uniquement la variante en rupture. L’adresse est saisie par le client
    chez Google ou dans son application de messagerie. */
 function restockLink(product, color){
-  const sizes=SIZES.filter((size,index)=>stockCol(product,color,index)===0);
+  const sizes=sizesOf(product).filter((size,index)=>stockCol(product,color,index)===0);
   if(!sizes.length)return '';
   const form=SHOP.reassortForm;
   const links=sizes.map(size=>{
-    const variant=product.name+' · '+COLORS[color].n+' · '+size;
+    const variant=product.name+' · '+colorName(product,color)+' · '+size;
     let url;
     if(form){
       url=new URL(form.url);

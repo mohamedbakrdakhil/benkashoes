@@ -19,6 +19,10 @@ function goPackCollection(){
 }
 function startPack(mode){
   if(!['opus','as','mixte'].includes(mode))return;
+  if(S.cart.some(line=>line.id==='oslo')){
+    S.packMode=null;S.panel='cart';S.step=1;draw();
+    toast('Les trios Black Friday réunissent uniquement Opus et AS.');return;
+  }
   S.packMode=mode;
   if(packProgress(S.cart).count>=3){S.panel='cart';S.step=1;draw();return;}
   draw();goPackCollection();
@@ -26,6 +30,7 @@ function startPack(mode){
 function renderPackGuide(){
   afficherTrioPartage();
   const el=document.getElementById('pack-guide');if(!el)return;
+  if(S.packMode&&S.cart.some(line=>line.id==='oslo'))S.packMode=null;
   const on=!!S.packMode&&location.hash!=='#admin';
   document.body.classList.toggle('pack-guiding',on);
   el.hidden=!on||!!S.panel;

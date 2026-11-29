@@ -5,7 +5,7 @@ Sur la fiche produit, chaque lien correspond à un modèle, un coloris et une po
 ## Préparer le formulaire
 
 1. Avec le compte Google propriétaire de la boutique, créer un projet Apps Script autonome et y copier [reassort.gs](reassort.gs). Dans les paramètres du projet, définir la propriété de script `COMPTE_PROPRIETAIRE` avec l’adresse du compte propriétaire. Conserver la détection automatique des autorisations.
-2. Exécuter `initialiserReassorts()`. Dans le journal d’exécution, copier le lien prérempli. La fonction crée une question de 60 variantes et un déclencheur horaire. Elle peut être relancée pour retrouver le lien.
+2. Exécuter `initialiserReassorts()`. Dans le journal d’exécution, copier le lien prérempli. La fonction crée une question de 100 variantes et un déclencheur horaire. Relancer cette fonction sur un formulaire existant actualise les variantes en conservant les inscriptions et le lien.
 3. Dans Google Forms, vérifier dans **Paramètres → Réponses** que la collecte des adresses utilise le mode **Validées**. Vérifier que le résumé des réponses est masqué et que les clients peuvent ouvrir le formulaire avec leur compte Google. Exécuter ensuite `confirmerCollecteVerifieeReassorts()` avant de diffuser le lien.
 4. Reporter dans `SHOP.reassortForm` l’URL publique du formulaire (champ `url`) et le nom complet du paramètre `entry.…` du lien prérempli (champ `field`). Reconstruire le site. Sur une fiche dont une pointure est épuisée, ouvrir le lien et vérifier la sélection avant de le proposer aux clients.
 

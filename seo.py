@@ -16,6 +16,8 @@ Lu depuis src/scripts/02-catalogue.js et 01-reglages.js, écrit dans
 """
 import io, json, re, sys, datetime
 
+from catalogue_build import lire_catalogue, photo_principale
+
 URL = 'https://www.benkashoes.ma/'
 ORG = URL + '#organisation'
 
@@ -25,53 +27,6 @@ ORG = URL + '#organisation'
 # à la même entité.
 NOMS = ['Benka', 'benka', 'Benka Shoes', 'BenkaShoes', 'Benkashoes Maroc',
         'Atelier Benkashoes', 'Benka chaussures', 'Benka Fès']
-
-
-def deslash(s):
-    """Les chaînes du catalogue portent des échappements \\u2019 et \\'."""
-    s = re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1), 16)), s)
-    return s.replace("\\'", "'").replace('\\"', '"').replace('\\n', ' ')
-
-
-def lire_catalogue(p='src/scripts/02-catalogue.js'):
-    s = io.open(p, encoding='utf-8').read()
-
-    couleurs = dict(re.findall(r"(\w+):\{n:'([^']*)'", s))
-
-    tailles = re.search(r'const SIZES=\[([\d,\s]*)\]', s)
-    tailles = [t.strip() for t in tailles.group(1).split(',') if t.strip()] if tailles else []
-
-    liv = re.search(r'const SHIPFREE=(\d+),\s*SHIPCOST=(\d+)', s)
-    liv = (int(liv.group(1)), int(liv.group(2))) if liv else None
-
-    produits = []
-    for m in re.finditer(
-            r"\{id:'(\w+)'.*?name:'([^']*)',sub:'([^']*)'.*?price:(\d+),\s*\n?\s*"
-            # Le stock est passé d'un tableau commun aux coloris à une grille
-            # « coloris: [par pointure] ». On capture le bloc entre accolades et
-            # on additionne tous les nombres qu'il contient : la disponibilité
-            # annoncée à Google est un total, elle ne distingue pas les cuirs.
-            r"colors:\[([^\]]*)\],.*?stock:\{(.*?)\}.*?blurb:\"(.*?)\",\s*\n?\s*spec:",
-            s, re.S):
-        cles = re.findall(r"'(\w+)'", m.group(5))
-        produits.append({
-            'id':   m.group(1),
-            'nom':  m.group(2),
-            'sous': m.group(3),
-            'prix': int(m.group(4)),
-            'cles_coloris': cles,
-            'coloris': [couleurs.get(c, c) for c in cles],
-            'stock': sum(int(x) for x in re.findall(r'\d+', m.group(6))),
-            'texte': deslash(m.group(7)),
-        })
-
-    faq = []
-    bloc = re.search(r'const FAQ=\[(.*?)\n\];', s, re.S)
-    if bloc:
-        for m in re.finditer(r"\['(.*?)',\s*\n?\s*\"(.*?)\"\]", bloc.group(1), re.S):
-            faq.append((deslash(m.group(1)), deslash(m.group(2))))
-
-    return produits, faq, tailles, liv
 
 
 def lire_reglages(p='src/scripts/01-reglages.js'):
@@ -86,7 +41,7 @@ def lire_reglages(p='src/scripts/01-reglages.js'):
     return champ('email'), champ('phone'), res
 
 
-def graphe(produits, faq, tailles, liv, email, tel, reseaux, desc):
+def graphe(produits, faq, liv, email, tel, reseaux, desc):
     fin = (datetime.date.today() + datetime.timedelta(days=365)).isoformat()
 
     org = {
@@ -127,8 +82,8 @@ def graphe(produits, faq, tailles, liv, email, tel, reseaux, desc):
         'description': desc, 'image': URL + 'assets/marque/partage-1200x630.jpg',
         'parentOrganization': {'@id': ORG},
         'currenciesAccepted': 'MAD',
-        'priceRange': '%d-%d MAD' % (min(p['prix'] for p in produits),
-                                     max(p['prix'] for p in produits)),
+        'priceRange': '%d-%d MAD' % (min(p['price'] for p in produits),
+                                     max(p['price'] for p in produits)),
         'paymentAccepted': 'Paiement à la livraison, virement',
         'address': {'@type': 'PostalAddress', 'addressCountry': 'MA'},
         'areaServed': {'@type': 'Country', 'name': 'Maroc'},
@@ -155,29 +110,31 @@ def graphe(produits, faq, tailles, liv, email, tel, reseaux, desc):
 
     items = []
     for p in produits:
+        ancre = {'opus': 'modeles', 'as': 'as-by-benka'}.get(p['id'], p['id'])
         offre = {
             '@type': 'Offer', '@id': URL + '#offre-' + p['id'],
-            'url': URL + 'collection/' + ('#as-by-benka' if p['id'] == 'as' else '#modeles'),
-            'priceCurrency': 'MAD', 'price': p['prix'],
-            'priceValidUntil': fin,
+            'url': URL + 'collection/#' + ancre,
+            'priceCurrency': 'MAD', 'price': p['price'],
             'itemCondition': 'https://schema.org/NewCondition',
-            'availability': ('https://schema.org/InStock' if p['stock'] > 0
+            'availability': ('https://schema.org/InStock' if any(any(ligne) for ligne in p['stock'].values())
                              else 'https://schema.org/OutOfStock'),
             'seller': {'@id': ORG},
         }
+        if not p.get('regularPrice'):
+            offre['priceValidUntil'] = fin
         if livraison:
             offre['shippingDetails'] = livraison
         items.append({
             '@type': 'Product', '@id': URL + '#produit-' + p['id'],
-            'name': 'Benkashoes %s — %s' % (p['nom'], p['sous'].lower()),
-            'alternateName': ['%s %s' % (n, p['nom']) for n in ('Benka', 'Benkashoes')],
-            'sku': p['id'], 'description': p['texte'],
+            'name': 'Benkashoes %s — %s' % (p['name'], p['sub'].lower()),
+            'alternateName': ['%s %s' % (n, p['name']) for n in ('Benka', 'Benkashoes')],
+            'sku': p['id'], 'description': p['blurb'],
             'brand': {'@type': 'Brand', 'name': 'Benkashoes'},
             'manufacturer': {'@id': ORG},
             'category': 'Chaussures > Mocassins-mules',
             **({'material': 'Daim de veau, première en mousse, semelle EVA'} if p['id'] == 'opus' else {}),
-            'color': p['coloris'], 'size': tailles,
-            'image': URL + ('assets/as-by-benka/camel.jpg' if p['id'] == 'as' else 'assets/marque/partage-1200x630.jpg'),
+            'color': [p['labels'][c] for c in p['colors']], 'size': list(map(str, p['sizes'])),
+            'image': URL + photo_principale(p['id'], p['colors'][0]),
             'offers': offre,
         })
 
@@ -196,7 +153,7 @@ def echap(t):
              .replace('"', '&quot;'))
 
 
-def repli_html(produits, tailles, liv):
+def repli_html(produits, liv):
     """Le catalogue en texte, pour qui n'exécute pas de script.
 
     Ce n'est pas une version appauvrie destinée aux robots : c'est ce que voit
@@ -206,18 +163,18 @@ def repli_html(produits, tailles, liv):
     li = []
     for p in produits:
         coloris = ', '.join('<span id="%s-%s">%s</span>' % (echap(p['id']), echap(cle), echap(nom))
-                            for cle, nom in zip(p['cles_coloris'], p['coloris']))
+                            for cle, nom in p['labels'].items())
         li.append(
             '<li><h3>Benkashoes %s — %s</h3>'
             '<p><strong>%d DH</strong> · pointures %s · %s</p>'
             '<p>%s</p>'
             '<p>Cuirs : %s.</p></li>' % (
-                echap(p['nom']), echap(p['sous'].lower()), p['prix'],
-                '%s à %s' % (tailles[0], tailles[-1]) if tailles else '37 à 41',
-                'en stock' if p['stock'] > 0 else 'momentanément épuisé',
-                echap(p['texte']), coloris))
+                echap(p['name']), echap(p['sub'].lower()), p['price'],
+                '%s à %s' % (p['sizes'][0], p['sizes'][-1]),
+                'en stock' if any(any(ligne) for ligne in p['stock'].values()) else 'momentanément épuisé',
+                echap(p['blurb']), coloris))
     port = ''
-    if liv == (0, 0):
+    if liv == [0, 0]:
         port = '<p>Livraison offerte au Maroc.</p>'
     elif liv:
         port = ('<p>Livraison au Maroc %d DH, offerte à partir de %d DH '
@@ -228,16 +185,17 @@ def repli_html(produits, tailles, liv):
 
 def main():
     desc = sys.argv[1] if len(sys.argv) > 1 else ''
-    produits, faq, tailles, liv = lire_catalogue()
+    catalogue = lire_catalogue()
+    produits, faq, liv = catalogue['produits'], catalogue['faq'], catalogue['livraison']
     if not produits:
         sys.stderr.write('seo : catalogue illisible, données structurées non générées\n')
         return 1
     email, tel, reseaux = lire_reglages()
-    d = graphe(produits, faq, tailles, liv, email, tel, reseaux, desc)
+    d = graphe(produits, faq, liv, email, tel, reseaux, desc)
     io.open('.build/seo.json', 'w', encoding='utf-8').write(
         json.dumps(d, ensure_ascii=False, separators=(',', ':')))
     io.open('.build/catalogue-repli.html', 'w', encoding='utf-8').write(
-        repli_html(produits, tailles, liv))
+        repli_html(produits, liv))
     print('  données structurées  %d produits, %d questions%s'
           % (len(produits), len(faq),
              '' if reseaux else ', aucun réseau social déclaré'))

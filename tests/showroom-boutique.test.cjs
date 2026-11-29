@@ -18,18 +18,20 @@ test('la façade expose deux liens de vraies paires, avec leurs photos exactes',
   }
 });
 
-test('les douze alcôves du riad ouvrent le même modèle et coloris que leur image', () => {
-  const ctx = vm.createContext({att: String, riadNicheSVG: () => ''});
+test('les vingt alcôves du riad ouvrent le même modèle et coloris que leur image', () => {
+  const ctx = vm.createContext({att: String, window:{}, document:{}, riadNicheSVG: () => ''});
   vm.runInContext(catalogue, ctx);
+  vm.runInContext(fs.readFileSync('src/scripts/01-reglages.js','utf8'),ctx);
   vm.runInContext(scene.slice(scene.indexOf('function photoNiche('), scene.indexOf('const PLANS=')), ctx);
   for (const riche of [true, false]) {
     ctx.RICHE = riche;
     ctx.K = riche ? 1 : .5;
     const niches = vm.runInContext('CATALOG.flatMap(p => p.colors.map(c => [p.id,c,niche(p,0,10,10,0,true,c)]))', ctx);
-    assert.equal(niches.length, 12);
+    assert.equal(niches.length, 20);
     for (const [id, color, html] of niches) {
       assert.ok(html.includes('data-act="open" data-id="' + id + '" data-c="' + color + '"'));
-      assert.ok(html.includes('niche-' + (id === 'as' ? 'as-' : '') + color + '-380.'));
+      const photo=id==='oslo'?'assets/oslo/'+color+'.jpg':'niche-'+(id==='as'?'as-':'')+color+'-380.';
+      assert.ok(html.includes(photo));
     }
   }
 });

@@ -107,20 +107,23 @@ function admDetail(o){
     </div></div>`;
 }
 function admCatalogue(){
+  const sizes=[...new Set(CATALOG.flatMap(sizesOf))].sort((a,b)=>a-b);
   return `<div class="wrap" style="padding-block:26px 60px">
     <div class="sec-head" style="margin-bottom:20px"><div><span class="eyebrow">Catalogue</span><h2 style="font-size:1.7rem;margin-top:10px">Prix et stock par pointure</h2></div>
       <p class="serif" style="max-width:46ch">Le stock se corrige désormais dans l'onglet <b>Stock</b> de votre tableur Google, et nulle part ailleurs : chaque commande y retire ce qu'elle emporte, et la boutique le relit à chaque visite. Ce tableau n'est qu'une lecture — une pointure à zéro y apparaît en rouge et se ferme toute seule à la vente.</p></div>
     ${(MODE!=='artifact'||S.db)?'':`<div class="callout" style="margin-bottom:18px;border-left-color:var(--bad)"><b>Enregistrement indisponible.</b> Vos modifications ne seront pas conservées dans cette vue.</div>`}
-    <div class="scroll-x"><table class="tbl"><thead><tr><th>Cuir</th><th>Prix</th>${SIZES.map(s=>`<th class="r">${s}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>
-    ${CATALOG.map(p=>p.colors.map((c,ci)=>`<tr><td><b style="font-weight:600">${ci===0?p.name:'&nbsp;'}</b> <span style="color:var(--fg-soft);font-size:.76rem">${COLORS[c].n}</span></td>
-      <td>${ci===0?`<input class="pricei" type="number" min="0" step="1" value="${priceOf(p)}" data-ch="price" data-id="${p.id}" aria-label="Prix ${p.name}">`:''}</td>
-      ${SIZES.map((s,i)=>{const k=stockOf(p,c,i),ferme=enRupture(p,c,s);
+    <div class="scroll-x"><table class="tbl"><thead><tr><th>Cuir</th><th>Prix</th>${sizes.map(s=>`<th class="r">${s}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>
+    ${CATALOG.map(p=>p.colors.map((c,ci)=>`<tr><td><b style="font-weight:600">${ci===0?p.name:'&nbsp;'}</b> <span style="color:var(--fg-soft);font-size:.76rem">${colorName(p,c)}</span></td>
+      <td>${ci===0?p.id==='oslo'?prixAffiche(p):`<input class="pricei" type="number" min="0" step="1" value="${priceOf(p)}" data-ch="price" data-id="${p.id}" aria-label="Prix ${p.name}">`:''}</td>
+      ${sizes.map(s=>{const i=sizesOf(p).indexOf(s);
+        if(i<0)return '<td class="r">—</td>';
+        const k=stockOf(p,c,i);
         // Lecture seule : le stock ne se corrige plus ici mais dans l'onglet
         // « Stock » du tableur. Un champ qui accepte la frappe sans rien
         // enregistrer est pire qu'un champ fermé.
-        return `<td class="r"><input class="stocki ${k?'':'zero'}" type="number" value="${k}" readonly tabindex="-1" aria-readonly="true" aria-label="Stock ${p.name} ${COLORS[c].n} pointure ${s}"></td>`;}).join('')}
+        return `<td class="r"><input class="stocki ${k?'':'zero'}" type="number" value="${k}" readonly tabindex="-1" aria-readonly="true" aria-label="Stock ${p.name} ${colorName(p,c)} pointure ${s}"></td>`;}).join('')}
       <td class="r" style="font-weight:700">${totBrutCol(p,c)}</td></tr>`).join('')
-      +`<tr><td colspan="2" style="font-weight:700">Total ${p.name}</td>${SIZES.map((s,i)=>`<td class="r" style="font-weight:700">${p.colors.reduce((a,c)=>a+stockOf(p,c,i),0)}</td>`).join('')}<td class="r" style="font-weight:700">${totBrut(p)}</td></tr>`).join('')}
+      +`<tr><td colspan="2" style="font-weight:700">Total ${p.name}</td>${sizes.map(s=>`<td class="r" style="font-weight:700">${sizesOf(p).includes(s)?p.colors.reduce((a,c)=>a+stockOf(p,c,sizesOf(p).indexOf(s)),0):'—'}</td>`).join('')}<td class="r" style="font-weight:700">${totBrut(p)}</td></tr>`).join('')}
     </tbody></table></div>
     <div class="filters" style="margin-top:18px"><button class="btn btn-out btn-sm" data-act="resetcat">Rétablir les valeurs de départ</button></div></div>`;
 }
@@ -141,9 +144,9 @@ function manualHTML(){
       </div>
       <div class="fld"><div class="fld-lab"><span class="t">Articles</span><button class="btn btn-out btn-sm" data-act="mline">+ Ajouter une ligne</button></div>
       ${m.lines.length?m.lines.map((l,n)=>{const p=prod(l.id);return `<div style="display:grid;grid-template-columns:1fr 1fr 70px 62px 30px;gap:7px;margin-bottom:7px;align-items:center">
-        <select data-mch="id" data-n="${n}" style="height:38px;border:1px solid var(--line);border-radius:3px;background:var(--surface);padding:0 8px;font-size:.84rem">${CATALOG.map(q=>`<option value="${q.id}" ${q.id===l.id?'selected':''}>${q.name}</option>`).join('')}</select>
-        <select data-mch="c" data-n="${n}" style="height:38px;border:1px solid var(--line);border-radius:3px;background:var(--surface);padding:0 8px;font-size:.84rem">${p.colors.map(k=>`<option value="${k}" ${k===l.c?'selected':''}>${COLORS[k].n}</option>`).join('')}</select>
-        <select data-mch="s" data-n="${n}" style="height:38px;border:1px solid var(--line);border-radius:3px;background:var(--surface);padding:0 8px;font-size:.84rem">${SIZES.map(s=>`<option value="${s}" ${s===l.s?'selected':''}>${s}</option>`).join('')}</select>
+        <select data-mch="id" data-n="${n}" style="height:38px;border:1px solid var(--line);border-radius:3px;background:var(--surface);padding:0 8px;font-size:.84rem">${CATALOG.map(q=>`<option value="${q.id}" ${commandable(q)?'':'disabled'} ${q.id===l.id?'selected':''}>${q.name}</option>`).join('')}</select>
+        <select data-mch="c" data-n="${n}" style="height:38px;border:1px solid var(--line);border-radius:3px;background:var(--surface);padding:0 8px;font-size:.84rem">${p.colors.map(k=>`<option value="${k}" ${k===l.c?'selected':''}>${colorName(p,k)}</option>`).join('')}</select>
+        <select data-mch="s" data-n="${n}" style="height:38px;border:1px solid var(--line);border-radius:3px;background:var(--surface);padding:0 8px;font-size:.84rem">${sizesOf(p).map(s=>`<option value="${s}" ${s===l.s?'selected':''}>${s}</option>`).join('')}</select>
         <input type="number" min="1" value="${l.q}" data-mch="q" data-n="${n}" style="height:38px;border:1px solid var(--line);border-radius:3px;background:var(--surface);text-align:center;font-size:.84rem">
         <button class="lnk" data-act="mrm" data-n="${n}" aria-label="Retirer la ligne">✕</button></div>`;}).join('')
         :'<p class="note">Aucun article. Ajoutez au moins une ligne.</p>'}

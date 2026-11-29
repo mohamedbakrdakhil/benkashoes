@@ -1,7 +1,7 @@
 /* Les anciennes publicités et favoris restent valables après la séparation. */
 function benkaPagePourAncre(hash){
   const anchor=String(hash||'').replace(/^#/,'');
-  if(['modeles','as-by-benka','packs'].includes(anchor)||/^(opus-(beige|taupe|marron|tabac|burgundy|gris|marine|noir)|as-(camel|cognac|noir|chocolat))$/.test(anchor))return '/collection/';
+  if(['modeles','as-by-benka','oslo','packs'].includes(anchor)||/^(opus-(beige|taupe|marron|tabac|burgundy|gris|marine|noir)|as-(camel|cognac|noir|chocolat)|oslo-(noir|gris|bleu-marine|burgundy|marron|tabac|beige|taupe))$/.test(anchor))return '/collection/';
   if(anchor==='visite')return '/showroom/';
   if(['liege','atelier'].includes(anchor))return '/maison/';
   if(['tailles','commander','faq'].includes(anchor))return '/aide/';

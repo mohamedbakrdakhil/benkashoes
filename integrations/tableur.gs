@@ -59,6 +59,7 @@ var META_SITE  = 'https://www.benkashoes.ma/';
 
 // Nom de l'onglet qui porte le stock. Créé tout seul s'il manque.
 var ONGLET_STOCK = 'Stock';
+var ONGLET_OSLO = 'Stock Oslo';
 
 /* La semence du stock : ce qui est écrit dans l'onglet la première fois, et
    plus jamais ensuite. Une fois l'onglet créé, c'est LUI qui fait foi — on ne
@@ -68,7 +69,7 @@ var ONGLET_STOCK = 'Stock';
    Opus : inventaire de référence 920, 202 paires.
    AS : stock initial corrigé le 22 novembre 2026, avant déduction des commandes,
    12 par pointure en Noir et 6 dans chacun des trois autres coloris (150 paires).
-   Ordre des colonnes : POINTURES. */
+   Chaque ligne suit les pointures de son modèle. */
 var STOCK_DEPART = {
   opus: { noir:     [6,6,6,6,4],
           marron:   [6,6,6,6,4],
@@ -78,7 +79,12 @@ var STOCK_DEPART = {
           taupe:    [5,5,5,5,2],
           beige:    [5,0,5,6,2],   // 38 déclaré épuisé par l'atelier
           tabac:    [5,5,6,5,2] },
-  as: {camel:[6,6,6,6,6],cognac:[6,6,6,6,6],noir:[12,12,12,12,12],chocolat:[6,6,6,6,6]}
+  as: {camel:[6,6,6,6,6],cognac:[6,6,6,6,6],noir:[12,12,12,12,12],chocolat:[6,6,6,6,6]},
+  oslo: {
+    noir:[10,10,10,10,10], gris:[5,5,5,5,5], 'bleu-marine':[5,5,5,5,5],
+    burgundy:[5,5,5,5,5], marron:[5,5,5,5,5], tabac:[5,5,5,5,5],
+    beige:[5,5,5,4,4], taupe:[5,5,5,5,5]
+  }
 };
 
 
@@ -88,20 +94,23 @@ var STOCK_DEPART = {
 
 var CATALOGUE = {
   opus:    { nom: 'Opus',    prix: 279, coloris: ['beige','taupe','marron','tabac','burgundy','gris','marine','noir'] },
-  as: {nom:'AS by BENKA',prix:299,coloris:['camel','cognac','noir','chocolat']}
+  as: {nom:'AS by BENKA',prix:299,coloris:['camel','cognac','noir','chocolat']},
+  oslo: {nom:'Oslo',prix:299,pointures:[36,37,38,39,40],coloris:['noir','gris','bleu-marine','burgundy','marron','tabac','beige','taupe']}
 };
 var COLORIS = { camel:'Camel',cognac:'Cognac',chocolat:'Chocolat', noir:'Noir', beige:'Beige', marron:'Marron', taupe:'Marron taupe',
                 tabac:'Tabac', burgundy:'Burgundy', gris:'Gris', marine:'Marine',
-                taupe:'Marron taupe' };
+                'bleu-marine':'Bleu marine' };
 var POINTURES   = [37,38,39,40,41];
 
-/* Les colonnes de l'onglet « Stock ». Déclarée ICI, après POINTURES : plus
-   haut dans le fichier, POINTURES est hoistée mais encore vide, et le .map
-   échouait avant même que le script démarre. */
-var COL_STOCK = ['Modèle','Cuir','clé'].concat(POINTURES.map(String)).concat(['Total']);
+var COL_STOCK = ['Modèle','Cuir','clé','37','38','39','40','41','Total'];
+var COL_STOCK_OSLO = ['Modèle','Cuir','clé','36','37','38','39','40','Total'];
 
-/* Il n'y a plus de liste de ruptures tenue à la main : l'onglet « Stock » est
-   la seule vérité. Une case à zéro refuse la vente, et chaque commande
+function nomColoris(id, couleur) {
+  return id === 'oslo' && couleur === 'taupe' ? 'Taupe' : COLORIS[couleur] || couleur;
+}
+
+/* Les quantités dans « Stock » et « Stock Oslo » font foi.
+   Une case à zéro refuse la vente, et chaque commande
    décrémente la sienne. Voir retirerDuStock plus bas. */
 var LIVR_OFFERTE = 0;     // livraison offerte sans minimum
 var LIVR_PRIX    = 0;
@@ -211,111 +220,126 @@ function ecrireArticles(recue, ref, lignes) {
    s'y retrouve, puis la clé technique — c'est elle que le code lit, jamais le
    nom affiché, qui peut être réécrit sans rien casser.                      */
 
-/** L'onglet du stock, semé la première fois et jamais réécrit ensuite. */
-function feuilleStock() {
-  var classeur = FEUILLE_ID ? SpreadsheetApp.openById(FEUILLE_ID)
-                            : SpreadsheetApp.getActiveSpreadsheet();
-  var f = classeur.getSheetByName(ONGLET_STOCK);
-  if (f) return f;
+function classeurStock() {
+  return FEUILLE_ID ? SpreadsheetApp.openById(FEUILLE_ID) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
+/** Le carnet privé lit exactement A:I et les 12 lignes Opus/AS dans « Stock ». */
+function feuilleStock(lectureSeule) {
+  var classeur = classeurStock(), f = classeur.getSheetByName(ONGLET_STOCK);
+  if (f || lectureSeule) return f;
   f = classeur.insertSheet(ONGLET_STOCK);
   var lignes = [COL_STOCK];
-  for (var id in STOCK_DEPART) {
-    var p = CATALOGUE[id];
-    for (var i = 0; i < p.coloris.length; i++) {
-      var c = p.coloris[i], v = (STOCK_DEPART[id] || {})[c] || [];
-      var l = [p.nom, COLORIS[c] || c, c];
-      for (var k = 0; k < POINTURES.length; k++) l.push(Number(v[k]) || 0);
-      l.push('');                                   // le total, posé en formule
-      lignes.push(l);
-    }
-  }
+  ['opus', 'as'].forEach(function(id) {
+    CATALOGUE[id].coloris.forEach(function(c) {
+      lignes.push(ligneStock(id, c, lignes.length + 1));
+    });
+  });
   f.getRange(1, 1, lignes.length, COL_STOCK.length).setValues(lignes);
-  var premiere = 4, derniere = 3 + POINTURES.length;
-  for (var r = 2; r <= lignes.length; r++) {
-    f.getRange(r, COL_STOCK.length).setFormula(
-      '=SUM(' + f.getRange(r, premiere, 1, POINTURES.length).getA1Notation() + ')');
-  }
   habillerStock(f);
   return f;
 }
 
-/** Ajoute seulement les lignes AS absentes ; ne réinitialise jamais le stock existant. */
-function installerCollectionAS() {
-  var verrou=LockService.getScriptLock();verrou.waitLock(30000);
+function feuilleStockOslo() {
+  return classeurStock().getSheetByName(ONGLET_OSLO);
+}
+
+function verifierEntetesStock(f, entetes) {
+  var ligne = f.getRange(1, 1, 1, entetes.length).getValues()[0];
+  for (var i = 3; i < entetes.length; i++) {
+    if (String(ligne[i]).trim() !== entetes[i]) throw Error('Vérifiez les en-têtes de pointures dans ' + f.getName() + '.');
+  }
+}
+
+function ligneStock(id, couleur, numero) {
+  return [CATALOGUE[id].nom, nomColoris(id, couleur), couleur]
+    .concat(STOCK_DEPART[id][couleur], '=SUM(D'+numero+':H'+numero+')');
+}
+
+/** Idempotent sous le même verrou que les commandes. Ne remplace aucune quantité existante. */
+function installerModeleStock(id) {
+  var verrou = LockService.getScriptLock(); verrou.waitLock(30000);
   try {
-    var f=feuilleStock(),n=f.getLastRow(),rows=n>1?f.getRange(2,1,n-1,3).getValues():[];
-    var p=CATALOGUE.as,ajoutees=0;
-    p.coloris.forEach(function(c){
-      if(rows.some(function(r){return String(r[0]).trim()===p.nom&&String(r[2]).trim()===c;}))return;
-      var row=[p.nom,COLORIS[c],c].concat(STOCK_DEPART.as[c]).concat(['']);
-      var index=f.getLastRow()+1;
-      f.getRange(index,1,1,COL_STOCK.length).setValues([row]);
-      f.getRange(index,COL_STOCK.length).setFormula('=SUM('+f.getRange(index,4,1,POINTURES.length).getA1Notation()+')');
-      ajoutees++;
+    var oslo = id === 'oslo';
+    var f = oslo ? feuilleStockOslo() : feuilleStock();
+    if (!f) f = classeurStock().insertSheet(ONGLET_OSLO);
+    var entetes = oslo ? COL_STOCK_OSLO : COL_STOCK;
+    if (!f.getLastRow()) f.getRange(1, 1, 1, entetes.length).setValues([entetes]);
+    verifierEntetesStock(f, entetes);
+    var n = f.getLastRow(), rows = n > 1 ? f.getRange(2, 1, n - 1, 3).getValues() : [];
+    var modele = CATALOGUE[id], ajout = [];
+    modele.coloris.forEach(function(c) {
+      if (!rows.some(function(r){return String(r[0]).trim() === modele.nom && String(r[2]).trim() === c;}))
+        ajout.push(ligneStock(id, c, n + ajout.length + 1));
     });
-    habillerStock(f);CacheService.getScriptCache().remove('stock');
-    console.log('Collection AS : '+ajoutees+' ligne(s) ajoutée(s). Les lignes existantes sont conservées.');
-    return ajoutees;
+    if (ajout.length) f.getRange(n + 1, 1, ajout.length, entetes.length).setValues(ajout);
+    if (oslo && ajout.length) habillerStock(f);
+    SpreadsheetApp.flush();
+    CacheService.getScriptCache().remove('stock');
+    return ajout.length;
   } finally {verrou.releaseLock();}
 }
+
+function installerCollectionAS() { return installerModeleStock('as'); }
+function installerCollectionOslo() { return installerModeleStock('oslo'); }
 
 /** Mise en forme, rejouable. */
 function habillerStock(f) {
   f = f || feuilleStock();
   var n = COL_STOCK.length;
-  f.getRange(1, 1, 1, n).setValues([COL_STOCK])
+  f.getRange(1, 1, 1, n)
    .setFontWeight('bold').setBackground('#2b1512').setFontColor('#fdf6ec')
    .setVerticalAlignment('middle');
   f.setFrozenRows(1);
   f.setRowHeight(1, 34);
   f.setColumnWidth(1, 110); f.setColumnWidth(2, 150); f.setColumnWidth(3, 90);
-  for (var i = 0; i < POINTURES.length; i++) f.setColumnWidth(4 + i, 70);
+  for (var i = 4; i < n; i++) f.setColumnWidth(i, 70);
   f.setColumnWidth(n, 80);
-  // La clé est technique : on la montre, en gris, pour qu'on ne la prenne pas
-  // pour une case à remplir.
   f.getRange('C2:C').setFontColor('#9aa0a6');
-  // Une case à zéro saute aux yeux : c'est une pointure fermée à la vente.
   f.setConditionalFormatRules([SpreadsheetApp.newConditionalFormatRule()
     .whenNumberEqualTo(0).setBackground('#fbe3e0').setFontColor('#8a1c13')
-    .setRanges([f.getRange(2, 4, Math.max(f.getMaxRows() - 1, 1), POINTURES.length)])
+    .setRanges([f.getRange(2, 4, Math.max(f.getMaxRows() - 1, 1), n - 4)])
     .build()]);
 }
 
-/** Le stock tel qu'il est, lu depuis l'onglet : { modèle: { cuir: [par pointure] } } */
+/** Le GET lit les deux inventaires. Seul l'installateur crée « Stock Oslo ». */
 function lireStock() {
-  var f = feuilleStock(), out = {};
-  var n = f.getLastRow();
-  if (n < 2) return out;
-  var v = f.getRange(2, 1, n - 1, 3 + POINTURES.length).getValues();
-  for (var i = 0; i < v.length; i++) {
-    var cle = String(v[i][2] || '').trim();
-    if (!cle) continue;
-    // Le modèle est retrouvé par son nom affiché : une seule ligne de code à
-    // changer si un jour il y a deux modèles.
-    var id = null;
-    for (var k in CATALOGUE) if (CATALOGUE[k].nom === String(v[i][0]).trim()) id = k;
-    if (!id || CATALOGUE[id].coloris.indexOf(cle) < 0) continue;
-    var ligne = [];
-    for (var t = 0; t < POINTURES.length; t++) {
-      var x = Math.floor(Number(v[i][3 + t]));
-      ligne.push(isNaN(x) || x < 0 ? 0 : x);
-    }
-    (out[id] || (out[id] = {}))[cle] = ligne;
+  var out = {};
+  function lire(f, ids, entetes) {
+    if (!f || f.getLastRow() < 2) return;
+    verifierEntetesStock(f, entetes);
+    var lignes = f.getRange(2, 1, f.getLastRow() - 1, entetes.length - 1).getValues();
+    lignes.forEach(function(ligne) {
+      var id = ids.find(function(k){return CATALOGUE[k].nom === String(ligne[0]).trim();});
+      var cle = String(ligne[2] || '').trim();
+      if (!id || CATALOGUE[id].coloris.indexOf(cle) < 0) return;
+      (out[id] || (out[id] = {}))[cle] = ligne.slice(3).map(function(valeur){
+        var n = Math.floor(Number(valeur));
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      });
+    });
   }
+  lire(feuilleStock(true), ['opus','as'], COL_STOCK);
+  try { lire(feuilleStockOslo(), ['oslo'], COL_STOCK_OSLO); }
+  catch (e) { console.warn('Stock Oslo indisponible : ' + e); }
   return out;
 }
 
 /** Combien reste-t-il, et où est-ce écrit. Rend null si la ligne n'existe pas. */
 function caseStock(f, id, cle, pointure) {
+  if (!f) return null;
   var n = f.getLastRow();
   if (n < 2) return null;
-  var col = POINTURES.indexOf(Number(pointure));
+  if ((CATALOGUE[id].pointures || POINTURES).indexOf(Number(pointure)) < 0) return null;
+  var entetes = id === 'oslo' ? COL_STOCK_OSLO : COL_STOCK;
+  verifierEntetesStock(f, entetes);
+  var col = entetes.indexOf(String(pointure));
   if (col < 0) return null;
   var v = f.getRange(2, 1, n - 1, 3).getValues();
   for (var i = 0; i < v.length; i++) {
     if (String(v[i][2] || '').trim() !== cle) continue;
     if (String(v[i][0] || '').trim() !== CATALOGUE[id].nom) continue;
-    return { rangee: i + 2, colonne: 4 + col };
+    return { rangee: i + 2, colonne: 1 + col };
   }
   return null;
 }
@@ -328,8 +352,7 @@ function caseStock(f, id, cle, pointure) {
 
    Rend une chaîne d'erreur, ou null si tout est retiré. */
 function retirerDuStock(lignes) {
-  var f = feuilleStock();
-  var besoin = {}, i;
+  var feuilles = {}, besoin = {}, i;
   for (i = 0; i < lignes.length; i++) {
     var k = lignes[i].id + '|' + lignes[i].cle + '|' + lignes[i].pointure;
     besoin[k] = (besoin[k] || 0) + lignes[i].q;
@@ -338,21 +361,32 @@ function retirerDuStock(lignes) {
   // paires dont la seconde manque ne doit pas retirer la première.
   var aEcrire = [];
   for (var k2 in besoin) {
-    var p = k2.split('|'), ref = caseStock(f, p[0], p[1], p[2]);
-    if (!ref) return 'Stock introuvable pour ' + (COLORIS[p[1]] || p[1]) + ' en ' + p[2] + '.';
-    var reste = Math.floor(Number(f.getRange(ref.rangee, ref.colonne).getValue())) || 0;
+    var p = k2.split('|'), nom = p[0] === 'oslo' ? ONGLET_OSLO : ONGLET_STOCK;
+    if (!(nom in feuilles)) feuilles[nom] = p[0] === 'oslo' ? feuilleStockOslo() : feuilleStock();
+    var f = feuilles[nom], ref = caseStock(f, p[0], p[1], p[2]);
+    if (!ref) return 'Stock introuvable pour ' + nomColoris(p[0], p[1]) + ' en ' + p[2] + '.';
+    var celluleStock = f.getRange(ref.rangee, ref.colonne);
+    var reste = Math.floor(Number(celluleStock.getValue())) || 0;
     if (reste < besoin[k2]) {
       return reste <= 0
-        ? (COLORIS[p[1]] || p[1]) + ' en pointure ' + p[2] + ' est épuisé.'
-        : 'Il ne reste que ' + reste + ' paire(s) de ' + (COLORIS[p[1]] || p[1])
+        ? nomColoris(p[0], p[1]) + ' en pointure ' + p[2] + ' est épuisé.'
+        : 'Il ne reste que ' + reste + ' paire(s) de ' + nomColoris(p[0], p[1])
           + ' en pointure ' + p[2] + '.';
     }
-    aEcrire.push({ ref: ref, valeur: reste - besoin[k2] });
+    aEcrire.push({ cellule: celluleStock, avant: reste, valeur: reste - besoin[k2] });
   }
-  for (i = 0; i < aEcrire.length; i++) {
-    f.getRange(aEcrire[i].ref.rangee, aEcrire[i].ref.colonne).setValue(aEcrire[i].valeur);
-  }
-  CacheService.getScriptCache().remove('stock');
+  try {
+    for (i = 0; i < aEcrire.length; i++) aEcrire[i].cellule.setValue(aEcrire[i].valeur);
+    SpreadsheetApp.flush();
+  } catch (err) {
+    // Une erreur d'écriture sur l'autre onglet ne doit pas débiter une demi-commande.
+    for (var j = Math.min(i, aEcrire.length - 1); j >= 0; j--) {
+      try { aEcrire[j].cellule.setValue(aEcrire[j].avant); }
+      catch (e) { console.warn('Restauration de cellule de stock impossible : ' + e); }
+    }
+    SpreadsheetApp.flush();
+    throw err;
+  } finally { CacheService.getScriptCache().remove('stock'); }
   return null;
 }
 
@@ -533,18 +567,19 @@ function construireCommande(entree) {
   for (var i = 0; i < brut.length; i++) {
     var it = brut[i] || {};
     var p = CATALOGUE[it.id];
-    if (!p) return { erreur: 'Modèle inconnu.' };
+    if (!Object.prototype.hasOwnProperty.call(CATALOGUE, it.id)) return { erreur: 'Modèle inconnu.' };
+    if (!(p.prix > 0)) return { erreur: 'Ce modèle est en présentation. Les commandes ouvriront prochainement.' };
     var c = String(it.colorKey || '');
     if (p.coloris.indexOf(c) < 0) return { erreur: 'Coloris indisponible pour ce modèle.' };
     var t = Number(it.size);
-    if (POINTURES.indexOf(t) < 0) return { erreur: 'Pointure invalide.' };
+    if ((p.pointures || POINTURES).indexOf(t) < 0) return { erreur: 'Pointure invalide.' };
     var q = Math.floor(Number(it.q));
     if (!(q >= 1 && q <= 10)) return { erreur: 'Quantité invalide.' };
     sousTotal += p.prix * q;                     // le prix vient d'ici, pas du navigateur
-    articles.push(q + ' × ' + p.nom + ' ' + (COLORIS[c] || c) + ' — pointure ' + t);
+    articles.push(q + ' × ' + p.nom + ' ' + nomColoris(it.id, c) + ' — pointure ' + t);
     // La même chose, mais en champs séparés : c'est cette forme qui part
     // dans l'onglet « Articles ».
-    lignes.push({ id: it.id, cle: c, modele: p.nom, coloris: (COLORIS[c] || c),
+    lignes.push({ id: it.id, cle: c, modele: p.nom, coloris: nomColoris(it.id, c),
                   pointure: t, q: q, prix: p.prix });
   }
 
@@ -842,7 +877,7 @@ function tableauDeBord(classeur) {
 
   // Paires, pas commandes : c'est ce qu'on commande au fournisseur.
   titre('PAIRES PAR POINTURE');
-  POINTURES.forEach(function (pt) {
+  [36].concat(POINTURES).forEach(function (pt) {
     pousser(String(pt), '=SUMIFS(' + A + 'F2:F,' + A + 'E2:E,' + pt + ')');
   });
 
@@ -850,13 +885,14 @@ function tableauDeBord(classeur) {
   var vus = {};
   for (var id in CATALOGUE) {
     CATALOGUE[id].coloris.forEach(function (c) {
-      var nom = COLORIS[c] || c;
+      var nom = nomColoris(id, c);
       if (vus[nom]) return;
       vus[nom] = true;
       pousser(nom, '=SUMIFS(' + A + 'F2:F,' + A + 'D2:D,"' + nom + '")');
     });
   }
 
+  if (t.getMaxRows() < lignes.length) t.insertRowsAfter(t.getMaxRows(), lignes.length - t.getMaxRows());
   t.getRange(1, 1, lignes.length, 2).setValues(lignes);
   t.setColumnWidth(1, 220);
   t.setColumnWidth(2, 140);
@@ -971,8 +1007,9 @@ function doGet() {
   }
   return reponse({ service: 'Benkashoes — réception des commandes', methode: 'POST',
                    alerte: ALERTE_EMAIL ? 'armée' : 'absente',
-                   revision: 'packs-2026-11-21',
-                   catalogue: {as:{prix:299,coloris:CATALOGUE.as.coloris}},
+                   revision: 'oslo-2026-11-29',
+                   catalogue: {as:{prix:CATALOGUE.as.prix,coloris:CATALOGUE.as.coloris},
+                               oslo:{prix:CATALOGUE.oslo.prix,coloris:CATALOGUE.oslo.coloris,pointures:CATALOGUE.oslo.pointures}},
                    promotion: {version:'bf-exact3-699-v2',packsVersion:'bf-trios-opus-as-mixte-v3',modele:'opus',quantite:3,quantiteExacte:true,prix:699,packs:{opus:699,as:799,mixte:749},livraison:0},
                    stock: stock });
 }

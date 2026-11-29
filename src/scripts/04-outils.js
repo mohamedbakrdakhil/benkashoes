@@ -13,7 +13,18 @@ const att=s=>esc(s).replace(/`/g,'&#96;');
    commande — pour qu'aucun champ ne puisse se faire passer pour du balisage. */
 const txt=(v,m)=>String(v??'').replace(/[\u0000-\u001f\u007f-\u009f]/g,' ').trim().slice(0,m);
 const prod=id=>CATALOG.find(p=>p.id===id);
-const priceOf=p=>S.ov.prices[p.id]??p.price;
+const priceOf=p=>p.id==='oslo'?p.price:(S.ov.prices[p.id]??p.price);
+const commandable=p=>p.id!=='oslo'||(Number.isFinite(p.price)&&p.price>0&&S.prixOsloConfirme===p.price);
+function confirmerTarifOslo(price,stock,sizes){
+  const p=prod('oslo');
+  S.prixOsloConfirme=stock?.oslo && Array.isArray(sizes) && sizes.length===p.sizes.length &&
+    sizes.every((size,i)=>size===p.sizes[i]) && price===p.price && price>0 ? price : null;
+}
+function appliquerCatalogueServeur(data){
+  S.ov=nettoyerCatalogue(data);
+  const oslo=prod('oslo');
+  confirmerTarifOslo(S.ov.prices.oslo,S.ov.stock,oslo.sizes);
+}
 /* La grille de stock en vigueur : celle corrigée depuis l'espace atelier si
    elle existe, sinon celle livrée avec le site.
 
@@ -30,14 +41,14 @@ const stockOf=(p,c,i)=>{const l=grilleStock(p)[c];return (l&&l[i])??0;};
    Tout ce qui décide d'une vente — grille de pointures, bouton d'ajout,
    plafond de quantité, bandeau « Épuisé » — passe par stockCol. */
 const enRupture=(p,c,t)=>!!(p.rupture&&p.rupture[c]&&p.rupture[c].indexOf(t)>=0);
-const stockCol=(p,c,i)=>enRupture(p,c,SIZES[i])?0:stockOf(p,c,i);
-const totStockCol=(p,c)=>SIZES.reduce((a,_,i)=>a+stockCol(p,c,i),0);
+const stockCol=(p,c,i)=>enRupture(p,c,sizesOf(p)[i])?0:stockOf(p,c,i);
+const totStockCol=(p,c)=>sizesOf(p).reduce((a,_,i)=>a+stockCol(p,c,i),0);
 const totStock=p=>p.colors.reduce((a,c)=>a+totStockCol(p,c),0);
 /* Les mêmes totaux SANS le masque des ruptures. L'espace atelier compte des
    paires en carton, pas des paires en vente : une combinaison fermée à la
    main reste physiquement là, et l'afficher à zéro ferait perdre le chiffre
    réel à la première correction. */
-const totBrutCol=(p,c)=>SIZES.reduce((a,_,i)=>a+stockOf(p,c,i),0);
+const totBrutCol=(p,c)=>sizesOf(p).reduce((a,_,i)=>a+stockOf(p,c,i),0);
 const totBrut=p=>p.colors.reduce((a,c)=>a+totBrutCol(p,c),0);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 function nettoyerCommande(o){
@@ -46,9 +57,9 @@ function nettoyerCommande(o){
     if(!i||typeof i!=='object')return null;
     const p=prod(i.id);if(!p)return null;
     const size=Number(i.size),q=Math.floor(Number(i.q)),u=Number(i.unit);
-    if(!SIZES.includes(size)||!(q>=1&&q<=99))return null;
+    if(!sizesOf(p).includes(size)||!(q>=1&&q<=99))return null;
     const ck=p.colors.includes(i.colorKey)?i.colorKey:p.colors[0];
-    return {id:p.id,name:p.name,colorKey:ck,color:COLORS[ck].n,size:size,q:q,
+    return {id:p.id,name:p.name,colorKey:ck,color:colorName(p,ck),size:size,q:q,
       unit:Number.isFinite(u)&&u>=0&&u<=1e6?u:priceOf(p)};
   }).filter(Boolean);
   if(!items.length)return null;
@@ -84,7 +95,7 @@ function nettoyerCatalogue(v){
     const g={};
     p.colors.forEach(c=>{
       const ligne=grille[c];
-      if(Array.isArray(ligne)&&ligne.length===SIZES.length&&ligne.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=10000))g[c]=ligne.map(Math.floor);
+      if(Array.isArray(ligne)&&ligne.length===sizesOf(p).length&&ligne.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=10000))g[c]=ligne.map(Math.floor);
     });
     if(Object.keys(g).length===p.colors.length)net.stock[p.id]=g;
   });
@@ -94,8 +105,8 @@ function nettoyerPanier(v){
   const lignes=[];
   (Array.isArray(v)?v:[]).slice(0,40).forEach(i=>{
     const p=i&&prod(i.id),q=Number(i?.q);
-    if(!p||!p.colors.includes(i.c)||!SIZES.includes(i.s)||!Number.isFinite(q)||q<1)return;
-    const max=Math.min(10,stockCol(p,i.c,SIZES.indexOf(i.s)));
+    if(!p||!p.colors.includes(i.c)||!sizesOf(p).includes(i.s)||!Number.isFinite(q)||q<1)return;
+    const max=Math.min(10,stockCol(p,i.c,sizesOf(p).indexOf(i.s)));
     if(max<1)return;
     const ex=lignes.find(l=>l.id===i.id&&l.c===i.c&&l.s===i.s);
     if(ex)ex.q=Math.min(max,ex.q+Math.floor(q));

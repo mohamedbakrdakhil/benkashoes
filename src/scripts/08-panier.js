@@ -1,6 +1,7 @@
 /* ======================= panier & commande ======================= */
 function cartHTML(){
   const pricing=cartPricing(),sub=pricing.sub,ship=shipCost();
+  const achatOuvert=S.cart.every(i=>commandable(prod(i.id)));
   let body,foot;
   if(S.step===3&&S.lastOrder){const o=S.lastOrder;
     body=`<div style="text-align:center;padding-top:18px">
@@ -43,17 +44,17 @@ function cartHTML(){
     foot=`<div class="totals"><div><span>Sous-total</span><span class="num">${fmt(pricing.gross)}</span></div>${pricing.discount?`<div class="bf-discount"><span>Black Friday · ${blackFridayPackLabel(pricing.pack)}</span><span class="num">−${fmt(pricing.discount)}</span></div>`:''}
       <div><span>Livraison</span><span class="num">${ship?fmt(ship):'Offerte'}</span></div>
       <div class="grand"><span>Total</span><span class="num">${fmt(sub+ship)}</span></div></div>
-      <button class="btn btn-pri" data-act="place" style="justify-content:center">Valider la commande</button>
+      <button class="btn btn-pri" data-act="place" ${achatOuvert?'':'disabled'} style="justify-content:center">Valider la commande</button>
       <button class="btn btn-out btn-sm" data-act="back" style="justify-content:center">Retour au panier</button>`;
   } else if(!S.cart.length){
-    body=`<div class="empty"><h4>Votre panier est vide</h4><p>Opus ou AS by BENKA : choisissez votre modèle, votre couleur et votre pointure.</p>
+    body=`<div class="empty"><h4>Votre panier est vide</h4><p>Choisissez Oslo, Opus ou AS by BENKA, puis votre coloris et votre pointure.</p>
       <a class="btn btn-out btn-sm" href="/collection/" data-act="closep" style="margin-top:18px">Voir la collection</a></div>`;
     foot='';
   } else {
     body=(S.cart.some(i=>i.id==='opus'||i.id==='as')?blackFridayCartNote(pricing):'')+`<div class="steps" style="margin-bottom:16px"><b data-on="1">Panier</b><i></i><b>Livraison</b><i></i><b>Confirmation</b></div>`
       +S.cart.map((it,n)=>{const p=prod(it.id);return `<div class="citem">
         <div class="cthumb">${visuel(p,it.c)}</div>
-        <div><h4>${p.name}</h4><div class="meta">${COLORS[it.c].n} · Pointure ${it.s}</div>
+        <div><h4>${p.name}</h4><div class="meta">${colorName(p,it.c)} · Pointure ${it.s}</div>
           <div class="qty"><button data-act="qty" data-n="${n}" data-d="-1" aria-label="Retirer un">−</button><span class="num">${it.q}</span><button data-act="qty" data-n="${n}" data-d="1" aria-label="Ajouter un">+</button></div></div>
         <div class="right"><b class="num">${fmt(priceOf(p)*it.q)}</b><button class="lnk" data-act="rm" data-n="${n}">Retirer</button></div></div>`;}).join('')
       +actionsPartageTrio()
@@ -61,7 +62,7 @@ function cartHTML(){
     foot=`<div class="totals"><div><span>Sous-total</span><span class="num">${fmt(pricing.gross)}</span></div>${pricing.discount?`<div class="bf-discount"><span>Black Friday · ${blackFridayPackLabel(pricing.pack)}</span><span class="num">−${fmt(pricing.discount)}</span></div>`:''}
       <div><span>Livraison</span><span class="num">${ship?fmt(ship):'Offerte'}</span></div>
       <div class="grand"><span>Total</span><span class="num">${fmt(sub+ship)}</span></div></div>
-      <button class="btn btn-pri" data-act="next" style="justify-content:center">Passer à la livraison</button>`;
+      <button class="btn btn-pri" data-act="next" ${achatOuvert?'':'disabled'} style="justify-content:center">${achatOuvert?'Passer à la livraison':'La commande d’Oslo est momentanément indisponible'}</button>`;
   }
   return `<div class="panel left" role="dialog" aria-modal="true" aria-label="Panier">
     <div class="panel-hd"><h3>${S.step===3?(S.lastOrder?.saved?'Merci':'Votre récapitulatif'):S.step===2?'Livraison':'Votre panier'}</h3>
@@ -75,7 +76,7 @@ function blackFridayCartNote(pricing){
     ? `Offre appliquée : ${fmt(pricing.discount)} économisés. Livraison offerte.`
     : pricing.quantity<3 && pricing.count===pricing.quantity
       ? `Encore ${missing} paire${missing>1?'s':''} pour composer votre trio. Le prix s’adapte aux modèles choisis.`
-      : 'Tarif normal appliqué : ces offres sont réservées à un panier d’exactement 3 paires.';
+      : 'Tarif normal appliqué : ces offres sont réservées à un panier de trois paires Opus et/ou AS.';
   const title=pricing.packs ? `${blackFridayPackLabel(pricing.pack)} · ${fmt(pricing.sub)}` : 'BLACK FRIDAY · VOTRE PACK DE 3';
   return `<div class="bf-cart-offer"><b>${title}</b>
     <p>${message}</p>
@@ -169,6 +170,7 @@ function mesurerAchat(o,id){
 }
 async function placeOrder(){
   if(S.envoi||!S.cart.length)return;
+  if(!S.cart.every(i=>commandable(prod(i.id)))){S.step=1;draw();return;}
   const f=readForm();S.form=f;
   const erreurs=erreursLivraison(f);afficherErreursLivraison(erreurs);
   if(Object.keys(erreurs).length){toast('Vérifiez les champs indiqués.');return;}

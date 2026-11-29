@@ -26,10 +26,13 @@ const SESSION_DAYS = 14;
 
 /* ---------- catalogue de référence : le serveur fait foi sur les prix ---------- */
 const SIZES = [37, 38, 39, 40, 41];
-const COLORS = ['camel','cognac','chocolat','noir','beige','marron','taupe','tabac','burgundy','gris','marine'];
+const COLORS = ['camel','cognac','chocolat','noir','beige','marron','taupe','tabac','burgundy','gris','marine','bleu-marine'];
 const SEED = {
   // Référence initiale AS du 22 novembre 2026, avant déduction des commandes.
   as: {price:299,colors:['camel','cognac','noir','chocolat'],stock:{camel:[6,6,6,6,6],cognac:[6,6,6,6,6],noir:[12,12,12,12,12],chocolat:[6,6,6,6,6]}},
+  oslo: {price:299, sizes:[36,37,38,39,40], colors:['noir','gris','bleu-marine','burgundy','marron','tabac','beige','taupe'],
+    stock:{noir:[10,10,10,10,10],gris:[5,5,5,5,5],'bleu-marine':[5,5,5,5,5],burgundy:[5,5,5,5,5],
+      marron:[5,5,5,5,5],tabac:[5,5,5,5,5],beige:[5,5,5,4,4],taupe:[5,5,5,5,5]}},
   opus:    { price: 279, colors: ['burgundy','noir','beige','marron','taupe','tabac','gris','marine'], stock: [9,16,21,18,11] },
   stepy:   { price: 259, colors: ['beige','noir','marron','gris','marine'],                            stock: [7,13,17,14,8] },
   western: { price: 359, colors: ['noir'],                                                             stock: [4,7,9,8,5] },
@@ -73,6 +76,12 @@ async function load() {
     const raw = JSON.parse(await fsp.readFile(DB_FILE, 'utf8'));
     db.orders = Array.isArray(raw.orders) ? raw.orders : [];
     db.catalog = raw.catalog && raw.catalog.prices ? raw.catalog : defaultCatalog();
+    db.catalog.stock ||= {};
+    // L'ajout d'un modèle se fait une seule fois. Une quantité déjà à zéro reste à zéro.
+    for (const [id, product] of Object.entries(SEED)) {
+      if (!(id in db.catalog.prices)) db.catalog.prices[id] = product.price;
+      if (!(id in db.catalog.stock)) db.catalog.stock[id] = grilleSeed(id);
+    }
     db.seq = Number(raw.seq) || 0;
     console.log(`[benkashoes] base chargée : ${db.orders.length} commande(s)`);
   } catch {
@@ -184,15 +193,17 @@ function buildOrder(input, source) {
   let items = [];
   for (const it of rawItems) {
     const p = SEED[it && it.id];
-    if (!p) return { error: 'Modèle inconnu.' };
+    if (!p || !Object.hasOwn(SEED,it.id)) return { error: 'Modèle inconnu.' };
+    const unit = db.catalog.prices[it.id] ?? p.price;
+    if (!Number.isFinite(unit) || unit <= 0) return {error:'Ce modèle est en présentation. Les commandes ouvriront prochainement.'};
     const colorKey = COLORS.includes(it.colorKey) && p.colors.includes(it.colorKey) ? it.colorKey : null;
     if (!colorKey) return { error: 'Couleur indisponible pour ce modèle.' };
     const size = Number(it.size);
-    if (!SIZES.includes(size)) return { error: 'Pointure invalide.' };
+    if (!(p.sizes || SIZES).includes(size)) return { error: 'Pointure invalide.' };
     const q = Math.floor(Number(it.q));
     if (!(q >= 1 && q <= 10)) return { error: 'Quantité invalide.' };
     items.push({ id: it.id, name: str(it.name, 40) || it.id, color: str(it.color, 40), colorKey, size, q,
-                 unit: Number(db.catalog.prices[it.id] ?? p.price) });
+                 unit });
   }
   // stock
   const need = {};
@@ -201,7 +212,7 @@ function buildOrder(input, source) {
   for (const it of items) { const k = it.id + ':' + it.colorKey + ':' + it.size; need[k] = (need[k] || 0) + it.q; }
   for (const [k, q] of Object.entries(need)) {
     const [id, colorKey, size] = k.split(':');
-    const have = (grille(id)[colorKey] || [])[SIZES.indexOf(Number(size))] ?? 0;
+    const have = (grille(id)[colorKey] || [])[(SEED[id].sizes || SIZES).indexOf(Number(size))] ?? 0;
     if (have < q) return { error: `Stock insuffisant : ${id} ${colorKey} en pointure ${size}.` };
   }
   const c = input.customer || {};
@@ -227,7 +238,7 @@ function buildOrder(input, source) {
       const repli = Array.isArray(initial) ? initial : initial[c];
       n[c] = (Array.isArray(g[c]) ? g[c] : Array.isArray(repli) ? repli : SIZES.map(() => 0)).slice();
     }
-    const ix = SIZES.indexOf(Number(size));
+    const ix = (SEED[id].sizes || SIZES).indexOf(Number(size));
     n[colorKey][ix] = Math.max(0, (n[colorKey][ix] ?? 0) - q);
     db.catalog.stock[id] = n;
   }
@@ -349,7 +360,7 @@ const server = http.createServer(async (req, res) => {
       const prices = {}, stock = {};
       for (const id of Object.keys(SEED)) {
         const pr = Number(body.prices?.[id]);
-        prices[id] = Number.isFinite(pr) && pr >= 0 && pr <= 100000 ? Math.round(pr) : db.catalog.prices[id];
+        prices[id] = Number.isFinite(pr) && pr > 0 && pr <= 100000 ? Math.round(pr) : db.catalog.prices[id];
         /* Le stock est une grille « coloris -> [une valeur par pointure] ».
            L'ancienne forme — un seul tableau pour tous les coloris — est
            encore acceptée et dépliée sur chaque coloris : une base écrite
@@ -363,7 +374,7 @@ const server = http.createServer(async (req, res) => {
         else if (brut && typeof brut === 'object') {
           for (const c of SEED[id].colors) { const l = ligne(brut[c]); if (l) recu[c] = l; }
         }
-        stock[id] = Object.keys(recu).length ? recu : grille(id);
+        stock[id] = {...grille(id), ...recu};
       }
       db.catalog = { prices, stock }; await save();
       return json(res, 200, { prices, stock });

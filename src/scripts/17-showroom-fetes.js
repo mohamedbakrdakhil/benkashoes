@@ -23,7 +23,7 @@
       for(const color of product.colors){
         const option=document.createElement('option');
         option.value=color;option.dataset.id=product.id;
-        option.textContent=product.name+' · '+COLORS[color].n;
+        option.textContent=product.name+' · '+colorName(product,color);
         option.selected=product.id==='opus'&&color==='tabac';
         group.append(option);
       }

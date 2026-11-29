@@ -48,6 +48,7 @@ const PHOTOS={as:{camel:'assets/as-by-benka/camel.jpg',cognac:'assets/as-by-benk
    Déposer une photo, lancer images.py, et elle est servie : rien à tenir à
    jour ici, donc pas de vignette qui pointe vers un fichier disparu. */
 function photoDe(id,c){
+  if(id==='oslo'&&CATALOG.find(p=>p.id===id).colors.includes(c))return {b:'assets/oslo/'+c,views:['','-2','-3'],w:960,h:1200};
   const m=PHOTOS[id], manuel=m&&(m[c]||m._);
   if(manuel) return {brut:manuel};
   const a=(typeof PHOTOS_AUTO!=='undefined'&&PHOTOS_AUTO[id])||null;
@@ -58,11 +59,16 @@ const jeuSrc=(base,larg,ext)=>larg.map(w=>`${base}-${w}.${ext} ${w}w`).join(',')
    numéro (opus-beige-3-640.webp). Sans ce calcul, le site réclamait
    opus-beige-640.webp, qui n'existe pas, et la vignette restait vide. */
 const basePhoto=(ph,i)=>ph.n&&ph.n.length?`${ph.b}-${ph.n[Math.min(i||0,ph.n.length-1)]}`:ph.b;
-function nbPhotos(id,c){const ph=photoDe(id,c);return ph&&ph.n?ph.n.length:(ph?1:0);}
+function nbPhotos(id,c){const ph=photoDe(id,c);return ph?.views?.length||ph?.n?.length||(ph?1:0);}
 function visuel(p,c,lite,i,sizes){
   const ph=photoDe(p.id,c);
   if(!ph) return sandal(p.style,c,p.platform,lite);
-  const alt=att(`${p.name} — ${(COLORS[c]||{}).n||''}`);
+  const alt=att(`${p.name} — ${colorName(p,c)}`);
+  if(ph.views){
+    const base=ph.b+ph.views[i||0];
+    const places=sizes||(lite?'(max-width:700px) 46vw, 300px':'(max-width:700px) 46vw, 480px');
+    return `<img class="pv" width="${ph.w}" height="${ph.h}" src="${base}.jpg" srcset="${jeuSrc(base,[480,640,960],'webp')}" sizes="${att(places)}" alt="${alt}" loading="lazy" decoding="async">`;
+  }
   if(ph.brut){
     const responsive=p.id==='as'?` srcset="${jeuSrc(ph.brut.replace(/\.jpg$/,''),[480,640,960],'webp')}" sizes="${att(sizes||`(max-width:700px) 46vw, ${lite?'300px':'480px'}`)}"`:'';
     return `<img class="pv" width="960" height="1280" src="${ph.brut}"${responsive} alt="${alt}" loading="lazy" decoding="async">`;
