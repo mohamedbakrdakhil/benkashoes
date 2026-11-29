@@ -8,7 +8,7 @@ const jour=86400000;
 const source=fs.readFileSync('integrations/reassort.gs','utf8');
 function simulation(){
   const temps={now:Date.UTC(2026,10,24)},props=new Map([['COMPTE_PROPRIETAIRE','atelier@example.invalid']]),stock={},mails=[],logs=[],triggers=[];
-  for(const [id,cs] of Object.entries({opus:['beige','taupe','marron','tabac','burgundy','gris','marine','noir'],as:['camel','cognac','noir','chocolat']})){
+  for(const [id,cs] of Object.entries({opus:['beige','taupe','marron','tabac','burgundy','gris','marine','noir'],as:['camel','cognac','noir','chocolat'],oslo:['noir','gris','bleu-marine','burgundy','marron','tabac','beige','taupe']})){
     stock[id]=Object.fromEntries(cs.map(c=>[c,[0,0,0,0,0]]));
   }
   const service={
@@ -61,15 +61,15 @@ const camel='AS by BENKA · Camel · 37',beige='Opus · Beige · 38';
 function pret(){
   const s=simulation();s.run('initialiserReassorts');s.temps.now+=1000;s.run('confirmerCollecteVerifieeReassorts');s.temps.now+=1000;return s;
 }
-test('initialisation idempotente sous le propriétaire, 60 variantes identiques au catalogue du site',()=>{
+test('initialisation idempotente sous le propriétaire, 100 variantes identiques au catalogue du site',()=>{
   const s=simulation();s.etat.owner='autre@example.invalid';
   assert.throws(()=>s.run('initialiserReassorts'),/propriétaire/);assert.equal(s.nbForms,0);
   s.etat.owner='atelier@example.invalid';const url=s.run('initialiserReassorts');s.run('initialiserReassorts');
   assert.equal(s.nbForms,1);assert.equal(s.triggers.length,1);assert.equal(s.etat.resume,false);assert.ok(s.etat.publie);
   assert.equal(new URL(url).searchParams.get('entry.72'),camel);assert.deepEqual(s.logs,[url,url]);
   const catalogue=fs.readFileSync('src/scripts/02-catalogue.js','utf8');
-  const labels=vm.runInNewContext(catalogue+'; CATALOG.flatMap(p=>p.colors.flatMap(c=>SIZES.map(s=>[p.name,COLORS[c].n,s].join(" · "))))');
-  assert.equal(s.etat.choix.length,60);assert.deepEqual([...s.etat.choix].sort(),Array.from(labels).sort());
+  const labels=vm.runInNewContext(catalogue+'; CATALOG.flatMap(p=>p.colors.flatMap(c=>sizesOf(p).map(s=>[p.name,colorName(p,c),s].join(" · "))))');
+  assert.equal(s.etat.choix.length,100);assert.deepEqual([...s.etat.choix].sort(),Array.from(labels).sort());
 });
 test('alerte après le retour de la variante exacte, e-mail dédupliqué et réinscription lors d’une nouvelle rupture',()=>{
   const s=pret();s.inscrire('ESSAI@example.invalid',camel);s.inscrire('essai@example.invalid',camel);s.inscrire('client@example.invalid',beige);
@@ -105,4 +105,12 @@ test('coupure après remise du mail ou échec de suppression des réponses : auc
 test('une réponse de stock partielle ne change aucune variante',()=>{
   const s=pret();const avant=s.props.get('DISPONIBILITES');delete s.stock.as.camel;s.stock.opus.beige[0]=4;
   assert.throws(()=>s.run('traiterReassorts'),/incomplète/);assert.equal(s.props.get('DISPONIBILITES'),avant);
+});
+
+test('Oslo : le réassort du 36 reste distinct du 37',()=>{
+  const s=pret(), taille='Oslo · Beige · 36';
+  s.inscrire('test-oslo@example.invalid',taille);
+  s.stock.oslo.beige[1]=1;s.run('traiterReassorts');assert.equal(s.mails.length,0);
+  s.stock.oslo.beige[0]=1;s.temps.now+=1000;s.run('traiterReassorts');
+  assert.equal(s.mails.length,1);assert.match(s.mails[0].body,/#oslo-beige/);
 });

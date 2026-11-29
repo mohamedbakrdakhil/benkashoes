@@ -1,0 +1,81 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+
+function storefront(){
+  const ctx=vm.createContext({window:{},document:{querySelector:()=>null},location:{pathname:'/collection/',hash:''},URL});
+  const run=code=>vm.runInContext(code,ctx);
+  for(const file of ['01-reglages','02-catalogue','02b-black-friday-prix','04-outils','06-collection','07-fiche','21-reassort']){
+    run(fs.readFileSync('src/scripts/'+file+'.js','utf8'));
+  }
+  return {ctx,run};
+}
+
+test('Oslo : les 223 paires sont attribuées aux huit coloris sur la bonne plage de pointures',()=>{
+  const {run}=storefront();
+  const oslo=run('prod("oslo")');
+  assert.deepEqual(Array.from(oslo.sizes),[36,37,38,39,40]);
+  assert.deepEqual(Array.from(oslo.colors),['noir','gris','bleu-marine','burgundy','marron','tabac','beige','taupe']);
+  for(const color of oslo.colors){
+    const expected=color==='noir'?[10,10,10,10,10]:color==='beige'?[5,5,5,4,4]:[5,5,5,5,5];
+    assert.deepEqual(Array.from(oslo.stock[color]),expected);
+  }
+  assert.equal(run('totStock(prod("oslo"))'),223);
+  assert.equal(run('colorName(prod("oslo"),"taupe")'),'Taupe');
+  assert.equal(run('colorName(prod("opus"),"taupe")'),'Marron taupe');
+  assert.equal(run('nettoyerPanier([{id:"oslo",c:"beige",s:39,q:9}])[0].q'),4);
+  assert.equal(run('nettoyerPanier([{id:"oslo",c:"noir",s:41,q:1},{id:"as",c:"noir",s:36,q:1}]).length'),0);
+});
+
+test('Oslo : seules les pointures et le prix confirmés par le service ouvrent la vente',()=>{
+  const {run}=storefront();
+  run('const p=prod("oslo"); S.sheet={id:p.id,c:"bleu-marine",s:36};');
+  let fiche=run('sheetHTML()');
+  assert.match(fiche,/<del>349 DH<\/del>/);
+  assert.match(fiche,/<strong>299 DH<\/strong>/);
+  assert.match(fiche,/data-act="add" disabled/);
+  assert.doesNotMatch(fiche,/product-360|sheet-offer/);
+  assert.deepEqual([...fiche.matchAll(/data-act="setsize" data-s="(\d+)"/g)].map(m=>+m[1]),[36,37,38,39,40]);
+  assert.equal([...fiche.matchAll(/data-act="setcol"/g)].length,8);
+  const apply='confirmerTarifOslo';
+  for(const data of ['(349,{oslo:p.stock},p.sizes)','(299,{},p.sizes)','(299,{oslo:p.stock},[37,38,39,40,41])']){
+    run(apply+data);
+    assert.equal(run('commandable(p)'),false);
+  }
+  run('appliquerCatalogueServeur({prices:{oslo:299},stock:{oslo:{noir:[2,2,2,2,2]}}})');
+  assert.equal(run('commandable(p)'),false);
+  run('appliquerCatalogueServeur({prices:{oslo:299},stock:{oslo:p.stock}})');
+  fiche=run('sheetHTML()');
+  assert.match(fiche,/Ajouter au panier — 299 DH/);
+  assert.doesNotMatch(fiche,/data-act="add" disabled/);
+  run('S.ov.stock.oslo["bleu-marine"]=[0,2,3,4,5]');
+  assert.match(run('sheetHTML()'),/Pointure épuisée/);
+  assert.match(decodeURIComponent(run('restockLink(p,"bleu-marine")')),/Oslo · Bleu marine · 36/);
+  run('S.cart=[{id:"oslo",c:"noir",s:36,q:2},{id:"as",c:"noir",s:41,q:1}]');
+  assert.equal(run('cartPricing().packs'),0);
+  assert.equal(run('cartSub()'),897);
+});
+
+test('les liens directs Oslo gardent le coloris composé et les trois vraies vues de chaque variante',()=>{
+  const {ctx,run}=storefront();
+  const events=fs.readFileSync('src/scripts/14-evenements.js','utf8');
+  run(events.slice(events.indexOf('function depuisLien(){'),events.indexOf('/* Nos propres')));
+  const oslo=run('prod("oslo")');
+  for(const c of oslo.colors){
+    ctx.location.hash='#oslo-'+c;
+    assert.equal(run('depuisLien().c'),c);
+    ctx.couleur=c;
+    const gallery=run('galerie(prod("oslo"),couleur)');
+    const files=[...gallery.matchAll(/src="([^"]+)"/g)].map(m=>m[1]);
+    assert.deepEqual(files,['','-2','-3'].map(view=>'assets/oslo/'+c+view+'.jpg'));
+    for(const file of files)assert.ok(fs.existsSync(file),file);
+    const sets=[...gallery.matchAll(/srcset="([^"]+)"/g)].flatMap(m=>m[1].split(',').map(item=>item.split(' ')[0]));
+    assert.equal(sets.length,9);
+    for(const file of sets)assert.ok(fs.existsSync(file),file);
+  }
+  ctx.location.pathname='/';ctx.location.hash='#oslo-bleu-marine';ctx.location.search='?source=fiche';
+  ctx.location.replace=href=>ctx.redirect=href;
+  run(fs.readFileSync('src/scripts/00b-pages.js','utf8'));
+  assert.equal(ctx.redirect,'/collection/?source=fiche#oslo-bleu-marine');
+});

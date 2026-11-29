@@ -39,7 +39,7 @@ test('la géométrie ne dépend pas des scènes absentes sur une page autonome',
 function sharedCart(){
   let saved=[{id:'as',c:'camel',s:37,q:2}],draws=0,syncs=0;
   const events={};
-  const ctx=vm.createContext({S:{cart:[],panel:'cart',step:2,ov:{prices:{},stock:{}}},$:()=>({}),readForm:()=>({name:'Coordonnées conservées'}),lsGet:key=>key==='benkashoes.cart'?saved:null,nettoyerCatalogue:()=>({prices:{},stock:{}}),SIZES:[37,38,39,40,41],prod:id=>['as','opus'].includes(id)?{id,colors:['camel','beige']}:null,syncCart(){syncs++;},draw(){draws++;},addEventListener:(name,fn)=>events[name]=fn});
+  const ctx=vm.createContext({S:{cart:[],panel:'cart',step:2,ov:{prices:{},stock:{}}},$:()=>({}),readForm:()=>({name:'Coordonnées conservées'}),lsGet:key=>key==='benkashoes.cart'?saved:null,nettoyerCatalogue:()=>({prices:{},stock:{}}),SIZES:[37,38,39,40,41],sizesOf:p=>p.sizes||[37,38,39,40,41],prod:id=>['as','opus'].includes(id)?{id,colors:['camel','beige']}:null,syncCart(){syncs++;},draw(){draws++;},addEventListener:(name,fn)=>events[name]=fn});
   const code=source('15-demarrage.js');vm.runInContext(code.slice(code.indexOf('function lireSelectionPanier(value){')),ctx);
   return {ctx,events,setSaved:v=>saved=v,counts:()=>({draws,syncs})};
 }
@@ -58,7 +58,7 @@ function persistentCartEnv(entries={}){
   const nodes={'#cartcount':{textContent:''},'#cartbtn':{setAttribute(){}}};
   const ctx=vm.createContext({
     CATALOG:[{id:'opus',name:'Opus',colors:['beige'],price:279,stock:{beige:[0,0,0,0,0]}}],
-    SIZES:[37,38,39,40,41],COLORS:{beige:{n:'Beige'}},STATUS:{},SHIPFREE:0,SHIPCOST:0,HASCLAUDE:false,
+    SIZES:[37,38,39,40,41],sizesOf:p=>p.sizes||[37,38,39,40,41],COLORS:{beige:{n:'Beige'}},STATUS:{},SHIPFREE:0,SHIPCOST:0,HASCLAUDE:false,
     document:{querySelector:selector=>nodes[selector]||null},localStorage:{getItem:key=>store.get(key)||null,setItem:(key,value)=>{writes.push({key,value});store.set(key,value);}},
     addEventListener:(name,fn)=>events[name]=fn,draw(){},readForm:()=>({}),
   });

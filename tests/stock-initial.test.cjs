@@ -62,3 +62,98 @@ test('Node : une vente AS retire la bonne pointure et le repli des autres colori
   });
   assert.deepEqual(json(env, 'grilleSeed("as")'), expectedAS);
 });
+
+const osloExpected = {noir:[10,10,10,10,10],gris:[5,5,5,5,5],'bleu-marine':[5,5,5,5,5],
+  burgundy:[5,5,5,5,5],marron:[5,5,5,5,5],tabac:[5,5,5,5,5],beige:[5,5,5,4,4],taupe:[5,5,5,5,5]};
+function stockSheet(rows,name='Stock') {
+  return {
+    getLastRow:()=>rows.length,getName:()=>name,
+    getRange(r,c,h=1,w=1){
+      const read=()=>Array.from({length:h},(_,i)=>Array.from({length:w},(_,j)=>rows[r+i-1]?.[c+j-1]??''));
+      function write(i,j,value){(rows[r+i-1]||=[])[c+j-1]=value;}
+      return {getValues:read,getValue:()=>read()[0][0],setValue:v=>write(0,0,v),setValues:values=>values.forEach((row,i)=>row.forEach((v,j)=>write(i,j,v)))};
+    }
+  };
+}
+
+test('Oslo : deux onglets indépendants, migration idempotente, GET en lecture et panier mixte tout ou rien',()=>{
+  const env=vm.createContext({console});
+  vm.runInContext(fs.readFileSync('integrations/tableur.gs','utf8'),env);
+  const rows=[['Modèle','Cuir','clé',37,38,39,40,41,'Total']];
+  for(const id of ['opus','as']){
+    const catalog=json(env,'CATALOGUE.'+id);
+    for(const cle of catalog.coloris) rows.push([catalog.nom,cle,cle,8,2,0,1,4,'=SUM(D'+(rows.length+1)+':H'+(rows.length+1)+')']);
+  }
+  const original=structuredClone(rows),osloRows=[];
+  const sheets={'Stock':stockSheet(rows)};
+  const classeur={
+    getSheetByName(nom){return sheets[nom]||null;},
+    insertSheet(nom){assert.equal(nom,'Stock Oslo');assert.equal(sheets[nom],undefined);return sheets[nom]=stockSheet(osloRows,nom);}
+  };
+  let locked=false;
+  Object.assign(env,{
+    classeurStock:()=>classeur,habillerStock:f=>assert.equal(f.getName(),'Stock Oslo'),
+    LockService:{getScriptLock:()=>({waitLock(){assert.equal(locked,false);locked=true;},releaseLock(){locked=false;}})},
+    SpreadsheetApp:{flush(){}},CacheService:{getScriptCache:()=>({remove(){}})}
+  });
+  const run=code=>vm.runInContext(code,env),read=()=>json(env,'lireStock()');
+  assert.deepEqual(read().opus.beige,[8,2,0,1,4]);
+  assert.equal(read().oslo,undefined);
+  assert.deepEqual(Object.keys(sheets),['Stock']);
+  const mixed=JSON.stringify([{id:'opus',cle:'beige',pointure:41,q:2},{id:'oslo',cle:'beige',pointure:36,q:5}]);
+  assert.match(run('retirerDuStock('+mixed+')'),/Stock introuvable/);
+  assert.deepEqual(rows,original);
+  assert.equal(run('installerCollectionOslo()'),8);
+  assert.equal(locked,false);
+  assert.deepEqual(rows,original);
+  assert.equal(rows.length,13);
+  assert.equal(osloRows.length,9);
+  assert.deepEqual(osloRows[0],['Modèle','Cuir','clé','36','37','38','39','40','Total']);
+  assert.deepEqual(osloRows.map(r=>r.length),Array(9).fill(9));
+  assert.deepEqual(read().oslo,osloExpected);
+  assert.equal(Object.values(read().oslo).flat().reduce((a,b)=>a+b,0),223);
+  assert.equal(run('retirerDuStock('+mixed+')'),null);
+  assert.deepEqual(read().opus.beige,[8,2,0,1,2]);
+  assert.deepEqual(read().as.noir,[8,2,0,1,4]);
+  assert.deepEqual(read().oslo.beige,[0,5,5,4,4]);
+  const after=structuredClone(rows);
+  assert.match(run('retirerDuStock('+mixed+')'),/épuisé/);
+  assert.deepEqual(rows,after);
+  assert.equal(run('installerCollectionOslo()'),0);
+  assert.deepEqual(read().oslo.beige,[0,5,5,4,4]);
+  assert.equal(run("caseStock(feuilleStockOslo(),'oslo','beige',41)"),null);
+  assert.equal(run("caseStock(feuilleStock(),'opus','beige',36)"),null);
+  const osl=sheets['Stock Oslo'], getRange=osl.getRange.bind(osl);
+  osl.getRange=function(r,c,h,w) {
+    const range=getRange(r,c,h,w);
+    if(r===2 && c===4) range.setValue=()=>{throw Error('Onglet protégé');};
+    return range;
+  };
+  env.console={warn(){}};
+  const blocked=JSON.stringify([{id:'opus',cle:'beige',pointure:41,q:1},{id:'oslo',cle:'noir',pointure:36,q:1}]);
+  assert.throws(()=>run('retirerDuStock('+blocked+')'),/Onglet protégé/);
+  assert.deepEqual(rows,after);
+  assert.deepEqual(read().oslo.noir,[10,10,10,10,10]);
+});
+
+test('Oslo : panier validé au prix de 299 DH, aucun trio et bornes de pointures distinctes dans les deux services',()=>{
+  const apps=vm.createContext({});
+  vm.runInContext(fs.readFileSync('integrations/tableur.gs','utf8'),apps);
+  const node=serverEnv();
+  assert.deepEqual(json(node,'grille("oslo")'),osloExpected);
+  const customer={name:'Test local',phone:'0600000000',email:'essai@example.invalid',addr:'Test',city:'Fès',country:'Maroc'};
+  const input={items:[{id:'oslo',colorKey:'taupe',size:36,q:1,unit:1},{id:'opus',colorKey:'beige',size:41,q:2}],customer,expectedTotal:857};
+  for(const [env,expression,key,err] of [[apps,'construireCommande(JSON.parse(input))','commande','erreur'],[node,'buildOrder(JSON.parse(input),"boutique")','order','error']]){
+    env.input=JSON.stringify(input);
+    const order=json(env,expression)[key];
+    assert.equal(order.total,857);assert.equal(order.packs,0);
+    for (const [id,size,c] of [['oslo',41,'taupe'],['opus',36,'noir'],['as',36,'camel']]) {
+      env.input=JSON.stringify({items:[{id,colorKey:c,size,q:1}],customer});
+      assert.match(json(env,expression)[err],/Pointure invalide/);
+    }
+    env.input=JSON.stringify({items:[{id:'oslo',colorKey:'noir',size:40,q:3}],customer,expectedTotal:897});
+    assert.equal(json(env,expression)[key].total,897);
+  }
+  assert.deepEqual(json(node,"grille('oslo').taupe"),[4,5,5,5,5]);
+  assert.deepEqual(json(node,"grille('oslo').noir"),[10,10,10,10,7]);
+});

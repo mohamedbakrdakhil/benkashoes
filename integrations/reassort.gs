@@ -4,16 +4,18 @@ const REASSORT_STOCK = 'https://script.google.com/macros/s/AKfycbyKIXldC3avykJrb
 const REASSORT_DUREE = 60 * 24 * 3600000;
 const REASSORT_MODELES = {
   opus: ['Opus', {beige:'Beige',taupe:'Marron taupe',marron:'Marron',tabac:'Tabac',burgundy:'Burgundy',gris:'Gris',marine:'Marine',noir:'Noir'}],
-  as: ['AS by BENKA', {camel:'Camel',cognac:'Cognac',noir:'Noir',chocolat:'Chocolat'}]
+  as: ['AS by BENKA', {camel:'Camel',cognac:'Cognac',noir:'Noir',chocolat:'Chocolat'}],
+  oslo: ['Oslo', {noir:'Noir',gris:'Gris','bleu-marine':'Bleu marine',burgundy:'Burgundy',marron:'Marron',tabac:'Tabac',beige:'Beige',taupe:'Taupe'},36]
 };
 const REASSORT_QUESTION = 'Modèle, coloris et pointure';
 
 function variantesReassort_() {
   const resultat = [];
-  for (const [id, [modele, couleurs]] of Object.entries(REASSORT_MODELES)) {
+  for (const [id, [modele, couleurs, premiere=37]] of Object.entries(REASSORT_MODELES)) {
     for (const [couleur, nom] of Object.entries(couleurs)) {
-      for (let taille=37; taille<=41; taille++) {
-        resultat.push({id,couleur,taille,libelle:[modele,nom,taille].join(' · ')});
+      for (let index=0; index<5; index++) {
+        const taille = premiere + index;
+        resultat.push({id,couleur,taille,index,libelle:[modele,nom,taille].join(' · ')});
       }
     }
   }
@@ -86,7 +88,7 @@ function releverReassorts_(props, variantes, maintenant) {
   const apres = {};
   for (const v of variantes) {
     const tailles = stock && stock[v.id] && stock[v.id][v.couleur];
-    const n = Array.isArray(tailles) && tailles.length === 5 ? tailles[v.taille-37] : undefined;
+    const n = Array.isArray(tailles) && tailles.length === 5 ? tailles[v.index] : undefined;
     if (!Number.isSafeInteger(n) || n < 0) throw Error('Grille de stock incomplète.');
     const precedent = avant[v.libelle];
     apres[v.libelle] = {dispo:n>0, retour:precedent && !precedent.dispo && n>0 ? maintenant : (precedent ? precedent.retour : 0)};

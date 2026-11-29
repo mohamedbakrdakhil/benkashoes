@@ -23,8 +23,9 @@ test('Apps Script : AS accepté à 299, prix client falsifié ignoré, total inc
 });
 test('migration AS : conserve les lignes existantes et les ventes, deuxième passage sans écriture',()=>{
  const e=apps();const rows=[['Opus','Noir','noir',1,2,3,4,5,''],['AS by BENKA','Camel','camel',8,7,5,5,3,'']];let writes=0,released=0;
- const sheet={getLastRow:()=>rows.length+1,getRange(r,c,h=1,w=1){return {getValues:()=>rows.slice(r-2,r-2+h).map(row=>row.slice(c-1,c-1+w)),setValues(v){writes++;v.forEach((row,i)=>{rows[r-2+i]=row.slice()});return this},setFormula(){return this},getA1Notation:()=>`D${r}:H${r}`}}};
- e.feuilleStock=()=>sheet;e.habillerStock=()=>{};e.CacheService={getScriptCache:()=>({remove(){}})};e.LockService={getScriptLock:()=>({waitLock(){},releaseLock(){released++}})};
+ const headers=['Modèle','Cuir','clé','37','38','39','40','41','Total'];
+ const sheet={getLastRow:()=>rows.length+1,getLastColumn:()=>headers.length,getRange(r,c,h=1,w=1){return {getValues:()=>r===1?[headers.slice(c-1,c-1+w)]:rows.slice(r-2,r-2+h).map(row=>row.slice(c-1,c-1+w)),setValues(v){writes+=v.length;v.forEach((row,i)=>{rows[r-2+i]=row.slice()});return this}}}};
+ e.feuilleStock=()=>sheet;e.SpreadsheetApp={flush(){}};e.CacheService={getScriptCache:()=>({remove(){}})};e.LockService={getScriptLock:()=>({waitLock(){},releaseLock(){released++}})};
  assert.equal(vm.runInContext('installerCollectionAS()',e),3);assert.equal(rows[0][3],1);assert.equal(rows[1][3],8);assert.equal(writes,3);
  assert.deepEqual(Array.from(rows.find(row=>row[2]==='noir'&&row[0]==='AS by BENKA').slice(3,8)),[12,12,12,12,12]);
  for(const color of ['cognac','chocolat'])assert.deepEqual(Array.from(rows.find(row=>row[2]===color).slice(3,8)),[6,6,6,6,6]);

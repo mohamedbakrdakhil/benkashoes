@@ -136,7 +136,8 @@ function galerie(p,c){
   return `<div class="galerie" tabindex="0" role="group" aria-label="Photos du produit">${h}</div>`;
 }
 
-function fitGuideHTML(selected){
+function fitGuideHTML(selected,product){
+  if(product?.id==='oslo')return `<details class="fit-guide"><summary>Quelle pointure choisir&nbsp;?</summary><div class="fit-body"><p>Oslo est proposé du 36 au 40 EU. Pour un conseil, indiquez à l’atelier votre pointure habituelle et la longueur de votre pied.</p><a href="mailto:${att(SHOP.email)}?subject=Conseil%20pointure%20Oslo">Demander un conseil</a></div></details>`;
   const rows=SIZES.map(size=>{
     const [min,max]=footRangeMM(size);
     return `<tr${size===selected?' class="fit-selected"':''}><th scope="row">${size} EU</th><td>${min} à ${max} mm</td></tr>`;
@@ -151,27 +152,28 @@ function fitGuideHTML(selected){
 
 function sheetHTML(){
   const p=prod(S.sheet.id),c=S.sheet.c,si=S.sheet.s;
-  const st=si==null?null:stockCol(p,c,SIZES.indexOf(si));
+  const sizes=sizesOf(p),st=si==null?null:stockCol(p,c,sizes.indexOf(si));
+  const canBuy=commandable(p),inPack=S.packMode&&p.id!=='oslo';
   return `<div class="panel plein" data-product="${p.id}" role="dialog" aria-modal="true" aria-label="${p.name}">
-    <div class="panel-hd"><span class="eyebrow">${p.id==='as'?'AS by BENKA · LA COLLECTION':'BENKA · LA COLLECTION OPUS'}</span>
+    <div class="panel-hd"><span class="eyebrow">${p.id==='as'?'AS by BENKA · LA COLLECTION':'BENKA · LA COLLECTION '+p.name.toUpperCase()}</span>
       <button class="close" data-act="closep" style="margin-left:auto" aria-label="Fermer">✕</button></div>
-    ${S.packMode?`<div class="sheet-pack-step">Votre trio · Paire ${Math.min(3,cartCount()+1)} sur 3 <span>— choisissez le coloris et la pointure</span></div>`:''}
+    ${inPack?`<div class="sheet-pack-step">Votre trio · Paire ${Math.min(3,cartCount()+1)} sur 3 <span>— choisissez le coloris et la pointure</span></div>`:''}
     <div class="panel-bd">
       <div class="sheet-media">
         ${galerie(p,c)}
-        <div class="gallery-controls"><span>${nbPhotos(p.id,c)} ${nbPhotos(p.id,c)>1?'vues':'vue'} · ${COLORS[c].n}</span>${nbPhotos(p.id,c)>1?`<div><button data-act="photos" data-d="-1" aria-label="Photo précédente">←</button><button data-act="photos" data-d="1" aria-label="Photo suivante">→</button></div>`:''}</div>
+        <div class="gallery-controls"><span>${nbPhotos(p.id,c)} ${nbPhotos(p.id,c)>1?'vues':'vue'} · ${colorName(p,c)}</span>${nbPhotos(p.id,c)>1?`<div><button data-act="photos" data-d="-1" aria-label="Photo précédente">←</button><button data-act="photos" data-d="1" aria-label="Photo suivante">→</button></div>`:''}</div>
         ${p.id==='opus'?`<details class="product-360"><summary>Explorer la vue à 360° <span aria-hidden="true">＋</span></summary>${rotorHTML(p,c)}</details>`:''}
       </div>
-      <div class="sheet-details"><span class="eyebrow">${p.id==='as'?'Mule à boucle · Clous argentés':'Daim de veau · Atelier de Fès'}</span>
-      <div class="sheet-top"><h2>${p.name}</h2><span class="sheet-price num">${fmt(priceOf(p))}</span></div>
+      <div class="sheet-details"><span class="eyebrow">${p.id==='as'?'Mule à boucle · Clous argentés':p.id==='oslo'?p.sub:'Daim de veau · Atelier de Fès'}</span>
+      <div class="sheet-top"><h2>${p.name}</h2><span class="sheet-price num">${prixModeleHTML(p)}</span></div>
       <p class="serif">${p.blurb}</p>${p.id==='opus'||p.id==='as'?`<div class="sheet-offer"><b>Le trio Black Friday · ${p.id==='as'?'AS by BENKA':'Opus'}</b><span>3 ${p.id==='as'?'AS':'Opus'} à <strong>${p.id==='as'?'799':'699'} DH</strong> · Livraison offerte</span><small>Ou composez un trio mixte Opus + AS à <strong>749 DH</strong>. Couleurs et pointures au choix, pour un panier d’exactement 3 paires.</small></div>`:''}
-      <div class="fld"><div class="fld-lab"><span class="t">Coloris</span><span class="v">${COLORS[c].n}</span></div>
-        <div class="colrow">${p.colors.map(k=>`<button class="colopt" data-act="setcol" data-k="${k}" aria-pressed="${k===c}"><i style="background:linear-gradient(135deg,${COLORS[k].c},${COLORS[k].d})"></i>${COLORS[k].n}</button>`).join('')}</div></div>
+      <div class="fld"><div class="fld-lab"><span class="t">Coloris</span><span class="v">${colorName(p,c)}</span></div>
+        <div class="colrow">${p.colors.map(k=>`<button class="colopt" data-act="setcol" data-k="${k}" aria-pressed="${k===c}"><i style="background:linear-gradient(135deg,${COLORS[k].c},${COLORS[k].d})"></i>${colorName(p,k)}</button>`).join('')}</div></div>
       <div class="fld"><div class="fld-lab"><span class="t">Pointure EU</span><span class="v">${si?`${si} · ${st>0?st+' en stock':'épuisé'}`:'Choisissez votre pointure'}</span></div>
-        <div class="sizegrid">${SIZES.map((s,i)=>{const k=stockCol(p,c,i);
+        <div class="sizegrid">${sizes.map((s,i)=>{const k=stockCol(p,c,i);
           return `<button class="sizebtn" data-act="setsize" data-s="${s}" aria-pressed="${si===s}" ${k?'':'disabled'}>${s}${k&&k<=3?`<small>${k} rest.</small>`:''}</button>`;}).join('')}</div>
         ${typeof restockLink==='function'?restockLink(p,c):''}
-        ${fitGuideHTML(si)}</div>
+        ${fitGuideHTML(si,p)}</div>
       <div class="tabs" role="tablist">
         ${[['fiche','Fiche technique'],['entretien','Entretien'],['livraison','Livraison']].map(([k,l])=>
           `<button role="tab" id="tab-${k}" aria-controls="product-tab" tabindex="${(S.tab||'fiche')===k?0:-1}" data-act="tab" data-k="${k}" aria-selected="${(S.tab||'fiche')===k}">${l}</button>`).join('')}
@@ -179,13 +181,14 @@ function sheetHTML(){
       <div class="tabpane" role="tabpanel" id="product-tab" aria-labelledby="tab-${S.tab||'fiche'}">${sheetTab(p)}</div></div>
     </div>
     <div class="panel-ft">
-      <button class="btn btn-pri" data-act="add" ${si&&st>0?'':'disabled'} style="justify-content:center">${si?(st>0?(S.packMode?`Ajouter à mon trio · paire ${Math.min(3,cartCount()+1)}/3`:`Ajouter au panier — ${fmt(priceOf(p))}`):'Pointure épuisée — choisissez-en une autre'):'Choisissez une pointure'}</button>
+      <button class="btn btn-pri" data-act="add" ${canBuy&&si&&st>0?'':'disabled'} style="justify-content:center">${!canBuy?'Commande bientôt disponible':si?(st>0?(inPack?`Ajouter à mon trio · paire ${Math.min(3,cartCount()+1)}/3`:`Ajouter au panier — ${prixAffiche(p)}`):'Pointure épuisée — choisissez-en une autre'):'Choisissez une pointure'}</button>
       <p class="note" style="text-align:center">Expédition 48 h · ${LIVR_PHRASE()}</p>
     </div></div>`;
 }
 
 function sheetTab(p){
   const tab=S.tab||'fiche';
+  if(tab==='entretien'&&p.id==='oslo')return '<p class="serif" style="padding-top:16px">Dépoussiérez votre paire avec une brosse douce et laissez-la sécher à l’air libre, à l’écart d’une source de chaleur.</p>';
   if(tab==='entretien') return `<p class="serif" style="padding-top:16px">Brossez le daim à sec avec une brosse en crêpe, jamais à l\u2019eau. Une tache fraîche part à la gomme à daim ; une auréole, à la vapeur suivie d\u2019un brossage. Imperméabilisez en début de saison, le daim boit tout.</p>
     <ul class="spec"><li><span>Daim</span><span>Brosse en crêpe, à sec</span></li>
     <li><span>Taches</span><span>Gomme à daim, puis brossage</span></li>
@@ -198,6 +201,6 @@ function sheetTab(p){
   return `<ul class="spec" style="border-top:0">${p.spec.map(r=>`<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join('')}
     ${p.id==='opus'?'<li><span>Montage</span><span>Sur forme</span></li>':''}
     ${p.id==='opus'?`<li><span>Travail</span><span>${p.hold} sur 5 — ${p.use.toLowerCase()}</span></li>`:''}
-    <li><span>Pointures</span><span>37 à 41</span></li></ul>`;
+    <li><span>Pointures</span><span>${sizesOf(p)[0]} à ${sizesOf(p).at(-1)}</span></li></ul>`;
 }
 

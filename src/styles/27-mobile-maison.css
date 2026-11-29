@@ -50,7 +50,7 @@
   }
   .navmob a i { font: normal 17px var(--fu); }
   .black-friday .navmob .nav-feature { font: 400 32px var(--fb); border: 0; padding-top: 19px; }
-  .menu-models { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .menu-models { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
   .black-friday .menu-models a {
     display: grid;
     justify-content: stretch;

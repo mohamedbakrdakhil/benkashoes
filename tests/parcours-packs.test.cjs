@@ -23,7 +23,7 @@ test('un mode de pack inconnu ne modifie pas la sélection',()=>{
 });
 test('AS : filtrer une pointure montre uniquement les coloris disponibles et se réinitialise',()=>{
  const elements={'#as-grid':{innerHTML:''},'#as-size-filter':{},'#as-collection-count':{}};
- const c=vm.createContext({S:{sizeFilter:37},SIZES:[37,38],$:(s)=>elements[s],prod:()=>({id:'as',colors:['camel','noir']}),stockCol:(_,color,si)=>color==='camel'?1:si,productCard:(_,color)=>color});
- vm.runInContext(fs.readFileSync('src/scripts/06-collection.js','utf8'),c);c.productCard=(_,color)=>color;vm.runInContext('renderASGrid()',c);assert.equal(elements['#as-grid'].innerHTML,'camel');assert.equal(elements['#as-collection-count'].textContent,'1 coloris en pointure 37');
- c.S.sizeFilter=38;vm.runInContext('renderASGrid()',c);assert.equal(elements['#as-grid'].innerHTML,'camelnoir');c.S.sizeFilter=null;vm.runInContext('renderASGrid()',c);assert.equal(elements['#as-size-filter'].value,'');
+ const c=vm.createContext({S:{sizeFilter:37},sizesOf:()=>[37,38],$:(s)=>elements[s],prod:()=>({id:'as',colors:['camel','noir']}),stockCol:(_,color,si)=>color==='camel'?1:si,productCard:(_,color)=>color});
+ vm.runInContext(fs.readFileSync('src/scripts/06-collection.js','utf8'),c);c.productCard=(_,color)=>color;vm.runInContext("renderModelGrid('as')",c);assert.equal(elements['#as-grid'].innerHTML,'camel');assert.equal(elements['#as-collection-count'].textContent,'1 coloris en pointure 37');
+ c.S.sizeFilter=38;vm.runInContext("renderModelGrid('as')",c);assert.equal(elements['#as-grid'].innerHTML,'camelnoir');c.S.sizeFilter=null;vm.runInContext("renderModelGrid('as')",c);assert.equal(elements['#as-size-filter'].value,'');
 });

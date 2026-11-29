@@ -34,7 +34,7 @@ draw();
   if(f){S.sheet=f;S.tab='fiche';S.panel='sheet';draw();
     const p=prod(f.id);
     mesure('ViewContent',{content_type:'product',content_ids:[refMeta(f.id,f.c)],
-      content_name:p.name+' '+(COLORS[f.c]||{}).n,value:priceOf(p),currency:'MAD'});}})();
+      content_name:p.name+' '+colorName(p,f.c),value:priceOf(p),currency:'MAD'});}})();
 if(!HASCLAUDE){
   TOKEN=lsGet('benkashoes.token')||'';
   S.canAdmin=true;loadLocal();
@@ -45,7 +45,7 @@ if(!HASCLAUDE){
     // visiteur. build.sh ne pose ce repère que sur la page servie par server.js.
     if(!document.querySelector('meta[name="benka-api"]'))return;
     let cat;try{cat=await api('catalog');}catch(e){return;}   // serveur injoignable : on reste en carnet local
-    MODE='api';S.ov={prices:cat.prices,stock:cat.stock};S.orders=[];S.canAdmin=false;
+    MODE='api';appliquerCatalogueServeur(cat);S.orders=[];S.canAdmin=false;
     if(TOKEN){try{await api('session');S.canAdmin=true;await loadOrders();}
       catch(e){TOKEN='';lsSet('benkashoes.token','');}}
     draw();
@@ -63,23 +63,13 @@ if(!HASCLAUDE){
    ligne qui n'a pas cinq pointures — est rejetée en bloc : mieux vaut un stock
    d'hier qu'une boutique à moitié fermée sur une réponse tronquée. */
 (async function(){
-  if(!SHOP.tableur)return;
-  const valider=d=>{
-    if(!d||typeof d!=='object'||!d.stock||typeof d.stock!=='object')return null;
-    const net={};
-    CATALOG.forEach(p=>{
-      const g=d.stock[p.id];if(!g||typeof g!=='object')return;
-      const n={};
-      p.colors.forEach(c=>{const l=g[c];
-        if(Array.isArray(l)&&l.length===SIZES.length&&l.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=10000))
-          n[c]=l.map(v=>{const x=Math.floor(Number(v));return x>0?x:0;});});
-      if(Object.keys(n).length===p.colors.length)net[p.id]=n;});
-    return Object.keys(net).length?net:null;
-  };
+  if(!SHOP.tableur||document.querySelector('meta[name="benka-api"]'))return;
   try{
     const r=await fetch(SHOP.tableur,{method:'GET'});
-    const frais=valider(await r.json());
-    if(frais){S.ov.stock=Object.assign({},S.ov.stock,frais);
+    if(!r.ok)return;
+    const data=await r.json(),frais=nettoyerCatalogue(data).stock;
+    confirmerTarifOslo(data.catalogue?.oslo?.prix,frais,data.catalogue?.oslo?.pointures);
+    if(Object.keys(frais).length){S.ov.stock=Object.assign({},S.ov.stock,frais);
       lsSet('benkashoes.stock',{stock:frais});draw();}
   }catch(e){/* feuille injoignable : on garde le repli, la boutique reste ouverte */}
 })();
@@ -108,7 +98,7 @@ function lireSelectionPanier(value){
   const cart=[];
   (Array.isArray(value)?value:[]).slice(0,40).forEach(item=>{
     const product=item&&prod(item.id),quantity=Number(item?.q);
-    if(!product||!product.colors.includes(item.c)||!SIZES.includes(item.s)||!Number.isFinite(quantity)||quantity<1)return;
+    if(!product||!product.colors.includes(item.c)||!sizesOf(product).includes(item.s)||!Number.isFinite(quantity)||quantity<1)return;
     const q=Math.min(10,Math.floor(quantity));
     const existing=cart.find(line=>line.id===item.id&&line.c===item.c&&line.s===item.s);
     if(existing)existing.q=Math.min(10,existing.q+q);

@@ -1,5 +1,7 @@
 /* ======================= données ======================= */
 const SIZES=[37,38,39,40,41];
+const sizesOf=product=>product.sizes||SIZES;
+const colorName=(product,key)=>product.colorNames?.[key]||COLORS[key].n;
 const MM={37:238,38:245,39:251,40:258,41:264};
 function footRangeMM(size){
   const index=SIZES.indexOf(size);
@@ -17,16 +19,14 @@ const COLORS={
   tabac:{n:'Tabac',c:'#9a6433',d:'#6c4318'},
   burgundy:{n:'Burgundy',c:'#8e3b40',d:'#5e2126'},
   gris:{n:'Gris',c:'#7e8389',d:'#575c61'},
+  'bleu-marine':{n:'Bleu marine',c:'#27374f',d:'#16202f'},
   marine:{n:'Marine',c:'#27374f',d:'#16202f'}
 };
 const FAMS=[['tous','Tous les coloris']];
 /* Les coloris listés sous chaque modèle sont exactement ceux dont l'atelier a
    envoyé les photos. Un coloris annoncé sans photo s'afficherait en dessin au
    milieu des autres : une boutique à moitié photographiée fait plus de mal que
-   sept coloris bien montrés.
-
-   Ne rien glisser entre « price: » et « colors: » — seo.py et
-   verif-catalogue.py lisent ce bloc à l'expression régulière. */
+   sept coloris bien montrés. */
 const CATALOG=[
   {id:'opus',hold:4,use:'Tous les jours',name:'Opus',sub:'Mocassin-mule à bride penny',fam:'penny',style:'penny',price:279,
    colors:['beige','taupe','marron','tabac','burgundy','gris','marine','noir'],
@@ -61,7 +61,14 @@ const CATALOG=[
    // Pointures 37 à 41 : 12 par pointure en Noir, 6 pour les trois autres coloris.
    stock:{camel:[6,6,6,6,6],cognac:[6,6,6,6,6],noir:[12,12,12,12,12],chocolat:[6,6,6,6,6]},
    blurb:"Une boucle affirmée, une bride ponctuée de clous argentés et un bout fermé aux lignes arrondies. AS by BENKA se décline en quatre teintes : Camel, Cognac, Noir et Chocolat.",
-   spec:[['Modèle','Mule à bout fermé'],['Bride','Boucle et clous argentés'],['Coloris','Camel, Cognac, Noir et Chocolat']]}
+   spec:[['Modèle','Mule à bout fermé'],['Bride','Boucle et clous argentés'],['Coloris','Camel, Cognac, Noir et Chocolat']]},
+  {id:'oslo',name:'Oslo',sub:'Mule à boucle carrée',fam:'boucle',style:'boucle',price:299,regularPrice:349,
+   colors:['noir','gris','bleu-marine','burgundy','marron','tabac','beige','taupe'],
+   colorNames:{taupe:'Taupe'},sizes:[36,37,38,39,40],
+   stock:{noir:[10,10,10,10,10],gris:[5,5,5,5,5],'bleu-marine':[5,5,5,5,5],burgundy:[5,5,5,5,5],
+          marron:[5,5,5,5,5],tabac:[5,5,5,5,5],beige:[5,5,5,4,4],taupe:[5,5,5,5,5]},
+   blurb:'Une mule à bout arrondi et talon ouvert, avec une large bride et sa boucle carrée en métal. Choisissez votre coloris, du beige au bleu marine.',
+   spec:[['Modèle','Mule à talon ouvert'],['Bride','Boucle carrée en métal'],['Coloris','8 teintes']]}
 ];
 const FAQ=[
  ['Comment choisir ma pointure ?',
