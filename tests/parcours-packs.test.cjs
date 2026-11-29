@@ -2,8 +2,9 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
+const pricing=fs.readFileSync('src/scripts/02b-black-friday-prix.js','utf8');
 const source=fs.readFileSync('src/scripts/19-parcours-packs.js','utf8');
-function env(cart=[]){const calls=[];const c=vm.createContext({S:{cart},draw:()=>calls.push('draw'),document:{querySelector:()=>null},location:{assign:url=>calls.push(url)},MOTION:false});vm.runInContext(source,c);return {c,calls};}
+function env(cart=[]){const calls=[];const c=vm.createContext({S:{cart},toast() {},draw:()=>calls.push('draw'),document:{querySelector:()=>null},location:{assign:url=>calls.push(url)},MOTION:false});vm.runInContext(pricing,c);vm.runInContext(source,c);return {c,calls};}
 test('le guide compte les quantités et ne promet pas de deuxième pack pour six paires',()=>{
  const {c}=env();for(const [q,complete,over] of [[0,false,false],[1,false,false],[2,false,false],[3,true,false],[4,false,true],[6,false,true]]){
   c.items=[{id:'as',q}];const p=vm.runInContext('packProgress(items)',c);assert.equal(p.count,q);assert.equal(p.complete,complete);assert.equal(p.over,over);assert.equal(p.missing,Math.max(0,3-q));
@@ -42,4 +43,23 @@ test('AS : filtrer une pointure montre uniquement les coloris disponibles et se 
  const c=vm.createContext({S:{sizeFilter:37},sizesOf:()=>[37,38],$:(s)=>elements[s],prod:()=>({id:'as',colors:['camel','noir']}),stockCol:(_,color,si)=>color==='camel'?1:si,productCard:(_,color)=>color});
  vm.runInContext(fs.readFileSync('src/scripts/06-collection.js','utf8'),c);c.productCard=(_,color)=>color;vm.runInContext("renderModelGrid('as')",c);assert.equal(elements['#as-grid'].innerHTML,'camel');assert.equal(elements['#as-collection-count'].textContent,'1 coloris en pointure 37');
  c.S.sizeFilter=38;vm.runInContext("renderModelGrid('as')",c);assert.equal(elements['#as-grid'].innerHTML,'camelnoir');c.S.sizeFilter=null;vm.runInContext("renderModelGrid('as')",c);assert.equal(elements['#as-size-filter'].value,'');
+});
+
+test('le guide Oslo propose uniquement les modèles restant dans le trio choisi',()=>{
+  const {c}=env();
+  const next=(pack,cart)=>{
+    c.pack=pack;c.S.cart=cart;
+    return Array.from(vm.runInContext('modelesRestants(pack,S.cart)',c),m=>m.id);
+  };
+  assert.deepEqual(next('oslo-as',[]),['oslo','as']);
+  assert.deepEqual(next('oslo-as',[{id:'as',q:2}]),['oslo']);
+  assert.deepEqual(next('oslo-as',[{id:'oslo',q:1}]),['as']);
+  assert.deepEqual(next('oslo-as',[{id:'oslo',q:1},{id:'as',q:1}]),['as']);
+  assert.deepEqual(next('oslo-mixte',[{id:'as',q:1},{id:'opus',q:1}]),['oslo']);
+  assert.deepEqual(next('oslo-mixte',[{id:'as',q:1},{id:'oslo',q:1}]),['opus']);
+  assert.deepEqual(next('oslo-as',[{id:'oslo',q:2}]),[]);
+  assert.deepEqual(next('oslo-mixte',[{id:'as',q:2}]),[]);
+  vm.runInContext("startPack('oslo-mixte')",c);
+  assert.equal(c.S.panel,'cart');
+  assert.deepEqual(c.S.cart,[{id:'as',q:2}]);
 });

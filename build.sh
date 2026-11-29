@@ -21,7 +21,7 @@ set -e
 cd "$(dirname "$0")"
 URL="${SITE_URL:-https://www.benkashoes.ma/}"
 TITRE="Black Friday — Benka Shoes | Mocassins en daim"
-DESC="Black Friday Benka Shoes : 3 Opus à 699 DH, 3 AS by BENKA à 799 DH ou un trio mixte à 749 DH. Couleurs et pointures 37 à 41 au choix. Livraison offerte au Maroc."
+DESC="Les cinq trios Black Friday de Benka Shoes dès 699 DH. Oslo + AS + Opus à 749 DH, Oslo + 2 AS à 799 DH. Livraison offerte au Maroc."
 PARTAGE="assets/marque/partage-1200x630.jpg"
 # L'icône d'onglet : l'empreinte de la marque, relevée sur le fichier de logo
 # par logo.py, encodée en adresse de données. Le dessin au jugé qu'elle

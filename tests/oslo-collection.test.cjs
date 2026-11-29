@@ -70,7 +70,9 @@ test('Oslo : seules les pointures et le prix confirmés par le service ouvrent l
   assert.match(fiche,/<del>349 DH<\/del>/);
   assert.match(fiche,/<strong>299 DH<\/strong>/);
   assert.match(fiche,/data-act="add" disabled/);
-  assert.doesNotMatch(fiche,/product-360|sheet-offer/);
+  assert.doesNotMatch(fiche,/product-360/);
+  assert.match(fiche,/1 Oslo \+ 2 AS · <strong>799 DH/);
+  assert.match(fiche,/1 Oslo \+ 1 AS \+ 1 Opus · <strong>749 DH/);
   assert.deepEqual([...fiche.matchAll(/data-act="setsize" data-s="(\d+)"/g)].map(m=>+m[1]),[36,37,38,39,40]);
   assert.equal([...fiche.matchAll(/data-act="setcol"/g)].length,8);
   const apply='confirmerTarifOslo';

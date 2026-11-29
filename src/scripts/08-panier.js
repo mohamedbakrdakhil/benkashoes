@@ -51,7 +51,7 @@ function cartHTML(){
       <a class="btn btn-out btn-sm" href="/collection/" data-act="closep" style="margin-top:18px">Voir la collection</a></div>`;
     foot='';
   } else {
-    body=(S.cart.some(i=>i.id==='opus'||i.id==='as')?blackFridayCartNote(pricing):'')+`<div class="steps" style="margin-bottom:16px"><b data-on="1">Panier</b><i></i><b>Livraison</b><i></i><b>Confirmation</b></div>`
+    body=blackFridayCartNote(pricing)+`<div class="steps" style="margin-bottom:16px"><b data-on="1">Panier</b><i></i><b>Livraison</b><i></i><b>Confirmation</b></div>`
       +S.cart.map((it,n)=>{const p=prod(it.id);return `<div class="citem">
         <div class="cthumb">${visuel(p,it.c)}</div>
         <div><h4>${p.name}</h4><div class="meta">${colorName(p,it.c)} · Pointure ${it.s}</div>
@@ -69,19 +69,23 @@ function cartHTML(){
       <button class="close" data-act="closep" aria-label="Fermer">✕</button></div>
     <div class="panel-bd">${body}</div>${foot?`<div class="panel-ft">${foot}</div>`:''}</div>`;
 }
-function blackFridayPackLabel(pack){return {opus:'Trio Opus',as:'Trio AS by BENKA',mixte:'Trio mixte'}[pack]||'Votre trio';}
+function blackFridayPackLabel(pack){
+  return {opus:'Trio Opus',as:'Trio AS by BENKA',mixte:'Trio mixte', 'oslo-as':'Trio Oslo + 2 AS','oslo-mixte':'Trio Oslo + AS + Opus'}[pack]||'Votre trio';
+}
 function blackFridayCartNote(pricing){
+  if(pricing.packs){
+    return `<div class="bf-cart-offer"><b>${blackFridayPackLabel(pricing.pack)} · ${fmt(pricing.sub)}</b>
+      <p>${fmt(pricing.discount)} économisés · Livraison offerte.</p></div>`;
+  }
+  const possibles=pricing.quantity<3&&pricing.count===pricing.quantity
+    ? COMPOSITIONS_BLACK_FRIDAY.filter(r=>r.oslo>=pricing.osloCount&&r.as>=pricing.asCount&&r.opus>=pricing.opusCount) : [];
   const missing=3-pricing.quantity;
-  const message=pricing.packs
-    ? `Offre appliquée : ${fmt(pricing.discount)} économisés. Livraison offerte.`
-    : pricing.quantity<3 && pricing.count===pricing.quantity
-      ? `Encore ${missing} paire${missing>1?'s':''} pour composer votre trio. Le prix s’adapte aux modèles choisis.`
-      : 'Tarif normal appliqué : ces offres sont réservées à un panier de trois paires Opus et/ou AS.';
-  const title=pricing.packs ? `${blackFridayPackLabel(pricing.pack)} · ${fmt(pricing.sub)}` : 'BLACK FRIDAY · VOTRE PACK DE 3';
-  return `<div class="bf-cart-offer"><b>${title}</b>
-    <p>${message}</p>
-    ${pricing.packs?'':`<small>3 Opus : 699 DH · Mixte Opus + AS : 749 DH · 3 AS : 799 DH</small>`}
-    <small>Exactement 3 paires · Couleurs et pointures au choix</small></div>`;
+  const message=possibles.length
+    ? `Encore ${missing} paire${missing>1?'s':''} pour composer un trio Black Friday.`
+    : 'Tarif normal appliqué à cette sélection.';
+  const prix=[...new Set(possibles.map(r=>PRIX_TRIOS_BLACK_FRIDAY[r.pack]))].sort((a,b)=>a-b);
+  return `<div class="bf-cart-offer"><b>Les trios Black Friday</b><p>${message}</p>
+    ${prix.length?`<small>${prix.map(fmt).join(' · ')} selon les modèles choisis</small>`:''}</div>`;
 }
 function waLink(o){return SHOP.whatsapp?`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(orderText(o))}`:'';}
 function mailLink(o){return `mailto:${SHOP.email}?subject=${encodeURIComponent('Commande '+o.ref)}&body=${encodeURIComponent(orderText(o))}`;}
@@ -114,18 +118,21 @@ function cleCommande(){
 async function envoyerAuTableur(o,cle,leurre){
   // Ne jamais envoyer un total remisé à un ancien déploiement qui facturerait
   // encore trois prix unitaires. Cette lecture ne crée aucune commande.
+  const items=o.requestItems||o.items.map(i=>({id:i.id,colorKey:i.colorKey,size:i.size,q:i.q}));
+  const osloTrio=o.discount>0&&items.some(item=>item.id==='oslo');
+  const pricingVersion=osloTrio?'bf-trios-oslo-v1':'bf-trios-opus-as-mixte-v3';
   if(o.discount){
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
     try{
       const check=await fetch(SHOP.tableur,{method:'GET',signal:controller.signal});
       const data=await check.json();
-      if(!check.ok||data?.promotion?.packsVersion!=='bf-trios-opus-as-mixte-v3')throw new Error('offre indisponible');
+      const availableVersion=osloTrio?data?.promotion?.osloPacksVersion:data?.promotion?.packsVersion;
+      if(!check.ok||availableVersion!==pricingVersion)throw new Error('offre indisponible');
     }catch(e){return {ok:false,refus:true,message:'L’offre Black Friday est momentanément indisponible. Votre panier est conservé ; réessayez dans un moment.'};}
     finally{clearTimeout(timeout);}
   }
-  const charge=JSON.stringify({cle,
-    items:o.requestItems||o.items.map(i=>({id:i.id,colorKey:i.colorKey,size:i.size,q:i.q})),
-    customer:o.customer,note:o.note,expectedTotal:o.total,pricingVersion:'bf-trios-opus-as-mixte-v3',site:leurre||''});
+  const charge=JSON.stringify({cle,items,
+    customer:o.customer,note:o.note,expectedTotal:o.total,pricingVersion,site:leurre||''});
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
   try{
     const r=await fetch(SHOP.tableur,{method:'POST',mode:'cors',signal:controller.signal,

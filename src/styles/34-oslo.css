@@ -63,3 +63,13 @@
   .oslo-launch {display:flex;align-items:baseline;flex-wrap:wrap;gap:.25em .7em}
   .oslo-launch .offer-price {font-size:1.06rem}
 }
+
+.oslo-packs-link{display:inline-flex;align-items:center;gap:.4em;min-height:44px}
+.bf-trio-oslo{background:#312a25;border-color:#8b7660}
+.bf-trio-oslo>.btn{margin-top:auto}
+.bf-trio-oslo>.bf-trio-saving{margin-bottom:20px}
+@media(min-width:701px){
+  .bf-packs-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .bf-packs-grid>.bf-trio{grid-column:span 2}
+  .bf-packs-grid>.bf-trio-oslo{grid-column:span 3}
+}
