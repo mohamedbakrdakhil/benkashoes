@@ -1,0 +1,54 @@
+.showroom-cover {
+  background: radial-gradient(ellipse at 22% 52%, #204d3e, transparent 59%), #102c25;
+}
+.showroom-cover .riad-facade {
+  background: radial-gradient(ellipse at 50% 84%, #ad7850 0, #6b6244 25%, #304a37 52%, #193e32 75%);
+}
+.showroom-cover .riad-facade::before {
+  border-color: #ddbf7d70;
+}
+/* A ribbon suspends a zellige rosette at the centre of the portal. */
+.riad-facade .showroom-cover-art::before,
+.riad-facade .showroom-cover-art::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.riad-facade .showroom-cover-art::before {
+  top: 16%;
+  height: 21%;
+  width: 5px;
+  background: linear-gradient(90deg, #661e31, #aa4a55 68%, #75402d);
+}
+.riad-facade .showroom-cover-art::after {
+  top: 36%;
+  height: 21%;
+  aspect-ratio: 1;
+  background: url('assets/visite/riad/rosace.a438928a67a3.svg') center / contain no-repeat;
+}
+.showroom-cover h1 em {
+  color: #ecd09c;
+  white-space: nowrap;
+}
+.showroom-cover .k {
+  color: #f2d8ac;
+}
+.showroom-cover-copy > p {
+  max-width: 42ch;
+  color: #e4e7da;
+}
+.showroom-cover-actions :focus-visible {
+  outline: 2px solid #ffe3ac;
+  outline-offset: 4px;
+}
+@media (min-width: 701px) {
+  .showroom-cover h1 em { display: block; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visite[data-showroom-active="true"] .visite-ui {
+    animation: riad-entrer 320ms ease-out;
+  }
+  @keyframes riad-entrer { from { opacity: 0; } to { opacity: 1; } }
+}

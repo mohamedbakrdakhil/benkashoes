@@ -54,9 +54,10 @@ if re.search(r"tableur:\s*'https://script\.google\.com/[^']+'", h):
 if pixel:
     destinations += ['https://www.facebook.com', 'https://connect.facebook.net']
 
-# media-src reste fermé tant qu'aucune vidéo n'est déclarée. Une politique
-# ouverte « au cas où » est une permission qu'on oublie d'avoir donnée.
+# Les pages qui proposent une vidéo ou le lecteur de Noël servent leur média localement.
 videos = bool(re.search(r'const VIDEOS=\{\s*\w', h))
+
+audio_noel = bool(re.search(r'<button\b[^>]*\bdata-noel-audio\b', h))
 
 politique = '; '.join([
     "default-src 'self'",
@@ -68,7 +69,7 @@ politique = '; '.join([
     "font-src 'self'",
     'img-src ' + ' '.join(images),
     'connect-src ' + ' '.join(destinations),
-    "media-src " + ("'self'" if videos else "'none'"),
+    "media-src " + ("'self'" if videos or audio_noel else "'none'"),
     "worker-src 'none'",
     'upgrade-insecure-requests',
 ])
@@ -76,5 +77,5 @@ politique = '; '.join([
 assert '@@CSP@@' in h, 'csp.py : repère @@CSP@@ absent du HTML'
 io.open(CHEMIN, 'w', encoding='utf-8').write(h.replace('@@CSP@@', politique))
 print('  politique de sécurité : %d script(s) en ligne scellé(s) par empreinte' % len(empreintes))
-if videos:
-    print('  vidéo déclarée : media-src ouvert au site lui-même')
+if videos or audio_noel:
+    print('  média local déclaré : media-src limité au site lui-même')

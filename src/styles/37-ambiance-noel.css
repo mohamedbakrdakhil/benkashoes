@@ -1,0 +1,21 @@
+.noel-audio{
+  display:inline-flex;align-items:center;justify-content:center;gap:.55em;
+  min-height:42px;padding:0 .35em;white-space:nowrap;
+  color:inherit;font:600 .73rem/1.2 var(--fu);letter-spacing:.015em;
+}
+.noel-audio[hidden]{display:none}
+.noel-audio:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.noel-audio .noel-audio-bars{
+  display:inline-flex;align-items:center;justify-content:center;gap:2px;
+  width:15px;height:15px;padding:0;border:0;
+}
+.noel-audio-bars i{width:2px;height:5px;border-radius:2px;background:currentColor}
+.noel-audio-bars i:nth-child(2){height:12px}
+.noel-audio-bars i:nth-child(3){height:8px}
+.noel-audio[aria-pressed="true"] .noel-audio-bars{color:#f7cd86}
+@media(prefers-reduced-motion:no-preference){
+  .noel-audio[aria-pressed="true"] i{animation:noel-audio-bell .9s ease-in-out infinite alternate}
+  .noel-audio[aria-pressed="true"] i:nth-child(2){animation-delay:-.55s}
+  .noel-audio[aria-pressed="true"] i:nth-child(3){animation-delay:-.25s}
+  @keyframes noel-audio-bell{from{transform:scaleY(.5)}to{transform:scaleY(1.2)}}
+}

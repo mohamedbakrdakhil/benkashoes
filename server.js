@@ -251,7 +251,7 @@ function buildOrder(input, source) {
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
-  '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
+  '.mp3': 'audio/mpeg', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
 function serveStatic(req, res, pathname) {
   let rel;
   try { rel = decodeURIComponent(pathname).replace(/\\+/g, '/'); }
@@ -277,10 +277,27 @@ function serveStatic(req, res, pathname) {
     }
     const ext = path.extname(file).toLowerCase();
     const cache = ext === '.html' ? 'no-cache' : 'public, max-age=3600';
-    res.writeHead(200, { 'content-type': TYPES[ext] || 'application/octet-stream',
-      'content-length': st.size, 'cache-control': cache });
+    const headers = { 'content-type': TYPES[ext] || 'application/octet-stream',
+      'content-length': st.size, 'cache-control': cache };
+    let range;
+    if (ext === '.mp3') {
+      headers['accept-ranges'] = 'bytes';
+      const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (match && (match[1] || match[2])) {
+        const start = match[1] ? Number(match[1]) : Math.max(0, st.size - Number(match[2]));
+        const end = match[1] && match[2] ? Math.min(Number(match[2]), st.size - 1) : st.size - 1;
+        if (start > end) {
+          res.writeHead(416, { 'content-range': 'bytes */' + st.size }).end();
+          return;
+        }
+        range = { start, end };
+        headers['content-range'] = `bytes ${start}-${end}/${st.size}`;
+        headers['content-length'] = end - start + 1;
+      }
+    }
+    res.writeHead(range ? 206 : 200, headers);
     if (req.method === 'HEAD') { res.end(); return; }
-    fs.createReadStream(file).pipe(res);
+    fs.createReadStream(file, range).pipe(res);
   });
 }
 
