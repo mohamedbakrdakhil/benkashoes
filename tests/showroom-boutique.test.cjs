@@ -62,6 +62,26 @@ test('un seul retour ferme la fiche du showroom, même après un changement de c
   assert.equal(entries.length, 1);
 });
 
+test('un seul retour retrouve les coloris Oslo après un changement de couleur dans la fiche', () => {
+  const {ctx, entries, location} = navigation('/collection/', '#oslo');
+  vm.runInContext("poserLien('#oslo-bleu-marine');poserLien('#oslo-marron');", ctx);
+  assert.equal(location.hash, '#oslo-marron');
+  assert.equal(entries.length, 2);
+  vm.runInContext("poserLien('')", ctx);
+  assert.equal(location.hash, '#oslo');
+  assert.equal(entries.length, 1);
+});
+
+test('une fiche Opus ouverte par le carrousel se ferme sur la galerie Opus', () => {
+  const {ctx, entries, location} = navigation('/collection/', '#opus-burgundy');
+  vm.runInContext(fs.readFileSync('src/scripts/06-collection.js', 'utf8'), ctx);
+  ctx.document = {querySelector: () => null};
+  vm.runInContext("poserLien('')", ctx);
+  assert.equal(location.hash, '#modeles');
+  assert.equal(entries.length, 1);
+  assert.equal(location.search, '?lang=fr');
+});
+
 test('une fiche du showroom ouverte directement se ferme sur la même page et valide le coloris', () => {
   const {ctx, location} = navigation('/showroom/index.html', '#riad-opus-tabac');
   assert.equal(vm.runInContext('depuisLien().id', ctx), 'opus');

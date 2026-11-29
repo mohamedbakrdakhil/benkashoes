@@ -1,3 +1,16 @@
+/* La sélection présente les trois modèles et les packs. Un lien de famille
+   ouvre sa palette, y compris quand le navigateur suit une ancre sans script. */
+[data-family] { display:none; }
+[data-family][data-active], [data-family]:target { display:block; }
+[data-family]:has(> #modeles:target) { display:block; }
+body[data-collection-model] .collection-index { display:none; }
+body:has([data-family]:target, [data-family] > #modeles:target) .collection-index { display:none; }
+.collection-retour {
+  display:inline-flex; align-items:center; gap:.65rem; min-height:44px;
+  margin-bottom:clamp(.6rem,1.8vw,1.5rem); color:inherit;
+  font:600 .875rem/1.4 var(--fu); text-decoration:none;
+}
+.collection-retour:hover,.collection-retour:focus-visible {text-decoration:underline;text-underline-offset:.25em}
 /* Les cartes de la collection associent vues studio et photos portées. */
 .look-intro{
   display:flex;align-items:end;justify-content:space-between;
@@ -25,7 +38,8 @@
 .look-caption h2 span{font-size:.53em;letter-spacing:-.035em}
 .look-caption p{margin:.15rem 0 1rem;color:var(--fg-soft);font:400 .96rem/1.45 var(--fu)}
 .look-caption>strong{
-  display:flex;align-items:center;gap:.55em;margin-top:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:.55em;margin-top:auto;
+  padding-top:.7rem;border-top:1px solid var(--line);
   font:600 .86rem/1.5 var(--fu);color:var(--accent-text);
 }
 .look-caption i{font-style:normal}
@@ -41,13 +55,18 @@
   .look-intro{display:block;margin:0 0 1rem}
   .look-intro h1{font-size:clamp(2.4rem,8vw,3.2rem)}
   .look-intro p{max-width:48ch;margin:.45rem 0 0;font-size:.9rem;line-height:1.4}
-  .look-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
-  .look-photo{aspect-ratio:1.25}
-  .look-caption{padding:.75rem .65rem}
-  .look-meta{font-size:.76rem}
-  .look-caption h2{font-size:clamp(1.95rem,6vw,2.65rem);margin:.55rem 0 .25rem}
-  .look-caption p{font-size:.82rem;line-height:1.4;margin:0 0 .7rem}
-  .look-caption>strong{font-size:.81rem}
+  .look-pair{grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
+  .look-card{
+    display:grid;grid-template-columns:clamp(104px,32vw,176px) minmax(0,1fr);
+    gap:clamp(12px,4vw,22px);align-items:center;padding:12px 0;
+    border-bottom:1px solid var(--line);background:transparent;
+  }
+  .look-photo{aspect-ratio:1}
+  .look-caption{padding:0;gap:6px}
+  .look-caption h2{order:-1;font-size:clamp(1.9rem,6.4vw,2.55rem);margin:0}
+  .look-meta{flex-wrap:wrap;justify-content:start;gap:0 .6em;font-size:.8rem}
+  .look-caption p{display:none}
+  .look-caption>strong{border:0;padding:.2rem 0 0;font-size:.82rem}
 }
 .fit-guide{margin:.75rem 0 0;border-block:1px solid var(--line);color:var(--fg)}
 .fit-guide summary{display:list-item;cursor:pointer;padding:.8rem .1rem;font:600 .9rem/1.5 var(--fu)}

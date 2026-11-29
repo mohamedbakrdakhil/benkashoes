@@ -44,17 +44,14 @@
 .oslo-sizing h3 {margin-bottom:4px;font:400 1.7rem/1.1 var(--fb)}
 .oslo-sizing a {font-weight:600;color:var(--accent-text);padding:.65rem 0;text-underline-offset:.2em}
 @media(max-width:700px){
-  .look-oslo,.home-oslo {
+  .home-oslo {
     grid-column:1/-1;
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     align-items:stretch;
   }
-  .look-oslo .look-photo,.home-oslo .home-signature-photo {width:100%;min-width:0;aspect-ratio:1.18}
-  .look-oslo .look-caption,.home-oslo .home-signature-caption {justify-content:center;padding:12px}
-  .look-oslo .look-meta {flex-wrap:wrap;align-items:center;gap:2px 7px}
-  .look-oslo .look-caption h2 {margin:.32rem 0 .15rem}
-  .look-oslo .look-caption>strong {margin-top:.35rem}
+  .home-oslo .home-signature-photo {width:100%;min-width:0;aspect-ratio:1.18}
+  .home-oslo .home-signature-caption {justify-content:center;padding:12px}
   .home-oslo {background:var(--surface)}
   .home-oslo .home-signature-caption {align-self:center}
   .home-oslo .home-signature-caption p {min-height:0;margin:4px 0 8px}

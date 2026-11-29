@@ -1,6 +1,6 @@
 /* Sur ordinateur, la vitrine éditoriale demeure. Sur téléphone, on entre
    directement dans les produits : modèle, couleur, prix, puis pointure. */
-.store-title-mobile,.shop-mobile-nav,.shop-mobile-pack{display:none}
+.store-title-mobile,.shop-mobile-pack{display:none}
 @media(max-width:700px){
   [data-page="collection"] .store-intro{padding-block:22px 18px}
   [data-page="collection"] .store-intro .page-breadcrumb,
@@ -8,32 +8,15 @@
   [data-page="collection"] .store-title-desktop,
   [data-page="collection"] .store-title-row>p,
   [data-page="collection"] .store-models,
-  [data-page="collection"] .store-trio-link,
   [data-page="collection"] .store-reassurance{display:none}
   [data-page="collection"] .store-title-row{margin:0}
   [data-page="collection"] .store-title-row h1{font:400 36px/1.1 var(--fb);letter-spacing:-.035em;margin:0}
   [data-page="collection"] .store-title-mobile{display:inline}
 
-  .shop-mobile-nav{
-    display:grid;grid-template-columns:.8fr 1.25fr .85fr 1fr;position:sticky;
-    top:var(--mobile-header,64px);z-index:45;padding:0 16px;
-    background:var(--bg);border-block:1px solid var(--line);
-    box-shadow:0 5px 16px #1c0d0906;
-  }
-  .shop-mobile-nav a{
-    display:flex;flex-direction:column;justify-content:center;align-items:center;
-    min-width:0;min-height:54px;padding:9px 6px;text-decoration:none;
-    color:var(--fg);font-size:14px;font-weight:600;line-height:1.25;
-  }
-  .shop-mobile-nav a+a{border-left:1px solid var(--line)}
-  .shop-mobile-nav a:last-child{color:var(--accent-text)}
-  .shop-mobile-nav a span{font-size:12px;font-weight:400;margin-top:3px}
-  .shop-mobile-nav a[aria-current="location"]{color:var(--accent-text);background:var(--accent-wash);box-shadow:inset 0 -3px 0 var(--accent-text)}
-  .shop-mobile-nav a:focus-visible{outline-offset:-4px}
   [data-page="collection"] #oslo,
   [data-page="collection"] #as-by-benka,
   [data-page="collection"] #modeles,
-  [data-page="collection"] #packs{scroll-margin-top:calc(var(--mobile-header,64px) - 80px + 68px)}
+  [data-page="collection"] #packs{scroll-margin-top:0}
 
   /* Un seul en-tête court et une seule barre de filtre avant les photos. */
   [data-page="collection"] .as-collection{border:0;background:var(--bg)}

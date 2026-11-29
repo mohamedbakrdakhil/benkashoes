@@ -12,6 +12,41 @@ function storefront(){
   return {ctx,run};
 }
 
+test('Collection : aucune grille au départ, puis seulement les couleurs du modèle ouvert',()=>{
+  const {ctx, run} = storefront();
+  const grids = {'#grid':{innerHTML:''}, '#as-grid':{innerHTML:''}, '#oslo-grid':{innerHTML:''}};
+  const families = ['as', 'opus', 'oslo'].map(family => ({
+    dataset:{family}, active:false,
+    toggleAttribute(name, active){if(name === 'data-active') this.active = active;}
+  }));
+  ctx.document.body = {dataset:{}};
+  ctx.document.querySelector = selector => grids[selector] || null;
+  ctx.document.querySelectorAll = selector => selector === '[data-family]' ? families : [];
+  ctx.visuel = () => '<img>';
+  const events = fs.readFileSync('src/scripts/14-evenements.js', 'utf8');
+  run(events.slice(events.indexOf('function depuisLien(){'), events.indexOf('/* Nos propres')));
+  function navigate(hash){
+    ctx.location.hash = hash;
+    run('renderGrid()');
+    return families.filter(family => family.active).map(family => family.dataset.family);
+  }
+  function count(selector){
+    return [...grids[selector].innerHTML.matchAll(/data-act="open"/g)].length;
+  }
+  assert.deepEqual(navigate(''), []);
+  assert.deepEqual([count('#grid'), count('#as-grid'), count('#oslo-grid')], [0, 0, 0]);
+  assert.deepEqual(navigate('#oslo'), ['oslo']);
+  assert.deepEqual([count('#grid'), count('#as-grid'), count('#oslo-grid')], [0, 0, 8]);
+  assert.deepEqual(navigate('#as-by-benka'), ['as']);
+  assert.equal(count('#as-grid'), 4);
+  assert.deepEqual(navigate('#modeles'), ['opus']);
+  assert.equal(count('#grid'), 8);
+  assert.deepEqual(navigate('#oslo-bleu-marine'), ['oslo']);
+  for(const hash of ['#collection', '#packs', '#trio=v1.invalide']){
+    assert.deepEqual(navigate(hash), [], hash);
+  }
+});
+
 test('Oslo : les 223 paires sont attribuées aux huit coloris sur la bonne plage de pointures',()=>{
   const {run}=storefront();
   const oslo=run('prod("oslo")');
