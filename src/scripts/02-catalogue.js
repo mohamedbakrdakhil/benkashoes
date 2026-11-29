@@ -63,7 +63,6 @@ const CATALOG=[
    blurb:"Une boucle affirmée, une bride ponctuée de clous argentés et un bout fermé aux lignes arrondies. AS by BENKA se décline en quatre teintes : Camel, Cognac, Noir et Chocolat.",
    spec:[['Modèle','Mule à bout fermé'],['Bride','Boucle et clous argentés'],['Coloris','Camel, Cognac, Noir et Chocolat']]},
   {id:'oslo',name:'Oslo',sub:'Mule à boucle carrée',fam:'boucle',style:'boucle',price:299,regularPrice:349,
-   ordreGalerie:[1,0,2],
    colors:['noir','gris','bleu-marine','burgundy','marron','tabac','beige','taupe'],
    colorNames:{taupe:'Taupe'},sizes:[36,37,38,39,40],
    stock:{noir:[10,10,10,10,10],gris:[5,5,5,5,5],'bleu-marine':[5,5,5,5,5],burgundy:[5,5,5,5,5],
