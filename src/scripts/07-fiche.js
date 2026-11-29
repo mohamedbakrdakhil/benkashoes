@@ -132,7 +132,7 @@ function galerie(p,c){
   // dans sheetHTML — un geste chacun.
   if(n<=1) return `<div class="galerie" tabindex="0" role="group" aria-label="Photos du produit"><div class="sheet-art">${visuel(p,c,false,0,sizes)}</div></div>`;
   let h='';
-  for(let i=0;i<n;i++) h+=`<div class="sheet-art">${visuel(p,c,false,p.ordreGalerie?.[i]??i,sizes)}</div>`;
+  for(let i=0;i<n;i++) h+=`<div class="sheet-art">${visuel(p,c,false,i,sizes)}</div>`;
   return `<div class="galerie" tabindex="0" role="group" aria-label="Photos du produit">${h}</div>`;
 }
 
