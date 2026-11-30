@@ -154,7 +154,8 @@ function offreFiche(p,pack){
   if(pack)return `<div class="sheet-offer"><b>${blackFridayPackLabel(pack)}</b>
     <span>Les 3 paires à <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY[pack])}</strong></span><small>Livraison offerte au Maroc.</small></div>`;
   if(p.id==='oslo')return `<div class="sheet-offer"><b>Les trios avec Oslo</b>
-    <span>1 Oslo + 2 AS · <strong>799 DH</strong></span><span>1 Oslo + 1 AS + 1 Opus · <strong>749 DH</strong></span><small>Livraison offerte au Maroc.</small></div>`;
+    <span>3 Oslo · <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY.oslo)}</strong></span>
+    <span>1 Oslo + 2 AS · <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY['oslo-as'])}</strong></span><span>1 Oslo + 1 AS + 1 Opus · <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY['oslo-mixte'])}</strong></span><small>Livraison offerte au Maroc.</small></div>`;
   if(p.id!=='opus'&&p.id!=='as')return '';
   return `<div class="sheet-offer"><b>Le trio Black Friday · ${p.name}</b>
     <span>3 ${p.id==='as'?'AS':'Opus'} à <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY[p.id])}</strong> · Livraison offerte</span>

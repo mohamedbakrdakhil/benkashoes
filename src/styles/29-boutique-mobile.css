@@ -98,7 +98,7 @@
   .shop-mobile-pack>span:last-child{font-size:22px;flex:none}
   [data-page="collection"] .bf-collection{border-top:1px solid var(--line)}
 
-  /* Les trois offres sont regroupées ici, avec les compositions exactes. */
+  /* Les offres sont regroupées ici, avec les compositions exactes. */
   [data-page="collection"] .bf-packs{padding-block:32px;background:#21191a}
   [data-page="collection"] .bf-packs-heading{gap:14px;margin-bottom:22px}
   [data-page="collection"] .bf-packs-heading .eyebrow{font-size:12px;line-height:1.5;letter-spacing:.05em}
@@ -111,7 +111,7 @@
   [data-page="collection"] .bf-trio .trio-composition img{width:52px;height:70px;border-radius:0;object-fit:cover}
   [data-page="collection"] .bf-trio .trio-composition img:nth-child(2){left:20px;top:22px}
   [data-page="collection"] .bf-trio .trio-composition img:nth-child(3){left:6px;top:46px}
-  [data-page="collection"] .bf-trio h3{grid-column:1;grid-row:1;margin:0;font-size:26px;line-height:1.2}
+  [data-page="collection"] .bf-trio h4{grid-column:1;grid-row:1;margin:0;font-size:26px;line-height:1.2}
   [data-page="collection"] .bf-trio>p:not(.bf-trio-detail){grid-column:1;grid-row:2;font-size:14px;line-height:1.4}
   [data-page="collection"] .bf-trio-price{grid-column:1;grid-row:3;margin:8px 0 0;gap:8px}
   [data-page="collection"] .bf-trio-price strong{font:500 36px/1 var(--fu);letter-spacing:-.04em}

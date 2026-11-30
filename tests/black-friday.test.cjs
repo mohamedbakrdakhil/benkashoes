@@ -118,6 +118,8 @@ test('le panier de quatre annonce le tarif normal, sans inviter à acheter un au
 function asRow(q,colorKey='camel',size=38){return {id:'as',colorKey,size,q,unit:299};}
 function osloRow(q,colorKey='tabac',size=36){return {id:'oslo',colorKey,size,q,unit:299};}
 for(const [label,items,total,kind] of [
+  ['trois Oslo identiques',[osloRow(3)],799,'oslo'],
+  ['trois Oslo de coloris et pointures différents',[osloRow(1,'taupe',36),osloRow(1,'beige',39),osloRow(1,'noir',40)],799,'oslo'],
   ['trois AS identiques',[asRow(3)],799,'as'],
   ['trois AS distincts',[asRow(1,'camel',37),asRow(1,'noir',39),asRow(1,'chocolat',41)],799,'as'],
   ['deux Opus et un AS',[row(2),asRow(1)],749,'mixte'],
@@ -147,14 +149,15 @@ test('Oslo : permutations et combinaisons hors offre',()=>{
     if (!oslo) continue;
     const as = items.filter(item=>item.id==='as').length;
     const gross = items.reduce((sum,item)=>sum+item.unit,0);
-    const expected = oslo===1 && as===2 ? 799 : oslo===1 && as===1 ? 749 : gross;
+    const expected = oslo===3 || (oslo===1 && as===2) ? 799 : oslo===1 && as===1 ? 749 : gross;
     const pricing = prixBlackFriday(items);
     assert.equal(pricing.sub,expected);
     assert.equal(pricing.osloCount,oslo);
     assert.equal(scriptOrder(items,{expectedTotal:expected}).commande.total,expected);
   }
   for(const items of [
-    [osloRow(1),asRow(1)], [osloRow(1),asRow(3)],
+    [osloRow(1),asRow(1)], [osloRow(1),asRow(3)], [osloRow(2)], [osloRow(4)], [osloRow(6)],
+    [{...osloRow(3),unit:349}],
     [osloRow(1),asRow(1),row(2)], [osloRow(2),asRow(4)],
     [{...osloRow(1),unit:349},asRow(2)], [osloRow(1),{...asRow(2),unit:310}]
   ]){
@@ -189,7 +192,7 @@ test('stock Apps Script : les prix arrondis du trio AS retirent exactement trois
   assert.match(vm.runInContext('retirerDuStock(lines)',env),/reste/);assert.equal(stock,2);assert.equal(writes,1);
 });
 test('serveur Node : chaque pack applique le même total et conserve les quantités de stock',()=>{
-  for(const items of [[asRow(3)],[row(2),asRow(1)],[row(1),asRow(2)],[osloRow(1),asRow(2)],[row(1),asRow(1),osloRow(1)]]) {
+  for(const items of [[osloRow(3)],[asRow(3)],[row(2),asRow(1)],[row(1),asRow(2)],[osloRow(1),asRow(2)],[row(1),asRow(1),osloRow(1)]]) {
     const total=prixBlackFriday(items).sub;
     const sizes = [37,38,39,40,41];
     const osloSizes = [36,37,38,39,40];
@@ -229,24 +232,31 @@ test('la boutique n’envoie un trio Oslo qu’au récepteur qui confirme ces ta
   const deployed=vm.createContext({CacheService:{getScriptCache:()=>({get:()=>'{}'})}});
   vm.runInContext(apps,deployed);
   const promotion=vm.runInContext('reponse=value=>value; doGet().promotion',deployed);
+  assert.equal(promotion.packs.oslo,799);
   assert.equal(promotion.packs['oslo-as'],799);
   assert.equal(promotion.packs['oslo-mixte'],749);
-  const old={packsVersion:'bf-trios-opus-as-mixte-v3'};
-  for(const version of [old,promotion]){
+  const mixedOnly={...promotion,packs:{'oslo-as':799,'oslo-mixte':749}};
+  for(const [capability,items,accepted] of [
+    [{packsVersion:promotion.packsVersion}, [asRow(2),osloRow(1)], false],
+    [mixedOnly, [asRow(2),osloRow(1)], true],
+    [mixedOnly, [osloRow(3)], false],
+    [{...promotion,packs:{oslo:897}}, [osloRow(3)], false],
+    [promotion, [asRow(2),osloRow(1)], true],
+    [promotion, [osloRow(3)], true],
+  ]){
     const calls=[];
     const env=vm.createContext({SHOP:{tableur:'https://example.invalid'},AbortController,setTimeout,clearTimeout,fetch:async(url,options)=>{
       calls.push(options);
-      const data=options.method==='GET'?{promotion:version}:{ok:true,ref:'TEST'};
+      const data=options.method==='GET'?{promotion:capability}:{ok:true,ref:'TEST'};
       return {ok:true,json:async()=>data};
     }});
     vm.runInContext(fs.readFileSync('src/scripts/08-panier.js','utf8'),env);
-    const items=[asRow(2),osloRow(1)], pricing=prixBlackFriday(items);
+    const pricing=prixBlackFriday(items);
     env.order={requestItems:items,items:pricing.items,discount:pricing.discount,customer,total:pricing.sub};
     const result=await vm.runInContext('envoyerAuTableur(order,"test","")',env);
-    assert.equal(result.ok,version===promotion);
-    if(version===old){
-      assert.deepEqual(calls.map(request=>request.method),['GET']);
-    }else{
+    assert.equal(result.ok,accepted);
+    assert.deepEqual(calls.map(r=>r.method),accepted?['GET','POST']:['GET']);
+    if(accepted){
       const payload=JSON.parse(calls[1].body);
       assert.deepEqual(payload.items,items);
       assert.equal(payload.expectedTotal,799);
