@@ -143,3 +143,19 @@ test('les liens directs Oslo gardent le coloris composé et les trois vraies vue
   run(fs.readFileSync('src/scripts/00b-pages.js','utf8'));
   assert.equal(ctx.redirect,'/collection/?source=fiche#oslo-bleu-marine');
 });
+
+test('la fiche guide vers les pointures disponibles puis le réassort quand le coloris est épuisé',()=>{
+  const {run}=storefront();
+  run('const oslo=prod("oslo"); appliquerCatalogueServeur({prices:{oslo:299},stock:{oslo:oslo.stock}}); S.sheet={id:"oslo",c:"noir",s:null}');
+  let html=run('sheetHTML()');
+  assert.match(html,/data-act="choose-size" aria-controls="product-sizes"/);
+  assert.doesNotMatch(html,/data-act="add"/);
+  run('S.sheet.s=38');
+  html=run('sheetHTML()');
+  assert.match(html,/Ajouter au panier — 299 DH/);
+  run('S.ov.stock.oslo.noir=[0,0,0,0,0]');
+  html=run('sheetHTML()');
+  assert.match(html,/data-act="show-restock"/);
+  assert.match(html,/class="reassort-details"/);
+  assert.doesNotMatch(html,/data-act="add"/);
+});

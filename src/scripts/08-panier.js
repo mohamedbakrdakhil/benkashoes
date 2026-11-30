@@ -25,10 +25,10 @@ function cartHTML(){
       <button class="btn btn-out" data-act="closep" style="justify-content:center">Continuer mes achats</button>`;
   } else if(S.step===2){
     const f=S.form||{};
-    body=`<div class="steps" style="margin-bottom:20px"><b>Panier</b><i></i><b data-on="1">Livraison</b><i></i><b>Confirmation</b></div>
+    body=`<div class="steps" style="margin-bottom:20px"><button type="button" class="checkout-return" data-act="back" aria-label="Retour au panier"><span aria-hidden="true">←</span> Panier</button><i></i><b data-on="1" aria-current="step">Livraison</b><i></i><b>Confirmation</b></div>
       <p class="checkout-intro">Vos coordonnées pour la livraison. Aucun paiement en ligne.</p>
       <p class="checkout-error" role="alert" ${S.checkoutError?'':'hidden'}>${esc(S.checkoutError||'')}</p>
-      <div class="form">
+      <form class="form" id="checkout-livraison" novalidate>
       <label class="f full">Nom et prénom<input id="f_name" required aria-required="true" maxlength="80" value="${esc(f.name)}" autocomplete="name" placeholder="Amina Benali"></label>
       <label class="f">Téléphone<input id="f_phone" required aria-required="true" type="tel" inputmode="tel" maxlength="20" value="${esc(f.phone)}" autocomplete="tel" placeholder="06 12 34 56 78"></label>
       <label class="f">E-mail<input id="f_email" required aria-required="true" type="email" maxlength="120" value="${esc(f.email)}" autocomplete="email" placeholder="amina@exemple.fr"></label>
@@ -38,14 +38,13 @@ function cartHTML(){
       <p class="full checkout-international">Livraison hors Maroc : <a href="mailto:${att(SHOP.email)}">demandez un devis à l’atelier</a>.</p>
       <label class="f full">Note pour l'atelier <span style="text-transform:none;letter-spacing:0;font-weight:400">(optionnel)</span><textarea id="f_note" maxlength="500" placeholder="Pied large, livrer après 18 h…">${esc(f.note)}</textarea></label>
       <input id="f_site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      </div>
+      </form>
       <p class="checkout-privacy">Vos coordonnées servent à préparer votre commande et à vous contacter pour sa livraison.</p>
       <div class="callout" style="margin-top:18px"><b>Aucun paiement maintenant.</b> L'atelier vérifie la disponibilité, vous recevez la confirmation, puis vous réglez à la livraison ou par virement.</div>`;
     foot=`<div class="totals"><div><span>Sous-total</span><span class="num">${fmt(pricing.gross)}</span></div>${pricing.discount?`<div class="bf-discount"><span>Black Friday · ${blackFridayPackLabel(pricing.pack)}</span><span class="num">−${fmt(pricing.discount)}</span></div>`:''}
       <div><span>Livraison</span><span class="num">${ship?fmt(ship):'Offerte'}</span></div>
       <div class="grand"><span>Total</span><span class="num">${fmt(sub+ship)}</span></div></div>
-      <button class="btn btn-pri" data-act="place" ${achatOuvert?'':'disabled'} style="justify-content:center">Valider la commande</button>
-      <button class="btn btn-out btn-sm" data-act="back" style="justify-content:center">Retour au panier</button>`;
+      <button class="btn btn-pri" data-act="place" type="submit" form="checkout-livraison" ${achatOuvert?'':'disabled'} style="justify-content:center">Valider la commande</button>`;
   } else if(!S.cart.length){
     body=`<div class="empty"><h4>Votre panier est vide</h4><p>Choisissez Oslo, Opus ou AS by BENKA, puis votre coloris et votre pointure.</p>
       <a class="btn btn-out btn-sm" href="/collection/" data-act="closep" style="margin-top:18px">Voir la collection</a></div>`;
@@ -64,8 +63,8 @@ function cartHTML(){
       <div class="grand"><span>Total</span><span class="num">${fmt(sub+ship)}</span></div></div>
       <button class="btn btn-pri" data-act="next" ${achatOuvert?'':'disabled'} style="justify-content:center">${achatOuvert?'Passer à la livraison':'La commande d’Oslo est momentanément indisponible'}</button>`;
   }
-  return `<div class="panel left" role="dialog" aria-modal="true" aria-label="Panier">
-    <div class="panel-hd"><h3>${S.step===3?(S.lastOrder?.saved?'Merci':'Votre récapitulatif'):S.step===2?'Livraison':'Votre panier'}</h3>
+  return `<div class="panel left" role="dialog" aria-modal="true" aria-labelledby="cart-panel-title">
+    <div class="panel-hd"><h3 id="cart-panel-title" tabindex="-1">${S.step===3?(S.lastOrder?.saved?'Merci':'Votre récapitulatif'):S.step===2?'Livraison':'Votre panier'}</h3>
       <button class="close" data-act="closep" aria-label="Fermer">✕</button></div>
     <div class="panel-bd">${body}</div>${foot?`<div class="panel-ft">${foot}</div>`:''}</div>`;
 }

@@ -174,12 +174,14 @@ for (const destination of ['', 'public']) {
       const preloads = page.elements.filter(({tag, attrs}) =>
         tag === 'link' && attrs.rel === 'preload' && attrs.as === 'image');
       const sources = page.elements.filter(({tag, attrs}) =>
-        tag === 'source' && attrs.srcset?.includes('/assets/campagne/'));
+        tag === 'source' && attrs.srcset?.includes('/assets/campagne/opus-'));
       if (page.route !== '/') {
         assert.equal(preloads.length, 0, page.route);
         assert.equal(sources.length, 0, page.route);
         continue;
       }
+      const riad = page.elements.find(({tag, attrs}) => tag === 'img' && attrs.src?.includes('/assets/campagne/riad-de-noel-'));
+      assert.equal(riad?.attrs.loading, 'lazy');
       assert.equal(sources.length, 3);
       assert.equal(preloads.length, 1);
       const preload = preloads[0].attrs;
@@ -188,6 +190,24 @@ for (const destination of ['', 'public']) {
       assert.equal(preload.imagesrcset, sources[0].attrs.srcset);
       assert.equal(preload.imagesizes, sources[0].attrs.sizes);
       assert.equal(new Set(sources.map(({attrs}) => attrs.srcset)).size, 3);
+    }
+  });
+
+  test(`${label} : la navigation réutilise les mêmes ressources CSS et JS identifiées par leur contenu`, () => {
+    const shared = new Map();
+    for (const page of pagesFor(destination)) {
+      const types = [];
+      for (const match of page.html.matchAll(/(?:href|src)="(\/assets\/(css|js)\/boutique-([a-f0-9]{12})\.\2)"/g)) {
+        const [, url, type, hash] = match;
+        types.push(type);
+        const bytes = fs.readFileSync(path.join(ROOT, destination, url.slice(1)));
+        assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0, 12), hash);
+        assert.equal(shared.get(type) || url, url);
+        shared.set(type, url);
+        assert.ok(page.html.indexOf(url) < page.html.indexOf('</head>'));
+        assert.doesNotMatch(bytes.toString(), /["'`(=\s]assets\//, 'Les ressources du bundle partent de la racine');
+      }
+      assert.deepEqual(types.sort(), ['css', 'js']);
     }
   });
 

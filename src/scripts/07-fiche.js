@@ -165,6 +165,18 @@ function sheetHTML(){
   const p=prod(S.sheet.id),c=S.sheet.c,si=S.sheet.s;
   const sizes=sizesOf(p),st=si==null?null:stockCol(p,c,sizes.indexOf(si));
   const canBuy=commandable(p),inPack=S.packMode&&modelesRestants(S.packMode,S.cart).some(modele=>modele.id===p.id);
+  let action='add',label='Commande bientôt disponible';
+  if(canBuy){
+    if(si&&st>0){
+      label=inPack?`Ajouter à mon trio · paire ${Math.min(3,cartCount()+1)}/3`:`Ajouter au panier — ${prixAffiche(p)}`;
+    }else if(totStockCol(p,c)>0){
+      action='choose-size';
+      label=si?'Pointure épuisée — choisir une autre pointure':'Choisir ma pointure';
+    }else{
+      action='show-restock';
+      label='Me prévenir du réassort';
+    }
+  }
   return `<div class="panel plein" data-product="${p.id}" role="dialog" aria-modal="true" aria-label="${p.name}">
     <div class="panel-hd"><span class="eyebrow">${p.id==='as'?'AS by BENKA · LA COLLECTION':'BENKA · LA COLLECTION '+p.name.toUpperCase()}</span>
       <button class="close" data-act="closep" style="margin-left:auto" aria-label="Fermer">✕</button></div>
@@ -179,9 +191,9 @@ function sheetHTML(){
       <div class="sheet-top"><h2>${p.name}</h2><span class="sheet-price num">${prixModeleHTML(p)}</span></div>
       <p class="serif">${p.blurb}</p>${offreFiche(p,inPack?S.packMode:null)}
       <div class="fld"><div class="fld-lab"><span class="t">Coloris</span><span class="v">${colorName(p,c)}</span></div>
-        <div class="colrow">${p.colors.map(k=>`<button class="colopt" data-act="setcol" data-k="${k}" aria-pressed="${k===c}"><i style="background:linear-gradient(135deg,${COLORS[k].c},${COLORS[k].d})"></i>${colorName(p,k)}</button>`).join('')}</div></div>
+        <div class="colrow" role="group" aria-label="Coloris">${p.colors.map(k=>`<button class="colopt" data-act="setcol" data-k="${k}" aria-pressed="${k===c}"><i style="background:linear-gradient(135deg,${COLORS[k].c},${COLORS[k].d})"></i>${colorName(p,k)}</button>`).join('')}</div></div>
       <div class="fld"><div class="fld-lab"><span class="t">Pointure EU</span><span class="v">${si?`${si} · ${st>0?st+' en stock':'épuisé'}`:'Choisissez votre pointure'}</span></div>
-        <div class="sizegrid">${sizes.map((s,i)=>{const k=stockCol(p,c,i);
+        <div class="sizegrid" id="product-sizes" role="group" aria-label="Pointures EU">${sizes.map((s,i)=>{const k=stockCol(p,c,i);
           return `<button class="sizebtn" data-act="setsize" data-s="${s}" aria-pressed="${si===s}" ${k?'':'disabled'}>${s}${k&&k<=3?`<small>${k} rest.</small>`:''}</button>`;}).join('')}</div>
         ${typeof restockLink==='function'?restockLink(p,c):''}
         ${fitGuideHTML(si,p)}</div>
@@ -192,7 +204,7 @@ function sheetHTML(){
       <div class="tabpane" role="tabpanel" id="product-tab" aria-labelledby="tab-${S.tab||'fiche'}">${sheetTab(p)}</div></div>
     </div>
     <div class="panel-ft">
-      <button class="btn btn-pri" data-act="add" ${canBuy&&si&&st>0?'':'disabled'} style="justify-content:center">${!canBuy?'Commande bientôt disponible':si?(st>0?(inPack?`Ajouter à mon trio · paire ${Math.min(3,cartCount()+1)}/3`:`Ajouter au panier — ${prixAffiche(p)}`):'Pointure épuisée — choisissez-en une autre'):'Choisissez une pointure'}</button>
+      <button class="btn btn-pri" data-act="${action}" ${!canBuy?'disabled':action==='choose-size'?'aria-controls="product-sizes"':''} style="justify-content:center">${label}</button>
       <p class="note" style="text-align:center">Expédition 48 h · ${LIVR_PHRASE()}</p>
     </div></div>`;
 }
@@ -206,7 +218,7 @@ function sheetTab(p){
     <li><span>À éviter</span><span>Eau, soleil direct, radiateur</span></li>
     <li><span>Protection</span><span>Spray imperméabilisant, 2 fois l\u2019an</span></li></ul>`;
   if(tab==='livraison') return `<p class="serif" style="padding-top:16px">Expédition le jour même pour toute commande confirmée avant 14 h. Vous réglez à la livraison ou par virement : votre commande est confirmée par l’atelier avant son expédition.</p>
-    <ul class="spec"><li><span>Délai</span><span>48 h partout au Maroc</span></li>
+    <ul class="spec"><li><span>Expédition</span><span>Sous 48 h au Maroc</span></li>
     <li><span>Frais de port</span><span>${SHIPCOST===0||SHIPFREE===0?'offerts':`${fmt(SHIPCOST)}, offerts dès ${fmt(SHIPFREE)}`}</span></li>
     <li><span>Paiement</span><span>À la livraison ou par virement</span></li></ul>`;
   return `<ul class="spec" style="border-top:0">${p.spec.map(r=>`<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join('')}

@@ -13,6 +13,8 @@ import base64, hashlib, io, re, sys
 
 CHEMIN = sys.argv[1]
 h = io.open(CHEMIN, encoding='utf-8').read()
+# Les autorisations du catalogue viennent du JS vraiment livré par ce build.
+code = h if len(sys.argv) < 3 else io.open(sys.argv[2], encoding='utf-8').read()
 
 # Un bloc application/ld+json n'est pas exécuté : le navigateur ne consulte
 # jamais script-src pour lui. Le sceller ne protégeait rien et faisait changer
@@ -36,7 +38,7 @@ script_src = "'self' " + ' '.join(empreintes)
 # servi par connect.facebook.net, les événements partent vers facebook.com, et
 # le repli sans JavaScript est une image sur ce même domaine. Tant que PIXEL
 # est vide, rien ne s'ouvre — on ne laisse pas une porte entrebâillée « au cas où ».
-pixel = bool(re.search(r"const PIXEL\s*=\s*'[^']+'", h))
+pixel = bool(re.search(r"const PIXEL\s*=\s*'[^']+'", code))
 images = ["'self'", 'data:']
 if pixel:
     script_src += ' https://connect.facebook.net'
@@ -48,14 +50,14 @@ if pixel:
 # Apps Script répond derrière une redirection, d'où les deux origines. Tant
 # que SHOP.tableur est vide, la politique reste entièrement refermée.
 destinations = ["'self'"]
-if re.search(r"tableur:\s*'https://script\.google\.com/[^']+'", h):
+if re.search(r"tableur:\s*'https://script\.google\.com/[^']+'", code):
     destinations += ['https://script.google.com', 'https://script.googleusercontent.com']
     print('  tableur configuré : connect-src ouvert vers Apps Script')
 if pixel:
     destinations += ['https://www.facebook.com', 'https://connect.facebook.net']
 
 # Les pages qui proposent une vidéo ou le lecteur de Noël servent leur média localement.
-videos = bool(re.search(r'const VIDEOS=\{\s*\w', h))
+videos = bool(re.search(r'const VIDEOS=\{\s*\w', code))
 
 audio_noel = bool(re.search(r'<button\b[^>]*\bdata-noel-audio\b', h))
 
