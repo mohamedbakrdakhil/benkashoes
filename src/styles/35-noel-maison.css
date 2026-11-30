@@ -31,7 +31,6 @@
 .saison-offre { color: inherit; display: inline-flex; min-height: 44px; align-items: center; gap: .5em; text-decoration: none; }
 .saison-offre:hover, .saison-offre:focus-visible { text-decoration: underline; text-underline-offset: .22em; }
 .saison-livraison { color: #e9d7ce; padding-left: clamp(16px,2.4vw,36px); border-left: 1px solid #c69e91aa; }
-.saison-ruban .noel-audio { margin-left: auto; color: #fff1dc; }
 .saison-ruban :focus-visible { outline: 2px solid var(--noel-ivoire); outline-offset: -3px; }
 .black-friday.saison-noel .ftr {
   background: #102921;
