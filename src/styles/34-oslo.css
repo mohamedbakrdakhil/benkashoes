@@ -68,8 +68,3 @@
 .bf-trio-oslo{background:#312a25;border-color:#8b7660}
 .bf-trio-oslo>.btn{margin-top:auto}
 .bf-trio-oslo>.bf-trio-saving{margin-bottom:20px}
-@media(min-width:701px){
-  .bf-packs-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .bf-packs-grid>.bf-trio{grid-column:span 2}
-  .bf-packs-grid>.bf-trio-oslo{grid-column:span 3}
-}

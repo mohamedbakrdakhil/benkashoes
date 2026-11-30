@@ -51,6 +51,9 @@ test('le guide Oslo propose uniquement les modèles restant dans le trio choisi'
     c.pack=pack;c.S.cart=cart;
     return Array.from(vm.runInContext('modelesRestants(pack,S.cart)',c),m=>m.id);
   };
+  assert.deepEqual(next('oslo',[{id:'oslo',q:2}]),['oslo']);
+  assert.deepEqual(next('oslo',[{id:'oslo',q:3}]),[]);
+  assert.deepEqual(next('oslo',[{id:'as',q:1}]),[]);
   assert.deepEqual(next('oslo-as',[]),['oslo','as']);
   assert.deepEqual(next('oslo-as',[{id:'as',q:2}]),['oslo']);
   assert.deepEqual(next('oslo-as',[{id:'oslo',q:1}]),['as']);

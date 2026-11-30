@@ -123,6 +123,16 @@ test('Oslo : deux onglets indépendants, migration idempotente, GET en lecture e
   assert.deepEqual(read().oslo.beige,[0,5,5,4,4]);
   assert.equal(run("caseStock(feuilleStockOslo(),'oslo','beige',41)"),null);
   assert.equal(run("caseStock(feuilleStock(),'opus','beige',36)"),null);
+  const trio={items:[{id:'oslo',colorKey:'taupe',size:36,q:2},{id:'oslo',colorKey:'burgundy',size:40,q:1}],
+    customer:{name:'Test local',phone:'0600000000',email:'essai@example.invalid',addr:'Test',city:'Fès'},expectedTotal:799};
+  env.trioInput=JSON.stringify(trio);
+  const cmd=run('construireCommande(JSON.parse(trioInput)).commande');
+  assert.equal(cmd.total,799);
+  env.trioLines=cmd.lignes;
+  assert.equal(run('retirerDuStock(trioLines)'),null);
+  assert.deepEqual(read().oslo.taupe,[3,5,5,5,5]);
+  assert.deepEqual(read().oslo.burgundy,[5,5,5,5,4]);
+  assert.deepEqual(rows,after);
   const osl=sheets['Stock Oslo'], getRange=osl.getRange.bind(osl);
   osl.getRange=function(r,c,h,w) {
     const range=getRange(r,c,h,w);
@@ -136,7 +146,7 @@ test('Oslo : deux onglets indépendants, migration idempotente, GET en lecture e
   assert.deepEqual(read().oslo.noir,[10,10,10,10,10]);
 });
 
-test('Oslo : panier validé au prix de 299 DH, aucun trio et bornes de pointures distinctes dans les deux services',()=>{
+test('Oslo : panier Oslo + deux Opus au tarif unitaire et trio Oslo à 799 DH dans les deux services',()=>{
   const apps=vm.createContext({});
   vm.runInContext(fs.readFileSync('integrations/tableur.gs','utf8'),apps);
   const node=serverEnv();
@@ -152,7 +162,9 @@ test('Oslo : panier validé au prix de 299 DH, aucun trio et bornes de pointures
       assert.match(json(env,expression)[err],/Pointure invalide/);
     }
     env.input=JSON.stringify({items:[{id:'oslo',colorKey:'noir',size:40,q:3}],customer,expectedTotal:897});
-    assert.equal(json(env,expression)[key].total,897);
+    assert.match(json(env,expression)[err],/montant/i);
+    env.input=JSON.stringify({items:[{id:'oslo',colorKey:'noir',size:40,q:3}],customer,expectedTotal:799});
+    assert.equal(json(env,expression)[key].total,799);
   }
   assert.deepEqual(json(node,"grille('oslo').taupe"),[4,5,5,5,5]);
   assert.deepEqual(json(node,"grille('oslo').noir"),[10,10,10,10,7]);

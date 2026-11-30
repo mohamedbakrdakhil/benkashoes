@@ -69,7 +69,7 @@ function cartHTML(){
     <div class="panel-bd">${body}</div>${foot?`<div class="panel-ft">${foot}</div>`:''}</div>`;
 }
 function blackFridayPackLabel(pack){
-  return {opus:'Trio Opus',as:'Trio AS by BENKA',mixte:'Trio mixte', 'oslo-as':'Trio Oslo + 2 AS','oslo-mixte':'Trio Oslo + AS + Opus'}[pack]||'Votre trio';
+  return {opus:'Trio Opus',as:'Trio AS by BENKA',oslo:'Trio Oslo',mixte:'Trio mixte', 'oslo-as':'Trio Oslo + 2 AS','oslo-mixte':'Trio Oslo + AS + Opus'}[pack]||'Votre trio';
 }
 function blackFridayCartNote(pricing){
   if(pricing.packs){
@@ -119,14 +119,17 @@ async function envoyerAuTableur(o,cle,leurre){
   // encore trois prix unitaires. Cette lecture ne crée aucune commande.
   const items=o.requestItems||o.items.map(i=>({id:i.id,colorKey:i.colorKey,size:i.size,q:i.q}));
   const osloTrio=o.discount>0&&items.some(item=>item.id==='oslo');
+  const trioOsloSeul=osloTrio&&items.every(item=>item.id==='oslo');
   const pricingVersion=osloTrio?'bf-trios-oslo-v1':'bf-trios-opus-as-mixte-v3';
   if(o.discount){
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
     try{
-      const check=await fetch(SHOP.tableur,{method:'GET',signal:controller.signal});
+      const check=await fetch(SHOP.tableur,{method:'GET',cache:'no-store',signal:controller.signal});
       const data=await check.json();
       const availableVersion=osloTrio?data?.promotion?.osloPacksVersion:data?.promotion?.packsVersion;
-      if(!check.ok||availableVersion!==pricingVersion)throw new Error('offre indisponible');
+      // La première version Oslo ne connaissait que les deux trios mélangés.
+      const tarifConfirme=!trioOsloSeul||data?.promotion?.packs?.oslo===o.total;
+      if(!check.ok||availableVersion!==pricingVersion||!tarifConfirme)throw new Error('offre indisponible');
     }catch(e){return {ok:false,refus:true,message:'L’offre Black Friday est momentanément indisponible. Votre panier est conservé ; réessayez dans un moment.'};}
     finally{clearTimeout(timeout);}
   }

@@ -524,10 +524,11 @@ function nouvelleReference(f) {
 }
 
 /* Les offres s’appliquent à un panier entier de trois paires aux prix de campagne. */
-const PRIX_TRIOS_BLACK_FRIDAY = {opus:699, as:799, mixte:749, 'oslo-as':799, 'oslo-mixte':749};
+const PRIX_TRIOS_BLACK_FRIDAY = {opus:699, as:799, oslo:799, mixte:749, 'oslo-as':799, 'oslo-mixte':749};
 const COMPOSITIONS_BLACK_FRIDAY = [
   {pack:'opus',       opus:3, as:0, oslo:0},
   {pack:'as',         opus:0, as:3, oslo:0},
+  {pack:'oslo',       opus:0, as:0, oslo:3},
   {pack:'mixte',      opus:1, as:2, oslo:0},
   {pack:'mixte',      opus:2, as:1, oslo:0},
   {pack:'oslo-as',    opus:0, as:2, oslo:1},
