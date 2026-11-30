@@ -1,0 +1,14 @@
+.copybox .contact-email {
+  min-width: 0;
+  min-height: 44px;
+  padding-block: .65rem;
+  align-content: center;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.copybox [data-copy] {
+  min-height: 44px;
+  margin-left: auto;
+}

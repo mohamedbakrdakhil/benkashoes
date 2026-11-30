@@ -21,7 +21,7 @@ def preparer():
             if chemin.exists():
                 sortie.write(chemin.read_text() + '\n')
         for chemin in sorted(Path('src/scripts').glob('*.js')):
-            if chemin.name != '12-visite.js':
+            if chemin.name not in ('00b-pages.js', '12-visite.js'):
                 sortie.write(chemin.read_text() + '\n')
 
     # Les originaux transparents restent disponibles ; seules ces variantes

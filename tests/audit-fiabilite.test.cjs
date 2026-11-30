@@ -103,3 +103,15 @@ test('serveur Node : chemin mal encodé refusé sans exception ni lecture disque
   vm.runInContext('serveStatic(req,res,"/%E0%A4%A")',env);
   assert.equal(status,400);assert.equal(body,'Chemin invalide');
 });
+
+test('à la livraison, la validation au clavier et le bouton du pied de panneau utilisent le même formulaire',()=>{
+  const env=receiver(()=>{});
+  Object.assign(env,{
+    S:{step:2,cart:[{id:'as'}]},esc:value=>String(value??''),att:value=>value,fmt:n=>n+' DH',
+    cartPricing:()=>({sub:299,gross:299}),shipCost:()=>0,commandable:()=>true,prod:id=>({id})
+  });
+  const html=vm.runInContext('cartHTML()',env);
+  assert.match(html,/<form[^>]*id="checkout-livraison"[^>]*>[\s\S]*?id="f_phone"[\s\S]*?<\/form>/);
+  assert.match(html,/<button[^>]+type="submit"[^>]+form="checkout-livraison"[^>]*>Valider la commande/);
+  assert.match(html,/data-act="back" aria-label="Retour au panier"/);
+});

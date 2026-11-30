@@ -36,7 +36,10 @@ test('mouvement réduit : le showroom reste un aperçu léger',()=>{
 test('la page livrée sépare le code 3D du JavaScript du panier et sert un module existant',()=>{
  const html=fs.readFileSync('showroom/index.html','utf8');
  assert.doesNotMatch(html,/function buildWorld\(/);
- const source=html.match(/const SHOWROOM_SOURCE='([^']+)'/)[1].replace(/^\/+/, '');assert.ok(fs.existsSync(source));
+ const scriptPath=html.match(/<script defer src="(\/assets\/js\/boutique-[a-f0-9]+\.js)"/)[1];
+ const boutique=fs.readFileSync('.'+scriptPath,'utf8');
+ assert.doesNotMatch(boutique,/function buildWorld\(/);
+ const source=boutique.match(/const SHOWROOM_SOURCE='([^']+)'/)[1].replace(/^\/+/, '');assert.ok(fs.existsSync(source));
  assert.match(fs.readFileSync(source,'utf8'),/function buildWorld\(/);
- assert.match(html,/function initShowroomDemande\(/);assert.match(html,/function nettoyerPanier\(/);
+ assert.match(boutique,/function initShowroomDemande\(/);assert.match(boutique,/function nettoyerPanier\(/);
 });

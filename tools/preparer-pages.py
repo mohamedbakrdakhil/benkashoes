@@ -1,6 +1,7 @@
 """Génère de vraies pages : seul le contenu de la route est livré dans son HTML."""
 from pathlib import Path
 import copy
+import hashlib
 import html
 import json
 import re
@@ -8,7 +9,7 @@ import subprocess
 import sys
 import datetime
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from minifier import main as minifier
+from minifier import css, js, main as minifier
 
 PAGES={
  'home':('','Noël à Fès — Benka Shoes','Passez Noël dans le riad Benka à Fès. Découvrez Oslo, AS by BENKA et Opus, et composez votre trio Black Friday dès 699 DH.'),
@@ -20,6 +21,15 @@ PAGES={
 
 def absolute_assets(content):
     return re.sub(r'(?<![/\w-])assets/', '/assets/', content)
+
+def bundled_asset(extension, content):
+    # Un nom dépendant du contenu permet de réutiliser le cache entre les pages.
+    data = absolute_assets(content).encode('utf-8')
+    digest = hashlib.sha256(data).hexdigest()[:12]
+    file = Path('assets') / extension / f'boutique-{digest}.{extension}'
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_bytes(data)
+    return file
 
 def home_image_preload(body):
     """Reprend les candidats de la première photo pour télécharger le même fichier que <picture>."""
@@ -47,6 +57,11 @@ def main():
     origin=sys.argv[1].rstrip('/')+'/'
     template=Path('index.html').read_text()
     assert '@@PAGE@@' in template and '@@ROUTE@@' in template
+    stylesheet = bundled_asset('css', css(Path('.build/site.css').read_text()))
+    script = bundled_asset('js', js(Path('.build/site.js').read_text()))
+    template = template.replace('@@CSS_BOUTIQUE@@', '/' + stylesheet.as_posix())
+    template = template.replace('@@JS_BOUTIQUE@@', '/' + script.as_posix())
+    template = template.replace('@@ROUTAGE@@', Path('src/scripts/00b-pages.js').read_text())
     seo=json.loads(Path('.build/seo.json').read_text())
     for route,(path,title,desc) in PAGES.items():
         body=Path('src/pages/'+route+'.html').read_text()
@@ -61,7 +76,7 @@ def main():
         page=absolute_assets(page)
         out=Path(path)/'index.html';out.parent.mkdir(parents=True,exist_ok=True);out.write_text(page)
         minifier(str(out))
-        subprocess.run([sys.executable,'csp.py',str(out)],check=True,stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable,'csp.py',str(out),str(script)],check=True,stdout=subprocess.DEVNULL)
         public=Path('public')/path/'index.html';public.parent.mkdir(parents=True,exist_ok=True)
         public.write_text(out.read_text().replace('<meta name="referrer"','<meta name="benka-api" content="oui">\n<meta name="referrer"',1))
         print('  page '+(path or '/')+' : '+str(out.stat().st_size//1024)+' Ko')

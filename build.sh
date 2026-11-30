@@ -86,7 +86,7 @@ printf '  %-18s %s modules, %s Ko\n' "scripts" "$(ls src/scripts | wc -l | tr -d
   else
     sed 's/@@CATALOGUE@@//' src/page.html
   fi
-  printf '<script>\n'; cat .build/site.js; printf '</script>\n'
+  printf '<script>\n'; cat src/scripts/00b-pages.js .build/site.js; printf '</script>\n'
 } > .build/corps.html
 { printf '<title>Benkashoes</title>\n'; cat .build/corps.html; } > .build/artefact.html
 
@@ -106,10 +106,10 @@ cat <<HEAD
 <meta name="author" content="Benkashoes">
 <meta name="geo.region" content="MA">
 <meta name="geo.placename" content="Maroc">
-$VERIF@@PRELOAD_IMAGE@@
+$VERIF<script>@@ROUTAGE@@</script>
+@@PRELOAD_IMAGE@@
 <link rel="preload" as="font" type="font/woff2" href="assets/polices/archivo.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="assets/polices/archivo-black.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="assets/polices/baloo2.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/polices/newsreader.woff2" crossorigin>
 <meta name="theme-color" content="#132c25">
 <link rel="canonical" href="$URL">
 <meta property="og:type" content="website">
@@ -131,10 +131,12 @@ $VERIF@@PRELOAD_IMAGE@@
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{margin:0}body{font:14px system-ui,sans-serif;background:#f3f0ea}
 img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="@@CSS_BOUTIQUE@@">
+<script defer src="@@JS_BOUTIQUE@@"></script>
 </head>
 <body>
 HEAD
-cat .build/corps.html
+cat src/page.html
 printf '</body>\n</html>\n'
 } > index.html
 
