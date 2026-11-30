@@ -1,28 +1,35 @@
-/* Musique originale Benka. Le consentement et la position restent dans cet onglet. */
+/* Ambiance du site. La pause et la position sont propres à l’onglet. */
 (function(){
   const button=document.querySelector('[data-noel-audio]');
   if(!button||typeof window.Audio!=='function')return;
-  const key='benka.noel.audio.v1';
+  const key='benka.noel.audio.v2';
   const label=button.lastElementChild;
-  let audio=null, enabled=false, position=0, pending=false, attempt=0, away=false;
+  let audio=null, enabled=true, position=0, pending=false, attempt=0, away=false;
+  let awaitingGesture=false, mediaFailed=false;
 
   function restore(){
     try{
-      const saved=JSON.parse(sessionStorage.getItem(key));
-      if(!saved)return;
-      enabled=saved.enabled===true;
+      let saved=JSON.parse(sessionStorage.getItem(key));
+      if(!saved){
+        saved=JSON.parse(sessionStorage.getItem('benka.noel.audio.v1'));
+        if(!saved)return;
+        // L’ancien lecteur enregistrait aussi « désactivé à 0 s » après une visite silencieuse.
+        enabled=saved.enabled!==false||!(saved.position>0);
+      }else{
+        enabled=saved.enabled!==false;
+      }
       position=Number.isFinite(saved.position)&&saved.position>=0?saved.position:0;
-    }catch{/* Le bouton fonctionne aussi quand le stockage est bloqué. */}
+    }catch{/* La lecture fonctionne aussi quand le stockage est indisponible. */}
   }
   function save(){
     if(audio&&audio.readyState>=1)position=audio.currentTime;
     try{sessionStorage.setItem(key,JSON.stringify({enabled,position}));}catch{}
   }
-  function show(playing,failed=false){
+  function show(playing){
     button.setAttribute('aria-pressed',String(playing));
-    button.title=playing?'Mettre la musique de Noël en pause':failed?'Réessayer la lecture':'Écouter la musique de Noël';
-    button.setAttribute('aria-label',failed?'Réessayer la musique de Noël':'Musique de Noël');
-    if(label)label.textContent=failed?'Réessayer le son':'Musique de Noël';
+    button.title=playing?'Mettre la musique de Noël en pause':mediaFailed?'Réessayer la lecture':'Écouter la musique de Noël';
+    button.setAttribute('aria-label',mediaFailed?'Réessayer la musique de Noël':'Musique de Noël');
+    if(label)label.textContent=mediaFailed?'Réessayer le son':'Musique de Noël';
   }
   function audible(){return !away&&!document.hidden&&location.hash!=='#admin';}
   function seek(){
@@ -35,13 +42,29 @@
     if(audio)audio.pause();
     show(false);
   }
-  function failure(mediaError){
-    enabled=false;
+  function onMediaError(){
+    mediaFailed=true;
+    waitingForGesture(false);
     stop();
-    show(false,mediaError);
+  }
+  function onGesture(event){
+    if(!audible()||button.contains(event.target))return;
+    if(event.type==='keydown'&&(event.repeat||event.metaKey||event.ctrlKey||event.altKey||
+      ['Escape','Shift','Control','Alt','Meta'].includes(event.key)))return;
+    // Appeler play pendant le geste lui-même, notamment dans Safari sur iPhone.
+    play();
+  }
+  const gestureEvents=['click','touchend','keydown'];
+  function waitingForGesture(waiting){
+    if(awaitingGesture===waiting)return;
+    awaitingGesture=waiting;
+    for(const type of gestureEvents){
+      if(waiting)document.addEventListener(type,onGesture,{capture:true,passive:true});
+      else document.removeEventListener(type,onGesture,true);
+    }
   }
   async function play(){
-    if(!enabled||!audible()||pending||(audio&&!audio.paused))return;
+    if(!enabled||mediaFailed||!audible()||pending||(audio&&!audio.paused))return;
     const current=++attempt;
     pending=true;
     try{
@@ -54,23 +77,31 @@
         audio.addEventListener('pause',()=>{
           if(!audio.paused||audio.error)return;
           show(false);
-          if(enabled&&!pending&&audible()){enabled=false;save();}
+          if(enabled&&!pending&&!awaitingGesture&&audible()){enabled=false;save();}
         });
-        audio.addEventListener('error',()=>failure(true));
+        audio.addEventListener('error',onMediaError);
         audio.src='/assets/audio/noel-a-fes.mp3';
       }else if(audio.error)audio.load();
       await audio.play();
       if(current!==attempt)return;
       pending=false;
-      if(!audio.paused){show(true);save();}
+      if(!audio.paused){waitingForGesture(false);show(true);save();}
     }catch(error){
-      if(current===attempt)failure(error.name!=='NotAllowedError');
+      if(current!==attempt)return;
+      pending=false;
+      if(error.name==='NotAllowedError'){
+        waitingForGesture(true);
+        show(false);
+      }else{
+        onMediaError();
+      }
     }
   }
   function sync(){
     if(away)return;
-    if(enabled&&audible())play();
-    else if(audio||pending)stop();
+    if(enabled&&audible()){
+      if(!awaitingGesture)play();
+    }else if(audio||pending)stop();
   }
 
   button.hidden=false;
@@ -78,15 +109,17 @@
   button.addEventListener('click',()=>{
     if(pending||(audio&&!audio.paused)){
       enabled=false;
+      waitingForGesture(false);
       stop();
     }else{
       enabled=true;
+      mediaFailed=false;
       play();
     }
   });
   document.addEventListener('visibilitychange',sync);
   window.addEventListener('hashchange',sync);
-  window.addEventListener('pagehide',()=>{away=true;stop();});
+  window.addEventListener('pagehide',()=>{away=true;waitingForGesture(false);stop();});
   window.addEventListener('pageshow',event=>{
     if(!event.persisted)return;
     away=false;
