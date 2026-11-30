@@ -5,7 +5,7 @@ const REASSORT_DUREE = 60 * 24 * 3600000;
 const REASSORT_MODELES = {
   opus: ['Opus', {beige:'Beige',taupe:'Marron taupe',marron:'Marron',tabac:'Tabac',burgundy:'Burgundy',gris:'Gris',marine:'Marine',noir:'Noir'}],
   as: ['AS by BENKA', {camel:'Camel',cognac:'Cognac',noir:'Noir',chocolat:'Chocolat'}],
-  oslo: ['Oslo', {noir:'Noir',gris:'Gris','bleu-marine':'Bleu marine',burgundy:'Burgundy',marron:'Marron',tabac:'Tabac',beige:'Beige',taupe:'Taupe'},36]
+  oslo: ['Oslo', {noir:'Noir',gris:'Gris','bleu-marine':'Bleu marine',burgundy:'Burgundy',marron:'Marron',tabac:'Tabac cognac',beige:'Beige',taupe:'Taupe'},36]
 };
 const REASSORT_QUESTION = 'Modèle, coloris et pointure';
 
@@ -15,7 +15,11 @@ function variantesReassort_() {
     for (const [couleur, nom] of Object.entries(couleurs)) {
       for (let index=0; index<5; index++) {
         const taille = premiere + index;
-        resultat.push({id,couleur,taille,index,libelle:[modele,nom,taille].join(' · ')});
+        const libelle = [modele,nom,taille].join(' · ');
+        // Les réponses Forms, l'historique de stock et les réservations d'envoi
+        // antérieurs au changement de nom utilisent le premier libellé.
+        const cle = id==='oslo' && couleur==='tabac' ? [modele,'Tabac',taille].join(' · ') : libelle;
+        resultat.push({id,couleur,taille,index,libelle,cle});
       }
     }
   }
@@ -90,8 +94,8 @@ function releverReassorts_(props, variantes, maintenant) {
     const tailles = stock && stock[v.id] && stock[v.id][v.couleur];
     const n = Array.isArray(tailles) && tailles.length === 5 ? tailles[v.index] : undefined;
     if (!Number.isSafeInteger(n) || n < 0) throw Error('Grille de stock incomplète.');
-    const precedent = avant[v.libelle];
-    apres[v.libelle] = {dispo:n>0, retour:precedent && !precedent.dispo && n>0 ? maintenant : (precedent ? precedent.retour : 0)};
+    const precedent = avant[v.cle];
+    apres[v.cle] = {dispo:n>0, retour:precedent && !precedent.dispo && n>0 ? maintenant : (precedent ? precedent.retour : 0)};
   }
   props.setProperty('DISPONIBILITES', JSON.stringify(apres));
   return apres;
@@ -105,20 +109,24 @@ function cleReassort_(email, libelle) {
 function demandesReassort_(form, props, variantes, maintenant) {
   const seuil = Number(props.getProperty('COLLECTE_VERIFIEE')) || 0;
   const idQuestion = props.getProperty('QUESTION');
-  const valides = new Set(variantes.map(v=>v.libelle));
+  const choixParLibelle = new Map();
+  for (const v of variantes) {
+    choixParLibelle.set(v.cle,v);
+    choixParLibelle.set(v.libelle,v);
+  }
   const groupes = new Map(), aEffacer=[];
   for (const r of form.getResponses()) {
     const date = r.getTimestamp().getTime();
     const email = String(r.getRespondentEmail() || '').trim().toLowerCase();
     const choix = r.getItemResponses().find(l=>String(l.getItem().getId())===idQuestion);
-    const libelle = choix && choix.getResponse();
+    const variante = choix && choixParLibelle.get(choix.getResponse());
     if (date <= maintenant-REASSORT_DUREE || (seuil && date < seuil)
-        || !valides.has(libelle) || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) {
+        || !variante || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) {
       aEffacer.push(r.getId());
       continue;
     }
-    const cle = cleReassort_(email, libelle);
-    if (!groupes.has(cle)) groupes.set(cle, {email,libelle,reponses:[]});
+    const cle = cleReassort_(email, variante.cle);
+    if (!groupes.has(cle)) groupes.set(cle, {email,variante,reponses:[]});
     groupes.get(cle).reponses.push({id:r.getId(),date});
   }
   return {groupes,aEffacer};
@@ -133,7 +141,7 @@ function bilanReassorts() {
     let envoisAVerifier = 0;
     for (const [cle,groupe] of groupes) {
       const trace = JSON.parse(props.getProperty(cle) || 'null');
-      if (!trace || groupe.reponses.some(r=>r.date>trace.jusqua)) quantites[groupe.libelle]++;
+      if (!trace || groupe.reponses.some(r=>r.date>trace.jusqua)) quantites[groupe.variante.libelle]++;
       if (trace && trace.etat==='engage') envoisAVerifier++;
     }
     const bilan = {demandesParVariante:quantites,envoisAVerifier};
@@ -168,16 +176,16 @@ function traiterReassorts() {
         reponses=reponses.filter(r=>r.date>trace.jusqua);
         props.deleteProperty(cle);
       }
-      const dispo=dispos[groupe.libelle];
+      const variante=groupe.variante;
+      const dispo=dispos[variante.cle];
       if (!quota || !dispo.dispo || !reponses.some(r=>r.date<=dispo.retour)) continue;
-      const variante=variantes.find(v=>v.libelle===groupe.libelle);
       const url='https://www.benkashoes.ma/collection/#'+variante.id+'-'+variante.couleur;
       // MailApp et Forms n'ont pas de transaction commune. Cette réserve empêche un double
       // envoi même après une coupure. Une remise incertaine est comptée dans le bilan privé.
       props.setProperty(cle,JSON.stringify({jusqua:maintenant,etat:'engage'}));
       try {
         MailApp.sendEmail({to:groupe.email,subject:'Benka Shoes · Votre paire est de retour',
-          body:groupe.libelle+' est de nouveau disponible au moment de cet e-mail.\n\nVoir la paire et choisir la pointure '+variante.taille+' :\n'+url+'\n\nVous recevez cette alerte à votre demande.\nBenka Shoes',
+          body:variante.libelle+' est de nouveau disponible au moment de cet e-mail.\n\nVoir la paire et choisir la pointure '+variante.taille+' :\n'+url+'\n\nVous recevez cette alerte à votre demande.\nBenka Shoes',
           name:'Benka Shoes'});
       } catch (_) { break; }
       quota--;

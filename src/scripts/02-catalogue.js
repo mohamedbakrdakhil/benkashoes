@@ -64,7 +64,7 @@ const CATALOG=[
    spec:[['Modèle','Mule à bout fermé'],['Bride','Boucle et clous argentés'],['Coloris','Camel, Cognac, Noir et Chocolat']]},
   {id:'oslo',name:'Oslo',sub:'Mule à boucle carrée',fam:'boucle',style:'boucle',price:299,regularPrice:349,
    colors:['noir','gris','bleu-marine','burgundy','marron','tabac','beige','taupe'],
-   colorNames:{taupe:'Taupe'},sizes:[36,37,38,39,40],
+   colorNames:{tabac:'Tabac cognac',taupe:'Taupe'},sizes:[36,37,38,39,40],
    stock:{noir:[10,10,10,10,10],gris:[5,5,5,5,5],'bleu-marine':[5,5,5,5,5],burgundy:[5,5,5,5,5],
           marron:[5,5,5,5,5],tabac:[5,5,5,5,5],beige:[5,5,5,4,4],taupe:[5,5,5,5,5]},
    blurb:'Une mule à bout arrondi et talon ouvert, avec une large bride et sa boucle carrée en métal. Choisissez votre coloris, du beige au bleu marine.',
