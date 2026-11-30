@@ -57,6 +57,8 @@ test('Oslo : les 223 paires sont attribuées aux huit coloris sur la bonne plage
     assert.deepEqual(Array.from(oslo.stock[color]),expected);
   }
   assert.equal(run('totStock(prod("oslo"))'),223);
+  assert.equal(run('colorName(prod("oslo"),"tabac")'),'Tabac cognac');
+  assert.equal(run('colorName(prod("opus"),"tabac")'),'Tabac');
   assert.equal(run('colorName(prod("oslo"),"taupe")'),'Taupe');
   assert.equal(run('colorName(prod("opus"),"taupe")'),'Marron taupe');
   assert.equal(run('nettoyerPanier([{id:"oslo",c:"beige",s:39,q:9}])[0].q'),4);
@@ -158,4 +160,19 @@ test('la fiche guide vers les pointures disponibles puis le réassort quand le c
   assert.match(html,/data-act="show-restock"/);
   assert.match(html,/class="reassort-details"/);
   assert.doesNotMatch(html,/data-act="add"/);
+});
+
+test('les exports de la collection conservent les références et distinguent les deux teintes tabac',()=>{
+  const page=fs.readFileSync('collection/index.html','utf8');
+  const feed=fs.readFileSync('flux-meta.csv','utf8').split('\n');
+  const schema=JSON.parse(page.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+  for(const [id,nom,teinte] of [['oslo','Oslo','Tabac cognac'],['opus','Opus','Tabac']]){
+    const ref=id+'-tabac';
+    assert.ok(page.includes('<span id="'+ref+'">'+teinte+'</span>'));
+    assert.ok(JSON.stringify(schema).includes(JSON.stringify(teinte)));
+    const row=feed.find(line=>line.startsWith(ref+','));
+    assert.ok(row.startsWith(ref+','+nom+' — '+teinte+','));
+    assert.ok(row.includes('/collection/#'+ref+','));
+    assert.ok(row.includes(','+teinte+','+id+','));
+  }
 });

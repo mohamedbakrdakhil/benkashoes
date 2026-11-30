@@ -114,3 +114,31 @@ test('Oslo : le réassort du 36 reste distinct du 37',()=>{
   s.stock.oslo.beige[0]=1;s.temps.now+=1000;s.run('traiterReassorts');
   assert.equal(s.mails.length,1);assert.match(s.mails[0].body,/#oslo-beige/);
 });
+
+test('Oslo Tabac cognac conserve les abonnements et les protections contre le double envoi du libellé Tabac',()=>{
+  const ancien='Oslo · Tabac · 36',actuel='Oslo · Tabac cognac · 36';
+  for(const engage of [false,true]){
+    const s=pret(), email='oslo@example.invalid';
+    const etat=JSON.parse(s.props.get('DISPONIBILITES'));
+    assert.deepEqual(etat[ancien],{dispo:false,retour:0});
+    s.inscrire(email,ancien);
+    s.inscrire(email,actuel);
+    if(engage){
+      const cle='ENVOI_'+crypto.createHash('sha256').update(email+'\n'+ancien).digest('base64url');
+      s.props.set(cle,JSON.stringify({jusqua:s.temps.now,etat:'engage'}));
+    }
+    s.stock.oslo.tabac[0]=1;
+    s.temps.now+=1000;
+    s.run('traiterReassorts');
+    if(engage){
+      assert.equal(s.mails.length,0);
+      assert.equal(s.reponses.size,2);
+      assert.equal(s.run('bilanReassorts').envoisAVerifier,1);
+    }else{
+      assert.equal(s.mails.length,1);
+      assert.ok(s.mails[0].body.includes(actuel));
+      assert.ok(s.mails[0].body.includes('#oslo-tabac'));
+      assert.equal(s.reponses.size,0);
+    }
+  }
+});

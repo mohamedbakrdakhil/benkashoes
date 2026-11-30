@@ -106,6 +106,7 @@ var COL_STOCK = ['Modèle','Cuir','clé','37','38','39','40','41','Total'];
 var COL_STOCK_OSLO = ['Modèle','Cuir','clé','36','37','38','39','40','Total'];
 
 function nomColoris(id, couleur) {
+  if (id === 'oslo' && couleur === 'tabac') return 'Tabac cognac';
   return id === 'oslo' && couleur === 'taupe' ? 'Taupe' : COLORIS[couleur] || couleur;
 }
 

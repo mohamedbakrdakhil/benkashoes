@@ -6,7 +6,7 @@ Boutique publique : [benkashoes.ma](https://www.benkashoes.ma/). Le site est ass
 
 - AS by BENKA : quatre coloris (Camel, Cognac, Noir, Chocolat), pointures 37 à 41, 299 DH la paire. Référence initiale corrigée le 22 novembre 2026 : 12 paires par pointure en Noir, 6 par pointure en Camel, Cognac et Chocolat, soit 150 paires avant déduction des commandes. Cette référence ne réinitialise ni le stock du tableur ni une base Node existante.
 - Opus : huit coloris, pointures 37 à 41, 279 DH la paire.
-- Oslo se décline en Noir, Gris, Bleu marine, Burgundy, Marron, Tabac, Beige et Taupe, du 36 au 40. Le prix de lancement est de **299 DH** pour un prix de référence de 349 DH.
+- Oslo se décline en Noir, Gris, Bleu marine, Burgundy, Marron, Tabac cognac, Beige et Taupe, du 36 au 40. Le prix de lancement est de **299 DH** pour un prix de référence de 349 DH.
 - Pour un panier de trois paires, le trio Oslo coûte 799 DH, le trio Opus 699 DH et le trio AS by BENKA 799 DH. Chaque paire peut avoir son propre coloris et sa propre pointure.
 - Les trios mélangés Opus et AS (1 + 2 ou 2 + 1) et le trio Oslo + AS + Opus coûtent 749 DH. Une Oslo avec deux AS coûte 799 DH. La livraison est offerte au Maroc. Les autres compositions et quantités sont au tarif unitaire.
 - Le stock reçu d’Apps Script remplace le stock de repli du catalogue. Le service recalcule les prix et vérifie la disponibilité avant réception.
