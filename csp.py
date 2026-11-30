@@ -56,10 +56,8 @@ if re.search(r"tableur:\s*'https://script\.google\.com/[^']+'", code):
 if pixel:
     destinations += ['https://www.facebook.com', 'https://connect.facebook.net']
 
-# Les pages qui proposent une vidéo ou le lecteur de Noël servent leur média localement.
+# Les pages qui proposent une vidéo servent leur média localement.
 videos = bool(re.search(r'const VIDEOS=\{\s*\w', code))
-
-audio_noel = bool(re.search(r'<button\b[^>]*\bdata-noel-audio\b', h))
 
 politique = '; '.join([
     "default-src 'self'",
@@ -71,7 +69,7 @@ politique = '; '.join([
     "font-src 'self'",
     'img-src ' + ' '.join(images),
     'connect-src ' + ' '.join(destinations),
-    "media-src " + ("'self'" if videos or audio_noel else "'none'"),
+    "media-src " + ("'self'" if videos else "'none'"),
     "worker-src 'none'",
     'upgrade-insecure-requests',
 ])
@@ -79,5 +77,5 @@ politique = '; '.join([
 assert '@@CSP@@' in h, 'csp.py : repère @@CSP@@ absent du HTML'
 io.open(CHEMIN, 'w', encoding='utf-8').write(h.replace('@@CSP@@', politique))
 print('  politique de sécurité : %d script(s) en ligne scellé(s) par empreinte' % len(empreintes))
-if videos or audio_noel:
+if videos:
     print('  média local déclaré : media-src limité au site lui-même')
