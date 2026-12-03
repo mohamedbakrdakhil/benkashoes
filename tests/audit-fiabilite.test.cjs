@@ -27,6 +27,24 @@ test('réception confirmée et refus explicite du stock restent distincts',async
   const r=await vm.runInContext('envoyerAuTableur(order,"test-only","")',env);
   assert.equal(r.ok,false);assert.equal(r.refus,true);assert.equal(r.message,'Stock insuffisant');
 });
+test('un refus de stock Opus masque le solde même dans un panier mixte',async()=>{
+  const opus={id:'opus',colorKey:'noir',size:38,q:2};
+  const as={id:'as',colorKey:'noir',size:38,q:2};
+  const message='Il ne reste que 1 paire(s) de Noir en pointure 38.';
+  const env=receiver(async()=>({ok:true,json:async()=>({erreur:message})}));
+  vm.runInContext(fs.readFileSync('src/scripts/02-catalogue.js','utf8'),env);
+  vm.runInContext(outils,env);
+  for(const [items,masquer] of [
+    [[as,opus],true], [[as,{...opus,q:1}],false],
+    [[as,{...opus,size:39}],false], [[as,{...opus,colorKey:'beige'}],false], [[as],false]
+  ]){
+    env.order={...order,requestItems:items};
+    const refus=await vm.runInContext('envoyerAuTableur(order,"test-only","")',env);
+    assert.equal(refus.ok,false);
+    assert.equal(refus.refus,true);
+    assert.equal(refus.message,masquer?'La quantité demandée pour le coloris Noir en pointure 38 dépasse le stock disponible. Ajustez votre panier.':message);
+  }
+});
 test('une nouvelle tentative identique garde la clé ; un panier différent en change',()=>{
   let n=0;const env=receiver(()=>{});env.S={};env.cleCommande=()=>String(++n);
   assert.equal(vm.runInContext('clePourCommande(order)',env),'1');

@@ -30,24 +30,16 @@ const FAMS=[['tous','Tous les coloris']];
 const CATALOG=[
   {id:'opus',hold:4,use:'Tous les jours',name:'Opus',sub:'Mocassin-mule à bride penny',fam:'penny',style:'penny',price:279,
    colors:['beige','taupe','marron','tabac','burgundy','gris','marine','noir'],
-   /* Le stock réel de l'atelier, relevé sur l'inventaire (référence 920,
-      202 paires). Une ligne par cuir, une colonne par pointure, dans
-      l'ordre de SIZES : 37, 38, 39, 40, 41.
-
-      Avant, une seule ligne servait aux huit cuirs. Elle ne pouvait pas
-      dire que le beige en 40 existe en six exemplaires et le tabac en
-      cinq — donc elle ne pouvait pas non plus fermer une pointure sur un
-      seul coloris. C'est ce que cette grille rend possible, et c'est ce
-      qui rend la rupture automatique : une case à zéro ferme la pointure
-      pour ce cuir-là, sans rien d'autre à écrire. */
-   stock:{noir:     [6,6,6,6,4],
-          marron:   [6,6,6,6,4],
-          marine:   [6,6,6,6,4],
-          gris:     [6,6,6,6,4],
-          burgundy: [5,5,5,5,2],
-          taupe:    [5,5,5,5,2],
-          beige:    [5,0,5,6,2],
-          tabac:    [5,5,6,5,2]},
+   /* Repli du 3 décembre 2026 pour le premier affichage, du 37 au 41.
+      La boutique relit le stock du tableur et chaque commande y est vérifiée. */
+   stock:{noir:     [5,9,10,9,5],
+          marron:   [4,12,11,12,7],
+          marine:   [8,9,8,8,4],
+          gris:     [3,9,10,10,5],
+          burgundy: [1,3,3,3,2],
+          taupe:    [4,0,7,10,6],
+          beige:    [8,12,12,12,3],
+          tabac:    [5,1,3,2,1]},
    flag:'Le plus porté',
    /* Le coloris qui porte le bandeau « Le plus porté ». Sans lui le bandeau
       tombait sur la première vignette de la grille, c'est-à-dire sur le
