@@ -41,6 +41,20 @@ test('Collection : aucune grille au dÃ©part, puis seulement les couleurs du modÃ
   assert.equal(count('#as-grid'), 4);
   assert.deepEqual(navigate('#modeles'), ['opus']);
   assert.equal(count('#grid'), 8);
+  const couleursOpus=()=>Array.from(grids['#grid'].innerHTML.matchAll(/data-id="opus" data-c="([^"]+)"/g),m=>m[1]);
+  const ordreCatalogue=couleursOpus();
+  run("S.ov.stock.opus={...prod('opus').stock,beige:[0,0,0,0,0],marron:[0,0,0,0,0]}");
+  navigate('#modeles');
+  assert.deepEqual(couleursOpus(),[...ordreCatalogue.filter(c=>c!=='beige'&&c!=='marron'),'beige','marron']);
+  run("S.ov.stock.opus.beige[1]=1; S.sizeFilter=38;");
+  navigate('#modeles');
+  assert.equal(couleursOpus()[0],'beige');
+  assert.ok(!couleursOpus().includes('marron'));
+  run("S.sizeFilter=null; S.colorFilter='marron';");
+  navigate('#modeles');
+  assert.deepEqual(couleursOpus(),['marron']);
+  assert.match(grids['#grid'].innerHTML,/Indisponible en ligne/);
+  run("S.colorFilter=null;");
   assert.deepEqual(navigate('#oslo-bleu-marine'), ['oslo']);
   for(const hash of ['#collection', '#packs', '#trio=v1.invalide']){
     assert.deepEqual(navigate(hash), [], hash);

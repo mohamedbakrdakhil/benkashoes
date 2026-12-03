@@ -16,5 +16,5 @@ function restockLink(product, color){
     }
     return '<a href="'+att(String(url))+'"'+(form?' target="_blank" rel="noopener noreferrer"':'')+' aria-label="'+att('Demander une alerte pour '+variant)+'">'+size+' <span aria-hidden="true">↗</span></a>';
   }).join('');
-  return '<details class="reassort-details"><summary>Ma pointure est épuisée</summary><p>'+ (form?'Choisissez votre pointure pour recevoir un e-mail à son retour. Le formulaire s’ouvre dans un nouvel onglet.':'Choisissez votre pointure puis envoyez la demande de réassort à l’atelier depuis votre messagerie.')+'</p><div class="reassort-sizes">'+links+'</div></details>';
+  return '<details class="reassort-details"><summary>Recevoir une alerte pour une pointure indisponible</summary><p>'+ (form?'Choisissez votre pointure pour recevoir un e-mail à son retour. Le formulaire s’ouvre dans un nouvel onglet.':'Choisissez votre pointure puis envoyez la demande de réassort à l’atelier depuis votre messagerie.')+'</p><div class="reassort-sizes">'+links+'</div></details>';
 }
