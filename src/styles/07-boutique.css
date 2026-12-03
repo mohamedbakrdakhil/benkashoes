@@ -37,6 +37,9 @@
 .sizebtn[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .sizebtn[aria-pressed="true"] small{color:var(--line);color:color-mix(in srgb,var(--bg) 70%,transparent)}
 .sizebtn[disabled]{color:var(--fg-soft);background:transparent;border-style:dashed;cursor:not-allowed;text-decoration:line-through}
+#overlays [data-product="opus"] .sizegrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,5rem),1fr))}
+#overlays [data-product="opus"] .sizebtn{align-content:center;gap:4px}
+#overlays [data-product="opus"] .sizebtn small{position:static;font-size:.75rem;line-height:1.2;letter-spacing:0}
 .spec{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line);font-size:.88rem}
 .spec li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
 .spec li span:first-child{color:var(--fg-soft)}

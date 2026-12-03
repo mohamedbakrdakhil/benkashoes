@@ -165,6 +165,12 @@ function offreFiche(p,pack){
 function sheetHTML(){
   const p=prod(S.sheet.id),c=S.sheet.c,si=S.sheet.s;
   const sizes=sizesOf(p),st=si==null?null:stockCol(p,c,sizes.indexOf(si));
+  const opus=p.id==='opus';
+  let selectedSizeLabel='Choisissez votre pointure';
+  if(si){
+    const availability=opus?'Disponible':st+' en stock';
+    selectedSizeLabel=si+' · '+(st>0?availability:'épuisé');
+  }
   const canBuy=commandable(p),inPack=S.packMode&&modelesRestants(S.packMode,S.cart).some(modele=>modele.id===p.id);
   let action='add',label='Commande bientôt disponible';
   if(canBuy){
@@ -193,9 +199,15 @@ function sheetHTML(){
       <p class="serif">${p.blurb}</p>${offreFiche(p,inPack?S.packMode:null)}
       <div class="fld"><div class="fld-lab"><span class="t">Coloris</span><span class="v">${colorName(p,c)}</span></div>
         <div class="colrow" role="group" aria-label="Coloris">${p.colors.map(k=>`<button class="colopt" data-act="setcol" data-k="${k}" aria-pressed="${k===c}"><i style="background:linear-gradient(135deg,${COLORS[k].c},${COLORS[k].d})"></i>${colorName(p,k)}</button>`).join('')}</div></div>
-      <div class="fld"><div class="fld-lab"><span class="t">Pointure EU</span><span class="v">${si?`${si} · ${st>0?st+' en stock':'épuisé'}`:'Choisissez votre pointure'}</span></div>
-        <div class="sizegrid" id="product-sizes" role="group" aria-label="Pointures EU">${sizes.map((s,i)=>{const k=stockCol(p,c,i);
-          return `<button class="sizebtn" data-act="setsize" data-s="${s}" aria-pressed="${si===s}" ${k?'':'disabled'}>${s}${k&&k<=3?`<small>${k} rest.</small>`:''}</button>`;}).join('')}</div>
+      <div class="fld"><div class="fld-lab"><span class="t">Pointure EU</span><span class="v">${selectedSizeLabel}</span></div>
+        <div class="sizegrid" id="product-sizes" role="group" aria-label="Pointures EU">${sizes.map((s,i)=>{
+          const quantity=stockCol(p,c,i);
+          let detail='';
+          if(quantity>0){
+            if(opus)detail='Disponible';
+            else if(quantity<=3)detail=quantity+' rest.';
+          }
+          return `<button class="sizebtn" data-act="setsize" data-s="${s}" aria-pressed="${si===s}" ${quantity>0?'':'disabled'}>${s}${detail?`<small>${detail}</small>`:''}</button>`;}).join('')}</div>
         ${typeof restockLink==='function'?restockLink(p,c):''}
         ${fitGuideHTML(si,p)}</div>
       <div class="tabs" role="tablist">

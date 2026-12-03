@@ -61,6 +61,19 @@ test('Collection : aucune grille au départ, puis seulement les couleurs du mod�
   }
 });
 
+test('Opus affiche la disponibilité sans le nombre de paires et respecte le stock réel',()=>{
+  const {ctx,run}=storefront();
+  ctx.visuel=()=>'<img>';
+  run('S.ov.stock.opus={taupe:[4,0,7,10,1]}; S.sheet={id:"opus",c:"taupe",s:41}');
+  const html=run('sheetHTML()');
+  assert.equal((html.match(/<small>Disponible<\/small>/g)||[]).length,4);
+  assert.match(html,/41 · Disponible/);
+  assert.match(html,/data-s="38"[^>]* disabled>38<\/button>/);
+  assert.doesNotMatch(html,/\d+ (rest\.|en stock)/);
+  assert.equal(run('nettoyerPanier([{id:"opus",c:"taupe",s:41,q:3}])[0].q'),1);
+  assert.equal(run('nettoyerPanier([{id:"opus",c:"taupe",s:38,q:1}]).length'),0);
+});
+
 test('Oslo : les 223 paires sont attribuées aux huit coloris sur la bonne plage de pointures',()=>{
   const {run}=storefront();
   const oslo=run('prod("oslo")');

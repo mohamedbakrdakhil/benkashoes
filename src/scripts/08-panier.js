@@ -114,6 +114,16 @@ function cleCommande(){
   else for(let i=0;i<a.length;i++)a[i]=Math.random()*256|0;
   return Array.from(a,b=>('0'+b.toString(16)).slice(-2)).join('');
 }
+function messageRefusCommande(message,items){
+  // Le tableur nomme le coloris et la pointure, sans préciser le modèle.
+  const refus=/^Il ne reste que (\d+) paire\(s\) de (.+) en pointure (\d+)\.$/.exec(message);
+  if(!refus)return message;
+  const [,reste,coloris,pointure]=refus;
+  const opusConcerne=items.some(item=>item.id==='opus'&&String(item.size)===pointure&&
+    item.q>Number(reste)&&colorName(prod('opus'),item.colorKey)===coloris);
+  if(!opusConcerne)return message;
+  return 'La quantité demandée pour le coloris '+coloris+' en pointure '+pointure+' dépasse le stock disponible. Ajustez votre panier.';
+}
 async function envoyerAuTableur(o,cle,leurre){
   // Ne jamais envoyer un total remisé à un ancien déploiement qui facturerait
   // encore trois prix unitaires. Cette lecture ne crée aucune commande.
@@ -141,7 +151,7 @@ async function envoyerAuTableur(o,cle,leurre){
       headers:{'Content-Type':'text/plain;charset=utf-8'},body:charge});
     let d=null;try{d=await r.json();}catch(e){}
     if(r.ok&&d?.ok===true&&/^[A-Za-z0-9-]{1,24}$/.test(d.ref||''))return {ok:true,ref:d.ref};
-    if(d&&typeof d.erreur==='string')return {ok:false,refus:true,message:d.erreur};
+    if(d&&typeof d.erreur==='string')return {ok:false,refus:true,message:messageRefusCommande(d.erreur,items)};
   }catch(e){/* Une réponse absente ne prouve ni le succès ni l'échec du dépôt. */}
   finally{clearTimeout(timeout);}
   return {ok:false,incertain:true,message:'La réception de votre commande n’a pas pu être confirmée. Votre panier est conservé. Réessayez ici : la même référence d’envoi sera utilisée.'};
