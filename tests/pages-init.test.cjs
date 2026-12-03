@@ -9,8 +9,8 @@ test('une page de marque sans grilles, anatomie ni tailles conserve son pied de 
   const ctx=vm.createContext({$:s=>elements[s]||null,poserLogo(){},CATALOG:[{id:'opus',name:'Opus',colors:['beige']},{id:'as',name:'AS by BENKA',colors:['camel']}],priceOf:p=>p.id==='as'?299:279,fmt:n=>n+' DH',esc:v=>v,SHOP:{email:'test@example.invalid',site:'example.invalid'}});
   vm.runInContext(source('06-collection.js'),ctx);
   assert.doesNotThrow(()=>vm.runInContext('renderStatic()',ctx));
-  assert.match(elements['#ftrmodels'].innerHTML,/href="\/collection\/#opus-beige"/);
-  assert.match(elements['#ftrmodels'].innerHTML,/href="\/collection\/#as-camel"/);
+  assert.match(elements['#ftrmodels'].innerHTML,/href="\/collection\/#modeles"/);
+  assert.match(elements['#ftrmodels'].innerHTML,/href="\/collection\/#as-by-benka"/);
   assert.doesNotMatch(elements['#ftrmodels'].innerHTML,/data-act="open"/);
   assert.match(elements['#ftrcontact'].innerHTML,/test@example.invalid/);
   ctx.prod=()=>null;
