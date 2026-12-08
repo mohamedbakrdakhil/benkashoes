@@ -22,7 +22,8 @@ def lire_catalogue(source='src/scripts/02-catalogue.js'):
         produits: CATALOG.map(p => ({
             ...p,
             sizes: sizesOf(p),
-            labels: Object.fromEntries(p.colors.map(c => [c, colorName(p,c)]))
+            labels: Object.fromEntries(p.colors.map(c => [c, colorName(p,c)])),
+            references: Object.fromEntries(p.colors.map(c => [c, articleReference(p,c)]))
         })),
         faq: FAQ,
         livraison: [SHIPFREE, SHIPCOST]

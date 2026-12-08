@@ -28,6 +28,19 @@
   text-decoration-color: var(--line-2); text-underline-offset: .25em;
 }
 .family-links a:is(:hover,:focus-visible) { color: var(--accent-text); text-decoration-color: currentColor; }
+.sheet-reference { order: 1; color: var(--fg-soft); }
+.sheet-reference summary {
+  display: inline-flex; align-items: center; gap: .5em; min-height: 44px;
+  font-size: .875rem; cursor: pointer; list-style: none;
+}
+.sheet-reference summary::-webkit-details-marker { display: none; }
+.sheet-reference summary::after {
+  content: ''; width: .45em; height: .45em; margin: -.22em .25em 0;
+  border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg);
+}
+.sheet-reference[open] summary::after { transform: rotate(225deg); margin-top: .22em; }
+.sheet-reference .reference-value { color: var(--fg); }
+.sheet-reference img { display: block; width: 17rem; max-width: 100%; height: auto; background: #fff; }
 [data-page="collection"] .grid .card-meta {
   display: flex; font: 450 .81rem/1.5 var(--fu); letter-spacing: 0;
   color: var(--fg-soft); font-variant-numeric: tabular-nums;
