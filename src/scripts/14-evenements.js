@@ -19,7 +19,12 @@ function draw(){
   if(adm)$('#admview').innerHTML=admHTML();else if(renderGrid()){revelations();}
   poserLogo();
   const o=$('#overlays');
-  o.innerHTML=S.panel==='sheet'?sheetHTML():S.panel==='cart'?cartHTML():S.panel==='manual'?manualHTML():'';
+  if(S.panel==='sheet'&&S.sheet.s!=null){
+    const p=prod(S.sheet.id);
+    if(stockCol(p,S.sheet.c,sizesOf(p).indexOf(S.sheet.s))<=0)S.sheet.s=null;
+  }
+  const referenceOpen=S.panel==='sheet'&&o.querySelector('.sheet-reference[open]')?.closest('[data-product]')?.dataset.product===S.sheet.id;
+  o.innerHTML=S.panel==='sheet'?sheetHTML(referenceOpen):S.panel==='cart'?cartHTML():S.panel==='manual'?manualHTML():'';
   if(nouvelleEtape)o.querySelector('.panel-bd')?.classList.add('checkout-etape-entree');
   $('#shopview').inert=!!S.panel;$('#admview').inert=!!S.panel;
   if(memePanneau)o.classList.add('panel-update');else o.classList.remove('panel-update');
@@ -309,18 +314,37 @@ document.addEventListener('change',e=>{
   fr.readAsText(e.target.files[0]);e.target.value='';
 });
 /* Menu et recherche de modèles dans le catalogue, sur tous les écrans. */
+function trouverArticles(recherche){
+  const normalise=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const otherColorNames={burgundy:'bordeaux',marine:'bleu marine',noir:'noire noires noirs'};
+  const code=recherche.trim(),phrase=normalise(code);
+  if(!phrase)return [];
+  const words=phrase.split(' '),matches=[];
+  for(const product of CATALOG){
+    for(const color of product.colors){
+      const name=product.name+' · '+colorName(product,color);
+      const reference=articleReference(product,color);
+      const size=code.startsWith(reference+'/')
+        ?sizesOf(product).find(s=>articleReference(product,color,s)===code):null;
+      if(code!==reference&&!size){
+        const terms=normalise([name,product.sub,otherColorNames[color]||''].join(' '));
+        if(!words.every(word=>terms.includes(word)))continue;
+      }
+      matches.push({product,color,name,size:size||null});
+    }
+  }
+  return matches;
+}
 (function initMobileMenu(){
   const menu=$('#navmob'), toggle=$('#menubtn'), search=$('#searchbtn');
   if (!menu || !toggle || !search) return;
   const query=$('#menu-query'), destinations=$('#menu-destinations');
   const results=$('#menu-results'), status=$('#menu-search-status');
   const close=menu.querySelector('.menu-fermer'), allModels=$('#menu-tout');
-  const otherColorNames={burgundy:'bordeaux',marine:'bleu marine',noir:'noire noires noirs'};
-  const normalise=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   let opener=toggle;
 
   function updateResults(){
-    const phrase=normalise(query.value);
+    const phrase=query.value.trim();
     results.replaceChildren();
     status.textContent='';
     destinations.hidden=Boolean(phrase);
@@ -328,29 +352,27 @@ document.addEventListener('change',e=>{
     allModels.hidden=true;
     if (!phrase) return;
 
-    const words=phrase.split(/\s+/);
-    let matches=0;
-    for (const product of CATALOG) {
-      for (const color of product.colors) {
-        const name=product.name+' · '+colorName(product,color);
-        const terms=normalise([name,product.sub,otherColorNames[color]||''].join(' '));
-        if (!words.every(word=>terms.includes(word))) continue;
-        const link=document.createElement('a');
-        link.href='/collection/#'+product.id+'-'+color;
-        const thumbnail=document.createElement('span');
-        thumbnail.className='menu-thumbnail';
-        thumbnail.setAttribute('aria-hidden','true');
-        thumbnail.innerHTML=visuel(product,color,true,0,'48px');
-        link.append(thumbnail,document.createTextNode(name));
-        const price=document.createElement('small');
-        price.innerHTML=prixModeleHTML(product);
-        link.append(price);
-        results.append(link);
-        matches++;
+    const matches=trouverArticles(phrase);
+    for (const {product,color,name,size} of matches) {
+      const link=document.createElement('a');
+      link.href='/collection/#'+product.id+'-'+color+(size?'/'+size:'');
+      const thumbnail=document.createElement('span');
+      thumbnail.className='menu-thumbnail';
+      thumbnail.setAttribute('aria-hidden','true');
+      thumbnail.innerHTML=visuel(product,color,true,0,'48px');
+      let label=name;
+      if(size){
+        label+=' · '+size+' EU';
+        if(stockCol(product,color,sizesOf(product).indexOf(size))<=0)label+=' · Épuisé';
       }
+      link.append(thumbnail,document.createTextNode(label));
+      const price=document.createElement('small');
+      price.innerHTML=prixModeleHTML(product);
+      link.append(price);
+      results.append(link);
     }
-    allModels.hidden=matches>0;
-    status.textContent=matches ? matches+(matches===1?' paire trouvée':' paires trouvées') : 'Aucune paire trouvée. Essayez un modèle comme Oslo ou un coloris comme noir.';
+    allModels.hidden=matches.length>0;
+    status.textContent=matches.length ? matches.length+(matches.length===1?' paire trouvée':' paires trouvées') : 'Aucune paire trouvée. Vérifiez la référence ou essayez un modèle ou un coloris.';
   }
 
   function setOpen(open){
@@ -419,8 +441,12 @@ function depuisLien(){
   if(h.startsWith('riad-')&&dansLeRiad())h=h.slice(5);
   const split=h.indexOf('-');
   if(split<1)return null;
-  const p=prod(h.slice(0,split)),c=h.slice(split+1);
-  return (p&&p.colors.includes(c))?{id:p.id,c:c,s:null}:null;
+  const p=prod(h.slice(0,split)),[c,taille,...suite]=h.slice(split+1).split('/');
+  if(!p||!p.colors.includes(c)||suite.length)return null;
+  if(taille===undefined)return {id:p.id,c,s:null};
+  const index=sizesOf(p).findIndex(size=>String(size)===taille);
+  if(index<0)return null;
+  return {id:p.id,c,s:stockCol(p,c,index)>0?sizesOf(p)[index]:null};
 }
 /* Nos propres écritures ne doivent pas déclencher le gestionnaire ci-dessous,
    sinon ouvrir une fiche la refermerait aussitôt. */

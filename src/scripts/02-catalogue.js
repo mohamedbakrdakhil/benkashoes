@@ -9,26 +9,33 @@ function footRangeMM(size){
   return [MM[size],next?MM[next]-1:MM[size]+6];
 }
 const COLORS={
-  camel:{n:'Camel',c:'#a17a40',d:'#79582d'},
-  cognac:{n:'Cognac',c:'#824a2a',d:'#582e19'},
-  chocolat:{n:'Chocolat',c:'#47302c',d:'#291b19'},
-  noir:{n:'Noir',c:'#272421',d:'#131211'},
-  beige:{n:'Beige',c:'#cdb595',d:'#a48c6c'},
-  marron:{n:'Marron',c:'#6b4529',d:'#45290f'},
-  taupe:{n:'Marron taupe',c:'#837567',d:'#5e5347'},
-  tabac:{n:'Tabac',c:'#9a6433',d:'#6c4318'},
-  burgundy:{n:'Burgundy',c:'#8e3b40',d:'#5e2126'},
-  gris:{n:'Gris',c:'#7e8389',d:'#575c61'},
-  'bleu-marine':{n:'Bleu marine',c:'#27374f',d:'#16202f'},
-  marine:{n:'Marine',c:'#27374f',d:'#16202f'}
+  camel:{ref:'010',n:'Camel',c:'#a17a40',d:'#79582d'},
+  cognac:{ref:'011',n:'Cognac',c:'#824a2a',d:'#582e19'},
+  chocolat:{ref:'012',n:'Chocolat',c:'#47302c',d:'#291b19'},
+  noir:{ref:'001',n:'Noir',c:'#272421',d:'#131211'},
+  beige:{ref:'002',n:'Beige',c:'#cdb595',d:'#a48c6c'},
+  marron:{ref:'003',n:'Marron',c:'#6b4529',d:'#45290f'},
+  taupe:{ref:'004',n:'Marron taupe',c:'#837567',d:'#5e5347'},
+  tabac:{ref:'005',n:'Tabac',c:'#9a6433',d:'#6c4318'},
+  burgundy:{ref:'006',n:'Burgundy',c:'#8e3b40',d:'#5e2126'},
+  gris:{ref:'007',n:'Gris',c:'#7e8389',d:'#575c61'},
+  'bleu-marine':{ref:'009',n:'Bleu marine',c:'#27374f',d:'#16202f'},
+  marine:{ref:'008',n:'Marine',c:'#27374f',d:'#16202f'}
 };
+// Les références imprimées sont permanentes, indépendamment du stock et de l’ordre du catalogue.
+function articleReference(product,color,size=null){
+  if(!product.colors.includes(color))return null;
+  const reference=product.ref+'/'+COLORS[color].ref;
+  if(size==null)return reference;
+  return sizesOf(product).includes(Number(size))?reference+'/'+Number(size):null;
+}
 const FAMS=[['tous','Tous les coloris']];
 /* Les coloris listés sous chaque modèle sont exactement ceux dont l'atelier a
    envoyé les photos. Un coloris annoncé sans photo s'afficherait en dessin au
    milieu des autres : une boutique à moitié photographiée fait plus de mal que
    sept coloris bien montrés. */
 const CATALOG=[
-  {id:'opus',hold:4,use:'Tous les jours',name:'Opus',sub:'Mocassin-mule à bride penny',fam:'penny',style:'penny',price:279,
+  {id:'opus',ref:'4101',hold:4,use:'Tous les jours',name:'Opus',sub:'Mocassin-mule à bride penny',fam:'penny',style:'penny',price:279,
    colors:['beige','taupe','marron','tabac','burgundy','gris','marine','noir'],
    /* Repli du 3 décembre 2026 pour le premier affichage, du 37 au 41.
       La boutique relit le stock du tableur et chaque commande y est vérifiée. */
@@ -47,14 +54,14 @@ const CATALOG=[
    vedette:'tabac',
    blurb:"La bride penny ajourée, posée sur un daim souple monté à la main sur forme. Talon ouvert : on l’enfile d’un geste, il tient par le cou-de-pied. Huit daims au choix, du beige au noir, c’est le modèle sur lequel l’atelier a bâti sa réputation.",
    spec:[['Tige','Daim de veau, monté sur forme'],['Bride','Penny ajourée, surpiquée main'],['Semelle','EVA souple']]},
-  {id:'as',hold:4,use:'Tous les jours',name:'AS by BENKA',sub:'Mule à boucle et clous argentés',fam:'boucle',style:'boucle',price:299,
+  {id:'as',ref:'4102',hold:4,use:'Tous les jours',name:'AS by BENKA',sub:'Mule à boucle et clous argentés',fam:'boucle',style:'boucle',price:299,
    colors:['camel','cognac','noir','chocolat'],
    // Stock initial corrigé le 22 novembre 2026, avant déduction des commandes.
    // Pointures 37 à 41 : 12 par pointure en Noir, 6 pour les trois autres coloris.
    stock:{camel:[6,6,6,6,6],cognac:[6,6,6,6,6],noir:[12,12,12,12,12],chocolat:[6,6,6,6,6]},
    blurb:"Une boucle affirmée, une bride ponctuée de clous argentés et un bout fermé aux lignes arrondies. AS by BENKA se décline en quatre teintes : Camel, Cognac, Noir et Chocolat.",
    spec:[['Modèle','Mule à bout fermé'],['Bride','Boucle et clous argentés'],['Coloris','Camel, Cognac, Noir et Chocolat']]},
-  {id:'oslo',name:'Oslo',sub:'Mule à boucle carrée',fam:'boucle',style:'boucle',price:299,regularPrice:349,
+  {id:'oslo',ref:'4103',name:'Oslo',sub:'Mule à boucle carrée',fam:'boucle',style:'boucle',price:299,regularPrice:349,
    colors:['noir','gris','bleu-marine','burgundy','marron','tabac','beige','taupe'],
    colorNames:{tabac:'Tabac cognac',taupe:'Taupe'},sizes:[36,37,38,39,40],
    stock:{noir:[10,10,10,10,10],gris:[5,5,5,5,5],'bleu-marine':[5,5,5,5,5],burgundy:[5,5,5,5,5],

@@ -162,8 +162,9 @@ function offreFiche(p,pack){
     <small>Ou composez un trio mixte Opus + AS à <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY.mixte)}</strong>. Couleurs et pointures au choix, pour un panier d’exactement 3 paires.</small></div>`;
 }
 
-function sheetHTML(){
+function sheetHTML(referenceOpen=false){
   const p=prod(S.sheet.id),c=S.sheet.c,si=S.sheet.s;
+  const reference=articleReference(p,c,si);
   const sizes=sizesOf(p),st=si==null?null:stockCol(p,c,sizes.indexOf(si));
   const opus=p.id==='opus';
   let selectedSizeLabel='Choisissez votre pointure';
@@ -196,6 +197,10 @@ function sheetHTML(){
       </div>
       <div class="sheet-details"><span class="eyebrow">${p.id==='as'?'Mule à boucle · Clous argentés':p.id==='oslo'?p.sub:'Daim de veau · Atelier de Fès'}</span>
       <div class="sheet-top"><h2>${p.name}</h2><span class="sheet-price num">${prixModeleHTML(p)}</span></div>
+      <details class="sheet-reference"${referenceOpen?' open':''}>
+        <summary id="product-reference-summary"><span>Référence</span> <span class="reference-value num">${esc(reference)}</span><span class="sr-only"> · Code-barres</span></summary>
+        <img src="/assets/references/${att(reference.replaceAll('/','-'))}.svg" alt="Code-barres de la référence ${att(reference)}" loading="lazy">
+      </details>
       <p class="serif">${p.blurb}</p>${offreFiche(p,inPack?S.packMode:null)}
       <div class="fld"><div class="fld-lab"><span class="t">Coloris</span><span class="v">${colorName(p,c)}</span></div>
         <div class="colrow" role="group" aria-label="Coloris">${p.colors.map(k=>`<button class="colopt" data-act="setcol" data-k="${k}" aria-pressed="${k===c}"><i style="background:linear-gradient(135deg,${COLORS[k].c},${COLORS[k].d})"></i>${colorName(p,k)}</button>`).join('')}</div></div>

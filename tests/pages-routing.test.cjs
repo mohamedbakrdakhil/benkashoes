@@ -20,6 +20,10 @@ test('les anciens favoris arrivent sur la bonne page sans boucle',()=>{
     assert.deepEqual(visit(path+'index.html',hash),[]);
   }
 });
+test('un lien de pointure rejoint la collection en conservant sa variante',()=>{
+  assert.deepEqual(visit('/','#oslo-bleu-marine/36','?utm_source=atelier'),['/collection/?utm_source=atelier#oslo-bleu-marine/36']);
+  assert.deepEqual(visit('/collection/','#oslo-bleu-marine/36'),[]);
+});
 test('les ancres partagées et l’espace commandes restent sur leur page',()=>{
   for(const hash of ['','#top','#contenu','#ftrcontact','#admin','#inconnu'])assert.deepEqual(visit('/collection/',hash),[]);
 });

@@ -12,6 +12,12 @@ Boutique publique : [benkashoes.ma](https://www.benkashoes.ma/). Le site est ass
 - Le stock reçu d’Apps Script remplace le stock de repli du catalogue. Le service recalcule les prix et vérifie la disponibilité avant réception.
 - Les livraisons internationales nécessitent un devis auprès de l’atelier.
 
+## Références et étiquettes
+
+La référence d’un coloris se lit `modèle/coloris`, par exemple `4101/001` pour Opus Noir. Sur une boîte, la pointure complète la référence (`4101/001/39`). Le code-barres interne Code 128 encode exactement le texte imprimé, barres obliques comprises. La recherche du site accepte les deux formats.
+
+Les codes sont attribués dans `src/scripts/02-catalogue.js`. Conserver chaque attribution après impression, même si un coloris change de nom ou devient indisponible. Pour régénérer les SVG, les planches PDF A4 et le registre CSV, utiliser Python 3.10 ou plus avec ReportLab, puis lancer `python3 tools/etiquettes-references.py /chemin/vers/les-exports` avant le build.
+
 ## Développement
 
 Prérequis : Node.js 20 ou plus, Python 3 et un shell POSIX. Aucune dépendance JavaScript à installer.
