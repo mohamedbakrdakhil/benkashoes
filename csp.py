@@ -9,7 +9,7 @@ Un script injecté dans la page n'aurait alors ni la bonne empreinte pour
 s'exécuter, ni le droit de se connecter ailleurs pour emporter ce qu'il a lu.
 Appelé par build.sh ; si quelque chose cloche, on retombe sur une politique
 sans empreintes plutôt que de livrer une page muette."""
-import base64, hashlib, io, re, sys
+import base64, hashlib, io, json, re, sys
 
 CHEMIN = sys.argv[1]
 h = io.open(CHEMIN, encoding='utf-8').read()
@@ -33,17 +33,21 @@ if not empreintes:
 
 script_src = "'self' " + ' '.join(empreintes)
 
-# Le pixel Meta, et lui seul, si un identifiant est renseigné. Trois origines
-# s'ouvrent alors, chacune pour une raison précise : le script de mesure est
-# servi par connect.facebook.net, les événements partent vers facebook.com, et
-# le repli sans JavaScript est une image sur ce même domaine. Tant que PIXEL
-# est vide, rien ne s'ouvre — on ne laisse pas une porte entrebâillée « au cas où ».
-pixel = bool(re.search(r"const PIXEL\s*=\s*'[^']+'", code))
+# Le même tableau fournit les destinations JS, le repli sans JS et les autorisations CSP.
+configuration = re.search(r'\bconst META_PIXELS\s*=\s*(\[[^\]]*\])', code)
+pixels = json.loads(configuration.group(1)) if configuration else []
+if any(not isinstance(p, str) or not re.fullmatch(r'[0-9]+', p) for p in pixels) or len(set(pixels)) != len(pixels):
+    sys.exit('csp.py : identifiant de pixel Meta invalide ou en double')
 images = ["'self'", 'data:']
-if pixel:
+if pixels:
     script_src += ' https://connect.facebook.net'
     images.append('https://www.facebook.com')
-    print('  pixel Meta : connect.facebook.net et facebook.com autorisés')
+    secours = ''.join(
+        f'<img height="1" width="1" alt="" hidden src="https://www.facebook.com/tr?id={p}&amp;ev=PageView&amp;noscript=1">'
+        for p in pixels
+    )
+    h = h.replace('<body>', '<body>\n<noscript>' + secours + '</noscript>', 1)
+    print(f'  pixels Meta : {len(pixels)} configurés')
 
 # La page ne se connecte qu'à elle-même. Seule exception : si le tableur de
 # l'atelier est configuré, on ouvre juste ce qu'il faut pour lui parler —
@@ -53,7 +57,7 @@ destinations = ["'self'"]
 if re.search(r"tableur:\s*'https://script\.google\.com/[^']+'", code):
     destinations += ['https://script.google.com', 'https://script.googleusercontent.com']
     print('  tableur configuré : connect-src ouvert vers Apps Script')
-if pixel:
+if pixels:
     destinations += ['https://www.facebook.com', 'https://connect.facebook.net']
 
 # Les pages qui proposent une vidéo servent leur média localement.
