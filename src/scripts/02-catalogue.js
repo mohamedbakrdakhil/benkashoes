@@ -37,16 +37,16 @@ const FAMS=[['tous','Tous les coloris']];
 const CATALOG=[
   {id:'opus',ref:'4101',hold:4,use:'Tous les jours',name:'Opus',sub:'Mocassin-mule à bride penny',fam:'penny',style:'penny',price:279,
    colors:['beige','taupe','marron','tabac','burgundy','gris','marine','noir'],
-   /* Repli du 3 décembre 2026 pour le premier affichage, du 37 au 41.
+   /* Repli du 10 décembre 2026 pour le premier affichage, du 37 au 41.
       La boutique relit le stock du tableur et chaque commande y est vérifiée. */
-   stock:{noir:     [5,9,10,9,5],
-          marron:   [4,12,11,12,7],
-          marine:   [8,9,8,8,4],
-          gris:     [3,9,10,10,5],
-          burgundy: [1,3,3,3,2],
-          taupe:    [4,0,7,10,6],
-          beige:    [8,12,12,12,3],
-          tabac:    [5,1,3,2,1]},
+   stock:{noir:     [2,7,6,7,4],
+          marron:   [2,9,12,9,5],
+          marine:   [1,8,7,8,4],
+          gris:     [1,8,9,10,5],
+          burgundy: [1,1,4,2,1],
+          taupe:    [0,0,1,0,2],
+          beige:    [8,7,11,10,3],
+          tabac:    [9,11,7,12,5]},
    flag:'Le plus porté',
    /* Le coloris qui porte le bandeau « Le plus porté ». Sans lui le bandeau
       tombait sur la première vignette de la grille, c'est-à-dire sur le
