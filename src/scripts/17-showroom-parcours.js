@@ -2,8 +2,8 @@
 (function(){
   const section=document.getElementById('visite');
   const stage=section?.querySelector('.visite-stage');
-  const select=document.getElementById('fete-chapter');
-  const nav=section?.querySelector('.fete-tour-nav');
+  const select=document.getElementById('riad-chapter');
+  const nav=section?.querySelector('.riad-tour-nav');
   if(!section||!stage||!select||!nav)return;
   nav.hidden=false;
   const caps=[...section.querySelectorAll('.vcap')];

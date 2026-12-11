@@ -1,0 +1,109 @@
+/* Collection de fin d’année. Les images de l’atelier conservent leurs couleurs. */
+#collection.store-intro { padding-block: clamp(24px,3vw,48px) clamp(38px,6vw,92px); }
+#collection .edition-collection-head { align-items: end; gap: 24px 52px; margin: 0 0 clamp(24px,3vw,46px); }
+#collection .collection-kicker { margin: 0 0 16px; color: var(--accent-text); font: 600 .69rem/1.45 var(--fu); letter-spacing: .16em; text-transform: uppercase; }
+#collection .edition-collection-head h1 { font: 400 clamp(3.2rem,6vw,6.1rem)/.98 var(--fb); letter-spacing: -.055em; }
+.collection-guide { max-width: 32ch; }
+.collection-guide a { display: inline-flex; align-items: center; min-height: 44px; gap: 12px; font-size: .88rem; font-weight: 550; text-underline-offset: .3em; }
+#collection .look-pair { gap: clamp(12px,1.9vw,32px); }
+#collection .look-card { background: transparent; }
+#collection .look-photo { aspect-ratio: 1.12; }
+#collection .look-caption { padding: clamp(14px,1.5vw,22px) 0 0; }
+#collection .look-caption h2 { font-size: clamp(2.2rem,3.4vw,3.85rem); }
+#collection .look-caption > strong { border-top: 1px solid var(--line-2); color: var(--fg); }
+#collection .store-reassurance { margin-top: clamp(22px,3vw,46px); font-size: .82rem; }
+#collection .store-reassurance span::before { content: none; }
+#collection .store-reassurance span + span { border-inline-start: 1px solid var(--line-2); padding-inline-start: 28px; }
+[data-family] .collection-retour { font-weight: 500; text-underline-offset: .25em; }
+[data-family] .collection-toolbar { border-top: 1px solid var(--line); padding-top: 16px; }
+[data-family] .grid .card-art { border-radius: 0; }
+[data-family] .grid .card-flag { color: #30271c; background: #f8f4eb; box-shadow: none; }
+[data-family] .grid .card-flag.out { background: #272522; color: #fff; }
+[data-family] .grid .card-choose { color: var(--fg); background: transparent; border-color: var(--line-2); }
+[data-family] .grid .card-choose b { font-weight: 400; }
+
+/* Les planches de trois photographies montrent la composition de chaque trio. */
+#packs { padding-block: clamp(48px,7vw,108px); background: #211f1c; color: #fbf8f1; }
+#packs .bf-packs-heading { align-items: end; gap: 20px 48px; margin-bottom: clamp(30px,4vw,58px); }
+#packs .bf-packs-heading .eyebrow { color: #dbc7aa; font: 550 .7rem/1.5 var(--fu); letter-spacing: .16em; }
+#packs .bf-packs-heading .eyebrow::before { display: none; }
+#packs .bf-packs-heading h2 { margin: 12px 0 0; font: 400 clamp(3.2rem,6vw,6rem)/.98 var(--fb); letter-spacing: -.045em; }
+#packs .bf-packs-heading > p { max-width: 43ch; color: #d4cec5; font: 400 1rem/1.55 var(--fu); }
+#packs .bf-pack-group + .bf-pack-group { margin-top: clamp(42px,6vw,84px); }
+#packs .bf-pack-group-title { border-top: 1px solid #6d665d; padding-top: 20px; margin-bottom: 22px; color: #fbf8f1; font: 400 clamp(1.65rem,2.5vw,2.55rem)/1.1 var(--fb); letter-spacing: -.035em; }
+#packs .bf-packs-grid { gap: clamp(18px,2vw,34px); }
+#packs .bf-trio { display: flex; flex-direction: column; align-items: stretch; padding: 0; min-width: 0; background: transparent; border: 0; }
+#packs .bf-trio .trio-composition { display: grid; position: static; grid-template-columns: repeat(3,minmax(0,1fr)); width: 100%; height: auto; margin: 0 0 20px; padding: 0; gap: 2px; }
+#packs .bf-trio .trio-composition img { position: static; display: block; margin: 0; border: 0; border-radius: 0; box-shadow: none; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; transform: none; }
+#packs .bf-trio h4 { margin: 0 0 4px; color: #fbf8f1; font: 400 clamp(1.8rem,2.5vw,2.55rem)/1.1 var(--fb); letter-spacing: -.035em; }
+#packs .bf-trio > p { margin: 0; color: #d4cec5; font: 400 .93rem/1.55 var(--fu); }
+#packs .bf-trio-price { align-items: baseline; gap: 6px; margin: 20px 0 4px; color: #fbf8f1; }
+#packs .bf-trio-price strong { font: 500 clamp(1.5rem,2.1vw,2.2rem)/1.05 var(--fu); letter-spacing: -.055em; }
+#packs .bf-trio-price > span { color: #fbf8f1; font: 500 .95rem/1.3 var(--fu); }
+#packs .bf-trio-price s { display: inline; margin-left: 6px; color: #c2bbb1; font-size: .85rem; }
+#packs .bf-trio-saving { display: block; align-self: start; border: 0; margin: 0; padding: 0; color: #dcc9ae; font: 450 .84rem/1.55 var(--fu); }
+#packs .bf-trio p.bf-trio-detail { display: block; flex: none; color: #d4cec5; margin: .5em 0 0; font-size: .85rem; }
+#packs .bf-trio .btn { margin: auto 0 0; min-height: 46px; padding: 11px 0; border: 0; border-bottom: 1px solid #807467; border-radius: 0; background: transparent; color: #fbf8f1; font: 550 .9rem/1.45 var(--fu); }
+#packs .bf-trio > .btn { margin-top: auto; }
+#packs .bf-trio > :has(+ .btn) { margin-bottom: 14px; }
+#packs .bf-trio .btn:hover { border-color: #fbf8f1; text-decoration: underline; text-underline-offset: .3em; }
+#packs :focus-visible { outline: 2px solid #f1d5ac; outline-offset: 4px; }
+#packs .bf-packs-terms { color: #d4cec5; border-color: #6d665d; font: 400 .85rem/1.7 var(--fu); }
+#packs .bf-packs-terms b { color: #fbf8f1; }
+
+#overlays .panel { color: var(--fg); }
+#overlays .panel-hd .eyebrow::before, #overlays .sheet-details > .eyebrow::before { display: none; }
+#overlays .panel.plein .sheet-media .galerie, #overlays .panel .btn, #overlays .panel .colopt, #overlays .panel .sizebtn { border-radius: 0; }
+#overlays .panel.plein .sheet-top h2 { font: 400 clamp(2.3rem,4vw,4.4rem)/1 var(--fb); letter-spacing: -.045em; }
+#overlays .sheet-details > .eyebrow { color: var(--accent-text); }
+#overlays .sheet-details > .sheet-reference { margin-top: 10px; }
+#overlays .sheet-offer, #overlays .panel .bf-cart-offer { color: var(--fg); border: 0; border-block: 1px solid var(--line-2); border-radius: 0; background: var(--surface); padding: 16px clamp(12px,2vw,22px); }
+#overlays .sheet-offer > b, #overlays .panel .bf-cart-offer > b, #overlays .bf-cart-saved { color: var(--accent-text); }
+#overlays .sheet-offer > small, #overlays .panel .bf-cart-offer :is(p,small) { color: var(--fg-soft); }
+#overlays .panel .btn-pri, #pack-guide .btn { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+#overlays .panel .btn-pri:is(:hover,:focus-visible), #pack-guide .btn:is(:hover,:focus-visible) { color: var(--bg); background: var(--fg); text-decoration: underline; text-underline-offset: .22em; }
+#overlays .panel .sizebtn[aria-pressed="true"] small { color: var(--bg); }
+#overlays .panel .tabs button[aria-selected="true"] { color: var(--fg); border-color: var(--fg); }
+#pack-guide { color: var(--fg); border-color: var(--line-2); background: var(--surface); }
+#pack-guide :is(.pack-guide-title small,.pack-guide-close) { color: var(--fg-soft); }
+#pack-guide .pack-guide-links a { color: var(--fg); }
+#pack-guide .pack-guide-slot { border-color: var(--line-2); }
+
+@media(max-width:700px){
+  #collection .edition-collection-head { margin-bottom: 20px; }
+  #collection .collection-kicker { margin-bottom: 9px; }
+  #collection .collection-guide { max-width: none; }
+  #collection .collection-guide p { max-width: 37ch; }
+  #collection .look-pair { gap: 0; }
+  #collection .look-card { grid-template-columns: clamp(112px,40vw,224px) minmax(0,1fr); gap: clamp(12px,4vw,22px); padding: 15px 0; }
+  #collection .look-photo { aspect-ratio: 1; }
+  #collection .look-caption { gap: 5px; padding: 0; }
+  #collection .look-caption h2 { font-size: clamp(1.9rem,6.2vw,2.8rem); }
+  #collection .look-caption > strong { border: 0; padding: .2rem 0; }
+  #packs .bf-packs-heading { display: block; }
+  #packs .bf-packs-heading > p { margin-top: 14px; font-size: .94rem; }
+  #packs .bf-packs-grid { grid-template-columns: 1fr; gap: 32px; }
+  #packs .bf-trio .trio-composition { margin-bottom: 14px; }
+  #packs .bf-trio .trio-composition img { aspect-ratio: 1.28; object-position: center 60%; }
+  #packs .bf-trio { gap: 0; }
+  #packs .bf-trio-price { margin: 12px 0 4px; }
+  #overlays .panel.plein .sheet-details > .sheet-reference { order: 6; }
+}
+@media(min-width:510px) and (max-width:700px){
+  #packs .bf-packs-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px 18px; }
+}
+@media(prefers-reduced-motion:reduce){
+  #collection .look-photo img, [data-family] .card-art .pv { transition: none; }
+  #collection .look-card:hover .look-photo img, [data-family] .card:hover .card-art .pv { transform: none; }
+}
+
+/* Une seule vue à la fois, avec les flèches et le balayage horizontal. */
+@media(max-width:700px){
+  #overlays .panel.plein .sheet-media .galerie { gap: 0; }
+  #overlays .panel.plein .sheet-media .galerie .sheet-art { flex-basis: 100%; width: 100%; padding: 0; }
+  #overlays .panel.plein .sheet-media .galerie .sheet-art,
+  #overlays .panel.plein .sheet-media .galerie .sheet-art:only-child { height: clamp(208px,39svh,340px); }
+}
+@media(max-width:480px) and (min-height:480px){
+  #overlays .panel.plein .sheet-media .galerie .sheet-art .pv { object-fit: cover !important; object-position: center 74%; }
+}

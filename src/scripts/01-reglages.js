@@ -120,14 +120,10 @@ function themeSombre(){
   return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
 }
 function poserLogo(){
-  // Le logo crème sert dans deux cas sans rapport l'un avec l'autre : sur les
-  // bandeaux bordeaux quel que soit le thème, et partout dès que le thème est
-  // sombre. Le bordeaux de la marque ne tient que 1,85:1 sur le fond #140a08
-  // du thème sombre — illisible. L'ancienne version ne regardait que
-  // l'emplacement : le logo de l'en-tête y disparaissait.
+  // Le pied de page et les fonds sombres utilisent la version claire du logo.
   const sombre=themeSombre();
   document.querySelectorAll('.brand').forEach(el=>{
-    const clair=sombre||!!el.closest('.ftr,.adm-hd,.hero,.black-friday .hdr');
+    const clair=sombre||!!el.closest('.ftr,.adm-hd,.hero');
     el.innerHTML=BRAND.logo
       ? `<img class="brand-logo" src="${(clair&&BRAND.logoClair)||BRAND.logo}"`
         +` width="${BRAND.larg}" height="${BRAND.haut}" alt="Benkashoes">`

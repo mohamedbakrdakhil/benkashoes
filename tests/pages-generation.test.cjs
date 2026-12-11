@@ -180,7 +180,7 @@ for (const destination of ['', 'public']) {
         assert.equal(sources.length, 0, page.route);
         continue;
       }
-      const riad = page.elements.find(({tag, attrs}) => tag === 'img' && attrs.src?.includes('/assets/campagne/riad-de-noel-'));
+      const riad = page.elements.find(({tag, attrs}) => tag === 'img' && attrs.id === 'edition-riad-image');
       assert.equal(riad?.attrs.loading, 'lazy');
       assert.equal(sources.length, 3);
       assert.equal(preloads.length, 1);
@@ -230,3 +230,20 @@ for (const destination of ['', 'public']) {
     }
   });
 }
+
+test('L’édition de fin d’année conserve la même navigation et retire Noël de chaque page publiée', () => {
+  for (const destination of ['', 'public']) {
+    for (const page of pagesFor(destination)) {
+      const root=page.elements.find(e=>e.attrs.id==='shopview');
+      assert.equal(root.attrs.class,'edition-fin-annee',page.route);
+      const visible=page.html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'').replace(/<[^>]+>/g,' ');
+      const descriptions=page.elements.flatMap(el=>['alt','aria-label','content','src','srcset'].map(a=>el.attrs[a]||''));
+      assert.doesNotMatch([visible,...descriptions].join(' '),/no[eë]l|christmas|black friday/i,page.route);
+      for (const dest of ['/collection/','/collection/#packs','/maison/','/showroom/','/aide/']) {
+        assert.ok(page.elements.some(e=>e.tag==='a'&&e.attrs.href===dest),page.route+' vers '+dest);
+      }
+      assert.equal(page.elements.filter(e=>e.tag==='h1').length,1,page.route);
+      assert.ok(!page.elements.some(e=>e.tag==='audio'),page.route);
+    }
+  }
+});

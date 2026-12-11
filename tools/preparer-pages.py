@@ -12,9 +12,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from minifier import css, js, main as minifier
 
 PAGES={
- 'home':('','Noël à Fès — Benka Shoes','Passez Noël dans le riad Benka à Fès. Découvrez Oslo, AS by BENKA et Opus, et composez votre trio Black Friday dès 699 DH.'),
+ 'home':('','L’édition de fin d’année | Benka Shoes','L’édition de fin d’année de Benka. Découvrez les mules en daim Opus, Oslo et AS by BENKA, notre atelier à Fès et le showroom.'),
  'collection':('collection/','Collection — Oslo, Opus et AS by BENKA | Benka Shoes','Découvrez Oslo, Opus et AS by BENKA. Trois Oslo à 799 DH, trois Opus à 699 DH ou trois AS à 799 DH. Trios mélangés dès 749 DH. Livraison offerte au Maroc.'),
- 'showroom':('showroom/','Noël au riad — Le showroom Benka | Benka Shoes','Entrez dans le riad virtuel Benka. Architecture inspirée de Fès, zellige, cèdre et collection dans une visite immersive à votre rythme.'),
+ 'showroom':('showroom/','Le riad de Fès — Le showroom Benka | Benka Shoes','Entrez dans le riad virtuel Benka. Architecture inspirée de Fès, zellige, cèdre et collection dans une visite immersive à votre rythme.'),
  'maison':('maison/','La maison — Notre atelier à Fès | Benka Shoes','Les matières et les gestes de l’atelier Benka : découvrez le daim, la coupe, le montage et les détails de nos mocassins-mules.'),
  'aide':('aide/','Aide — Pointures, livraison & commandes | Benka Shoes','Trouvez votre pointure du 36 au 41 selon le modèle, les informations de livraison et les réponses aux questions sur votre commande Benka.')
 }

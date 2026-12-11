@@ -1,0 +1,22 @@
+/* Lecture et navigation de la visite immersive. */
+.visite-riad .world { z-index: 0 }
+@media (min-width: 861px) {
+  .visite-riad .visite-stage { top: 62px; height: calc(100svh - 62px) }
+}
+.visite-riad .visite-ui::after { background: linear-gradient(0deg, #100d0bed, transparent 58%), radial-gradient(120% 90% at center, transparent 48%, #100c0938) }
+.visite-riad .vprog i { background: #c9a57a }
+.visite-riad .vcap .k { color: #ffe4b8 }
+.visite-riad .vcap p { color: #f4e7d9; text-shadow: 0 2px 8px #17110d }
+.riad-location { position: absolute; z-index: 4; top: 18px; left: 20px; background: #201b17ed; color: #f7eee3; padding: 12px 15px; border: 1px solid #c7b093; font: 500 .64rem/1.35 var(--fu); letter-spacing: .14em; text-transform: uppercase }
+.riad-location small { display: block; margin-top: 4px; font: italic 1rem/1.1 var(--fb); text-transform: none; letter-spacing: 0 }
+.riad-tour-nav { position: absolute; z-index: 5; top: 98px; left: 20px; display: grid; gap: 7px; max-width: 250px }
+.riad-tour-nav[hidden] { display: none }
+.riad-tour-nav label { width: fit-content; padding: 3px 6px; color: #f6eadc; background: #241c17df; font: 500 .61rem/1.4 var(--fu); text-transform: uppercase; letter-spacing: .11em }
+.riad-tour-nav select { width: 100%; min-height: 44px; color-scheme: dark; color: #fcf6ed; background: #241e1aef; border: 1px solid #bda487; padding: 8px 9px; font: 500 .82rem/1.3 var(--fu); border-radius: 0 }
+.riad-tour-nav select:focus-visible { outline: 2px solid #fbead7; outline-offset: 3px }
+@media (max-width: 860px) {
+  .riad-location { display: none }
+  .riad-tour-nav { top: 68px; left: 12px; right: 12px; max-width: none }
+  .riad-tour-nav select { font-size: 1rem }
+  .riad-tour-nav label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; padding:0 }
+}
