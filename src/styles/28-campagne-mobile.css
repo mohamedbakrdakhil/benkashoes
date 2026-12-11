@@ -181,11 +181,6 @@
   .home-edition p { font-size: 15px; margin-top: 12px; }
   .home-edition .home-button { font-size: 13px; }
 
-  :root[data-theme="dark"] .home-hero {
-    --home-paper: #201c19;
-    --home-ink: #f5ead8;
-    --home-frame: #796a5b;
-  }
 }
 
 @media (max-width: 350px) {
@@ -198,13 +193,6 @@
   .home-signature h3 { font-size: 26px; }
 }
 
-@media (max-width: 700px) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .home-hero {
-    --home-paper: #201c19;
-    --home-ink: #f5ead8;
-    --home-frame: #796a5b;
-  }
-}
 
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
   .home-hero-picture img { animation: home-campaign-arrival 1.15s ease-out both; }

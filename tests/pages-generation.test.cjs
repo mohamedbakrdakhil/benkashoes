@@ -211,6 +211,32 @@ for (const destination of ['', 'public']) {
     }
   });
 
+  test(`${label} : le site garde le thème clair, y compris avec un ancien réglage sombre`, () => {
+    const bundles = new Set();
+    const darkRules = /prefers-color-scheme\s*:\s*dark\b|\[data-theme\s*=\s*["']?dark\b|color-scheme\s*:[^;}]*\bdark\b/i;
+    for (const page of pagesFor(destination)) {
+      const metas = page.elements.filter(({tag, attrs}) => tag === 'meta' && attrs.name === 'theme-color');
+      assert.equal(metas.length, 1, page.route);
+      assert.ok(!metas[0].attrs.media && metas[0].attrs.content, page.route);
+      const scheme = page.elements.find(({tag, attrs}) => tag === 'meta' && attrs.name === 'color-scheme');
+      assert.equal(scheme?.attrs.content, 'only light', page.route);
+      assert.match(page.html, /:root\s*\{[^}]*\bcolor-scheme\s*:\s*only\s+light\b/i, page.route);
+      assert.ok(!darkRules.test(page.html), `${page.route} réagit au thème sombre`);
+      assert.ok(!page.ids.has('themebtn') && !page.elements.some(({attrs}) => 'data-theme-toggle' in attrs), page.route);
+      for (const [, url] of page.html.matchAll(/(?:href|src)="(\/assets\/(?:css|js)\/boutique-[a-f0-9]{12}\.(?:css|js))"/g)) {
+        bundles.add(url);
+      }
+    }
+    assert.ok([...bundles].some(url => url.endsWith('.js')) && [...bundles].some(url => url.endsWith('.css')), label);
+    for (const url of bundles) {
+      const code = fs.readFileSync(path.join(ROOT, destination, url.slice(1)), 'utf8');
+      assert.ok(!darkRules.test(code), `${url} contient encore un choix de thème sombre`);
+      if (url.endsWith('.js')) {
+        assert.ok(!/benkashoes\.theme|themebtn|data-theme-toggle/.test(code), `${url} gère encore l’ancien réglage`);
+      }
+    }
+  });
+
   test(`${label} : la CSP scelle les scripts réellement livrés après réécriture des URL`, () => {
     for (const page of pagesFor(destination)) {
       const policy = page.elements.find(el => el.tag === 'meta' && el.attrs['http-equiv']?.toLowerCase() === 'content-security-policy');

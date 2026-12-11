@@ -36,7 +36,7 @@
 .riad-parcours-statique summary { cursor: pointer; padding-block: 9px }
 .riad-parcours-statique ol { padding-left: 1.55em; column-count: 2; column-gap: 20px; list-style: decimal }
 .showroom-cover-copy:has(#showroom-start:not([hidden])) .riad-parcours-statique { display: none }
-.visite-riad .tour-controls, .visite-riad .showroom-close, .visite-riad .vskip, .visite-riad .riad-picker, .visite-riad .riad-picker select { border-color: #aa967c; background: #29231eeb; color: #fbf6ed; border-radius: 0 }
+.visite-riad .tour-controls, .visite-riad .showroom-close, .visite-riad .vskip, .visite-riad .riad-picker { border-color: #aa967c; background: #29231eeb; color: #fbf6ed; border-radius: 0 }
 .visite-riad .tour-controls button, .visite-riad .riad-picker a { color: #fbf6ed }
 .visite-riad .tour-controls button:enabled:hover, .visite-riad .riad-picker a:hover { background: #594934 }
 @media (max-width: 740px) {

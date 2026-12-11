@@ -114,16 +114,10 @@ function logoHTML(){
     +'<circle cx="34" cy="4" r="2.5"/><circle cx="37.8" cy="1.7" r="1.9"/>'
     +'</svg></span>';
 }
-// Le thème demandé : celui que la cliente a choisi, sinon celui de son système.
-function themeSombre(){
-  const t=document.documentElement.getAttribute('data-theme');
-  return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-}
 function poserLogo(){
   // Le pied de page et les fonds sombres utilisent la version claire du logo.
-  const sombre=themeSombre();
   document.querySelectorAll('.brand').forEach(el=>{
-    const clair=sombre||!!el.closest('.ftr,.adm-hd,.hero');
+    const clair=!!el.closest('.ftr,.adm-hd,.hero');
     el.innerHTML=BRAND.logo
       ? `<img class="brand-logo" src="${(clair&&BRAND.logoClair)||BRAND.logo}"`
         +` width="${BRAND.larg}" height="${BRAND.haut}" alt="Benkashoes">`
