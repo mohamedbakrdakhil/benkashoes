@@ -17,13 +17,7 @@
   /* Les quatre couleurs du zellige de la visite. Mesurées sur le motif,
      pas choisies à l'œil : elles s'accordent déjà au bordeaux de la marque
      parce qu'elles vivent dans la même scène depuis le début. */
-  /* Deux verts, et la distinction n'est pas cosmétique. --zel-vert est la
-     MATIÈRE : le carreau du motif, le fond d'une puce active, là où c'est
-     du blanc qui se pose dessus. --zel-vert-txt est le TEXTE posé sur le
-     fond de la page. Un seul jeton pour les deux usages ne peut pas marcher
-     en thème sombre : le vert profond du zellige n'y tenait que 3,3:1
-     contre le fond #140a08, sous la barre des 4,5 exigés pour un surtitre
-     de onze pixels. */
+  /* Le motif et le texte utilisent des variables distinctes. */
   --zel-vert:#14584f; --zel-vert-2:#0d403a; --zel-vert-txt:#14584f;
   --zel-ocre:#b4722a; --zel-creme:#e9dfc8;
   /* La ronde. Baloo 2 n'existe qu'en graisse 800 : les titres sont donc
@@ -37,17 +31,6 @@
      bouton aux coins arrondis. */
   --arc:50% 50% var(--r) var(--r) / 26% 26% 0 0;
 }
-/* En thème sombre la matière s'éclaircit un peu — un carreau trop profond
-   se confond avec le fond — et le texte passe au vert d'eau : 5,9:1 sur le
-   fond de page, 5,5:1 sur celui des cartes. Mesuré, pas estimé. */
-:root[data-theme="dark"]{
-  --zel-vert:#1c7066; --zel-vert-2:#10514a; --zel-vert-txt:#2a9d8f;
-  --zel-ocre:#cf9549;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --zel-vert:#1c7066; --zel-vert-2:#10514a; --zel-vert-txt:#2a9d8f;
-  --zel-ocre:#cf9549;
-}}
 
 /* ---- Le motif, en deux dimensions ----------------------------------
    Même recette que le zellige du show-room : étoile ocre au croisement,

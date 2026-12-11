@@ -6,20 +6,6 @@
   --zel-vert:#38352f; --zel-vert-2:#25241f; --zel-vert-txt:var(--accent-text);
   --fd:var(--fb); --fr:var(--fb);
 }
-:root[data-theme="dark"] {
-  --bg:#1b1917; --surface:#23201e; --surface-2:#2e2a27; --fg:#f8f5ef; --fg-soft:#c5bdb4;
-  --line:#403b36; --line-2:#625a52; --accent:#70533e; --accent-2:#5d4230; --accent-text:#e2c5a4; --accent-wash:#342a23;
-  --band-bg:#161513; --band-fg:#faf7f2; --band-soft:#cfc7bd; --band-line:#49443e; --band-accent:#e0c7a9;
-  --zel-vert:#55483d; --zel-vert-2:#3a332d; --zel-vert-txt:var(--accent-text);
-}
-@media (prefers-color-scheme:dark) {
-  :root:not([data-theme="light"]) {
-    --bg:#1b1917; --surface:#23201e; --surface-2:#2e2a27; --fg:#f8f5ef; --fg-soft:#c5bdb4;
-    --line:#403b36; --line-2:#625a52; --accent:#70533e; --accent-2:#5d4230; --accent-text:#e2c5a4; --accent-wash:#342a23;
-    --band-bg:#161513; --band-fg:#faf7f2; --band-soft:#cfc7bd; --band-line:#49443e; --band-accent:#e0c7a9;
-    --zel-vert:#55483d; --zel-vert-2:#3a332d; --zel-vert-txt:var(--accent-text);
-  }
-}
 .edition-service {display:grid;place-items:center;background:#24211e;color:#fffaf1;padding:4px 14px;min-height:27px;text-align:center}
 .edition-service a {font:500 10px/1.6 var(--fu);text-decoration:none;letter-spacing:.115em;text-transform:uppercase}
 .edition-service a:hover {text-decoration:underline;text-underline-offset:3px}
@@ -68,7 +54,6 @@
   .edition-fin-annee .hdr .brand-logo {width:92px}
   .edition-fin-annee .hdr-act {display:contents}
   .edition-fin-annee .hdr #menubtn {display:grid;grid-area:1/1;justify-self:start}
-  .edition-fin-annee .hdr #themebtn {display:none}
   .edition-fin-annee .hdr .mobile-search-trigger,.edition-fin-annee .hdr .cartbtn {grid-area:1/3;justify-self:end}
   .edition-fin-annee .hdr .mobile-search-trigger {margin-right:52px}
 }

@@ -97,6 +97,7 @@ cat <<HEAD
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="@@CSP@@">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -110,8 +111,7 @@ $VERIF<script>@@ROUTAGE@@</script>
 @@PRELOAD_IMAGE@@
 <link rel="preload" as="font" type="font/woff2" href="assets/polices/archivo.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/polices/newsreader.woff2" crossorigin>
-<meta name="theme-color" content="#f9f8f5" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#1b1917" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#f9f8f5">
 <link rel="canonical" href="$URL">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Benkashoes">
@@ -129,8 +129,8 @@ $VERIF<script>@@ROUTAGE@@</script>
 <meta name="twitter:image" content="${URL}${PARTAGE}">
 <link rel="icon" href="$ICONE">
 <script type="application/ld+json">$SEO</script>
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html,body{margin:0}body{font:14px system-ui,sans-serif;background:#f3f0ea}
+<style>:root{color-scheme:only light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0}body{font:14px system-ui,sans-serif;background:#f9f8f5}
 img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="stylesheet" href="@@CSS_BOUTIQUE@@">
 <script defer src="@@JS_BOUTIQUE@@"></script>

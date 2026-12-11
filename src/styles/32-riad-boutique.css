@@ -23,7 +23,7 @@
 .riad-picker select,.riad-picker a{
   font:500 .82rem/1.2 var(--fu);color:inherit;min-height:44px;
 }
-.riad-picker select{width:100%;background:#13382f;border:0;border-radius:0;padding:0 8px;cursor:pointer;color-scheme:dark}
+.riad-picker select{width:100%;background:var(--surface);color:var(--fg);border:0;border-radius:0;padding:0 8px;cursor:pointer}
 .riad-picker a{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   padding:0 12px;border-left:1px solid #b99d6970;color:#fff1d8;white-space:nowrap;

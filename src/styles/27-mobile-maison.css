@@ -64,7 +64,6 @@
   .edition-fin-annee .navmob .nav-offer { color: var(--accent-text); }
   .navmob a small { font-size: 12px; font-weight: 400; }
   #menu-search-status:not(:empty) { padding: 14px 0 6px; font-size: 14px; color: var(--fg-soft); }
-  .menu-theme { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; color: var(--fg-soft); }
 }
 
 @media (max-width: 700px) {
@@ -78,7 +77,6 @@
   }
   .hdr .brand { grid-area: 1 / 2; align-self: center; justify-self: center; }
   .hdr .brand-logo { width: 88px; height: auto; filter: brightness(0.14); }
-  :root[data-theme="dark"] .hdr .brand-logo { filter: none; }
   .hdr-act { display: contents; }
   .hdr #menubtn { grid-area: 1 / 1; justify-self: start; }
   .edition-fin-annee .hdr .icbtn, .edition-fin-annee .hdr .cartbtn, .mobile-search-trigger {
@@ -91,7 +89,7 @@
     height: 44px;
   }
   .hdr #menubtn svg { width: 22px; height: 22px; }
-  .hdr #themebtn, .hdr .cart-label { display: none; }
+  .hdr .cart-label { display: none; }
   .hdr .mobile-search-trigger, .hdr .cartbtn {
     grid-area: 1 / 3;
     justify-self: end;
@@ -159,9 +157,6 @@
   .ftr ul { gap: 0; }
   .ftr li a { min-height: 44px; font-size: 13px; opacity: 1; }
   .ftr .copyline { font-size: 11px; gap: 6px; }
-}
-@media (max-width: 700px) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .hdr .brand-logo { filter: none; }
 }
 @media (max-width: 860px) {
   .edition-fin-annee #menu-results a {

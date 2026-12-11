@@ -12,7 +12,7 @@
 .riad-tour-nav { position: absolute; z-index: 5; top: 98px; left: 20px; display: grid; gap: 7px; max-width: 250px }
 .riad-tour-nav[hidden] { display: none }
 .riad-tour-nav label { width: fit-content; padding: 3px 6px; color: #f6eadc; background: #241c17df; font: 500 .61rem/1.4 var(--fu); text-transform: uppercase; letter-spacing: .11em }
-.riad-tour-nav select { width: 100%; min-height: 44px; color-scheme: dark; color: #fcf6ed; background: #241e1aef; border: 1px solid #bda487; padding: 8px 9px; font: 500 .82rem/1.3 var(--fu); border-radius: 0 }
+.riad-tour-nav select { width: 100%; min-height: 44px; color: var(--fg); background: var(--surface); border: 1px solid #bda487; padding: 8px 9px; font: 500 .82rem/1.3 var(--fu); border-radius: 0 }
 .riad-tour-nav select:focus-visible { outline: 2px solid #fbead7; outline-offset: 3px }
 @media (max-width: 860px) {
   .riad-location { display: none }
