@@ -3,13 +3,13 @@
 @media(max-width:700px){
   :root{--mobile-header:64px}
   html{scroll-padding-top:80px}
-  .black-friday .hdr-in{height:64px;min-height:64px;gap:8px;padding-inline:max(16px,env(safe-area-inset-left))}
+  .edition-fin-annee .hdr-in{height:64px;min-height:64px;gap:8px;padding-inline:max(16px,env(safe-area-inset-left))}
   .hdr .brand{flex:0 1 auto;min-width:0}.hdr .brand-logo{height:auto;width:94px;max-width:94px}
   .hdr-act{gap:2px}.hdr .icbtn{width:44px;height:44px;flex:none}.hdr .cartbtn{height:44px;padding:0 9px;gap:7px;font-size:13px;letter-spacing:0}
   .black-friday .bf-announcement{min-height:38px;padding:8px 12px;gap:12px;font-size:12px;line-height:1.5;letter-spacing:0}
   .bf-announcement b{font-size:10px;letter-spacing:.06em;white-space:nowrap}.bf-announcement b .bf-announcement-edition{display:none}
   .bf-announcement::before,.bf-announcement::after{display:none}.bf-announcement a{padding-inline:12px 0;border-right:0}
-  .black-friday .navmob{padding:4px 20px max(16px,env(safe-area-inset-bottom));max-height:calc(100dvh - 64px)}
+  .edition-fin-annee .navmob{padding:4px 20px max(16px,env(safe-area-inset-bottom));max-height:calc(100dvh - 64px)}
   .navmob a{min-height:56px;font-size:16px;line-height:1.35}.navmob a span{font-size:10px;letter-spacing:.08em;text-align:right}
   .store-intro{padding-block:20px 28px}.page-breadcrumb{font-size:12px;padding-bottom:18px}
   .store-title-row{margin-bottom:22px}.store-title-row .eyebrow{font-size:10px;letter-spacing:.12em}

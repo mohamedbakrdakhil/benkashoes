@@ -157,7 +157,7 @@ function offreFiche(p,pack){
     <span>3 Oslo · <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY.oslo)}</strong></span>
     <span>1 Oslo + 2 AS · <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY['oslo-as'])}</strong></span><span>1 Oslo + 1 AS + 1 Opus · <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY['oslo-mixte'])}</strong></span><small>Livraison offerte au Maroc.</small></div>`;
   if(p.id!=='opus'&&p.id!=='as')return '';
-  return `<div class="sheet-offer"><b>Le trio Black Friday · ${p.name}</b>
+  return `<div class="sheet-offer"><b>Le trio · ${p.name}</b>
     <span>3 ${p.id==='as'?'AS':'Opus'} à <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY[p.id])}</strong> · Livraison offerte</span>
     <small>Ou composez un trio mixte Opus + AS à <strong>${fmt(PRIX_TRIOS_BLACK_FRIDAY.mixte)}</strong>. Couleurs et pointures au choix, pour un panier d’exactement 3 paires.</small></div>`;
 }
@@ -197,11 +197,6 @@ function sheetHTML(referenceOpen=false){
       </div>
       <div class="sheet-details"><span class="eyebrow">${p.id==='as'?'Mule à boucle · Clous argentés':p.id==='oslo'?p.sub:'Daim de veau · Atelier de Fès'}</span>
       <div class="sheet-top"><h2>${p.name}</h2><span class="sheet-price num">${prixModeleHTML(p)}</span></div>
-      <details class="sheet-reference"${referenceOpen?' open':''}>
-        <summary id="product-reference-summary"><span>Référence</span> <span class="reference-value num">${esc(reference)}</span><span class="sr-only"> · Code-barres</span></summary>
-        <img src="/assets/references/${att(reference.replaceAll('/','-'))}.svg" alt="Code-barres de la référence ${att(reference)}" loading="lazy">
-      </details>
-      <p class="serif">${p.blurb}</p>${offreFiche(p,inPack?S.packMode:null)}
       <div class="fld"><div class="fld-lab"><span class="t">Coloris</span><span class="v">${colorName(p,c)}</span></div>
         <div class="colrow" role="group" aria-label="Coloris">${p.colors.map(k=>`<button class="colopt" data-act="setcol" data-k="${k}" aria-pressed="${k===c}"><i style="background:linear-gradient(135deg,${COLORS[k].c},${COLORS[k].d})"></i>${colorName(p,k)}</button>`).join('')}</div></div>
       <div class="fld"><div class="fld-lab"><span class="t">Pointure EU</span><span class="v">${selectedSizeLabel}</span></div>
@@ -215,6 +210,11 @@ function sheetHTML(referenceOpen=false){
           return `<button class="sizebtn" data-act="setsize" data-s="${s}" aria-pressed="${si===s}" ${quantity>0?'':'disabled'}>${s}${detail?`<small>${detail}</small>`:''}</button>`;}).join('')}</div>
         ${typeof restockLink==='function'?restockLink(p,c):''}
         ${fitGuideHTML(si,p)}</div>
+      <details class="sheet-reference"${referenceOpen?' open':''}>
+        <summary id="product-reference-summary"><span>Référence</span> <span class="reference-value num">${esc(reference)}</span><span class="sr-only"> · Code-barres</span></summary>
+        <img src="/assets/references/${att(reference.replaceAll('/','-'))}.svg" alt="Code-barres de la référence ${att(reference)}" loading="lazy">
+      </details>
+      <p class="serif">${p.blurb}</p>${offreFiche(p,inPack?S.packMode:null)}
       <div class="tabs" role="tablist">
         ${[['fiche','Fiche technique'],['entretien','Entretien'],['livraison','Livraison']].map(([k,l])=>
           `<button role="tab" id="tab-${k}" aria-controls="product-tab" tabindex="${(S.tab||'fiche')===k?0:-1}" data-act="tab" data-k="${k}" aria-selected="${(S.tab||'fiche')===k}">${l}</button>`).join('')}

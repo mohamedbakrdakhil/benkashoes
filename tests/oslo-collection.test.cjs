@@ -139,14 +139,14 @@ test('pendant la composition, la fiche AS affiche uniquement le trio choisi avec
       assert.ok(offre.includes(nom));
       assert.ok(offre.includes('<strong>'+prix+' DH</strong>'));
       assert.ok(offre.includes('Livraison offerte au Maroc.'));
-      assert.doesNotMatch(offre,/Ou composez|Le trio Black Friday · AS/);
+      assert.doesNotMatch(offre,/Ou composez|Le trio · AS/);
       assert.ok(fiche.includes('paire '+step+'/3'));
       ctx.second=second;
       if(step===2)run('S.cart.push({id:second,c:second==="as"?"camel":"beige",s:39,q:1})');
     }
   }
   run('S.packMode=null');
-  assert.match(run('sheetHTML()'),/Le trio Black Friday · AS by BENKA/);
+  assert.match(run('sheetHTML()'),/Le trio · AS by BENKA/);
 });
 
 test('les liens directs Oslo gardent le coloris composé et les trois vraies vues de chaque variante',()=>{

@@ -94,3 +94,15 @@ test('une fiche du showroom ouverte directement se ferme sur la même page et va
   collection.location.hash = '#riad-opus-tabac';
   assert.equal(vm.runInContext('depuisLien()', collection.ctx), null);
 });
+
+test('le riad utilise sa nouvelle affiche en deux tailles et reste lisible sans animation', () => {
+  for (const width of [800, 1440]) {
+    const asset = 'assets/visite/riad-fin-annee-' + width + '.webp';
+    assert.ok(showroom.includes(asset + ' ' + width + 'w'));
+    assert.equal(fs.readFileSync(asset).toString('ascii', 8, 12), 'WEBP');
+  }
+  const staticList = showroom.match(/<details class="riad-parcours-statique">([\s\S]+?)<\/details>/)[1];
+  assert.equal((staticList.match(/<li>/g) || []).length, 9);
+  assert.equal((showroom.match(/<div class="vcap"/g) || []).length, 9);
+  assert.doesNotMatch(showroom + scene, /no[eë]l|black[ -]friday|fete(Sapin|Couronne|Guirlande)|pane-fete|fete-frame/i);
+});

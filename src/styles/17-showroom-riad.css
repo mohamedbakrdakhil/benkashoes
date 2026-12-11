@@ -154,6 +154,3 @@
 .visite-riad .riad-sign i{font-size:calc(8px*var(--k,1));letter-spacing:.24em;margin-top:calc(8px*var(--k,1))}
 
 .visite-riad .riad-entablement{clip-path:none}
-.visite-riad .fete-static-art{position:relative}
-.visite-riad .fete-static-art>.riad-svg{height:210px}
-.visite-riad .riad-static-lantern{position:absolute;left:40%;top:52px;width:20%;height:110px}

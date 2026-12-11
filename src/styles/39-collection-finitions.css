@@ -1,12 +1,7 @@
-/* Album de la maison : coins en laiton et informations alignées sous chaque tirage. */
+/* Nuanciers, familles et références article. */
 .look-card { --look-swatch: #9a6433; }
 .look-as { --look-swatch: #a17a40; }
 .look-opus { --look-swatch: #cdb595; }
-.look-photo::after {
-  content: ""; position: absolute; top: 0; right: 0; width: 26px; aspect-ratio: 1;
-  background: linear-gradient(45deg,#a88953,#f2dbab 55%,#997840);
-  clip-path: polygon(0 0,32% 0,100% 68%,100% 100%); pointer-events: none;
-}
 .look-color { display: inline-flex; align-items: center; gap: .45em; }
 .look-color::before {
   content: ""; width: .75em; height: .75em; border-radius: 50%;
@@ -53,7 +48,6 @@
   .look-caption .look-sizes { padding-bottom: .9em; }
 }
 @media (max-width:700px) {
-  .look-photo::after { width: 18px; }
   .look-caption { gap: 3px; }
   .look-caption > strong { min-height: 30px; }
   .family-heading { gap: 8px; }

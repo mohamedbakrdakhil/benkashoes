@@ -20,7 +20,7 @@
 set -e
 cd "$(dirname "$0")"
 URL="${SITE_URL:-https://www.benkashoes.ma/}"
-TITRE="Black Friday — Benka Shoes | Mocassins en daim"
+TITRE="Benka Shoes | L’édition de fin d’année"
 DESC="Les trios Benka : trois Oslo à 799 DH, trois Opus à 699 DH ou trois AS à 799 DH. Packs mélangés dès 749 DH. Livraison offerte au Maroc."
 PARTAGE="assets/marque/partage-1200x630.jpg"
 # L'icône d'onglet : l'empreinte de la marque, relevée sur le fichier de logo
@@ -110,7 +110,8 @@ $VERIF<script>@@ROUTAGE@@</script>
 @@PRELOAD_IMAGE@@
 <link rel="preload" as="font" type="font/woff2" href="assets/polices/archivo.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/polices/newsreader.woff2" crossorigin>
-<meta name="theme-color" content="#132c25">
+<meta name="theme-color" content="#f9f8f5" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1b1917" media="(prefers-color-scheme:dark)">
 <link rel="canonical" href="$URL">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Benkashoes">

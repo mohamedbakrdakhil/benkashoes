@@ -18,7 +18,7 @@ function cartHTML(){
         <p class="note" style="margin-top:10px">ou copiez le texte ci-dessous et envoyez-le à ${esc(SHOP.email)}</p>`}</div>
       ${o.saved?'':`<div class="callout" style="margin-top:20px"><b>Pourquoi cette étape ?</b> Le paiement en ligne n'est pas encore branché sur cette boutique. L'atelier confirme la disponibilité, puis vous réglez à la livraison ou par virement.</div>
       <textarea id="summ" readonly style="width:100%;height:176px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:3px;background:var(--surface);font-size:.8rem;font-family:var(--fu);line-height:1.55">${esc(orderText(o))}</textarea>`}
-      ${o.discount?`<p class="bf-cart-saved">Black Friday : ${fmt(o.discount)} économisés · prix remisés ci-dessous</p>`:''}<ul class="spec" style="margin-top:18px">${o.items.map(i=>`<li><span>${i.q} × ${esc(i.name)} · ${esc(i.color)} · ${i.size}</span><span class="num">${fmt(i.unit*i.q)}</span></li>`).join('')}
+      ${o.discount?`<p class="bf-cart-saved">Trio Benka · ${fmt(o.discount)} économisés · prix remisés ci-dessous</p>`:''}<ul class="spec" style="margin-top:18px">${o.items.map(i=>`<li><span>${i.q} × ${esc(i.name)} · ${esc(i.color)} · ${i.size}</span><span class="num">${fmt(i.unit*i.q)}</span></li>`).join('')}
         <li><span>Livraison</span><span class="num">${o.ship?fmt(o.ship):'Offerte'}</span></li>
         <li style="font-weight:700"><span>Total</span><span class="num">${fmt(o.total)}</span></li></ul>`;
     foot=`${o.saved?'':`<button class="btn btn-pri" data-act="copysum" style="justify-content:center">Copier le récapitulatif</button>`}
@@ -41,7 +41,7 @@ function cartHTML(){
       </form>
       <p class="checkout-privacy">Vos coordonnées servent à préparer votre commande et à vous contacter pour sa livraison.</p>
       <div class="callout" style="margin-top:18px"><b>Aucun paiement maintenant.</b> L'atelier vérifie la disponibilité, vous recevez la confirmation, puis vous réglez à la livraison ou par virement.</div>`;
-    foot=`<div class="totals"><div><span>Sous-total</span><span class="num">${fmt(pricing.gross)}</span></div>${pricing.discount?`<div class="bf-discount"><span>Black Friday · ${blackFridayPackLabel(pricing.pack)}</span><span class="num">−${fmt(pricing.discount)}</span></div>`:''}
+    foot=`<div class="totals"><div><span>Sous-total</span><span class="num">${fmt(pricing.gross)}</span></div>${pricing.discount?`<div class="bf-discount"><span>Offre trio · ${blackFridayPackLabel(pricing.pack)}</span><span class="num">−${fmt(pricing.discount)}</span></div>`:''}
       <div><span>Livraison</span><span class="num">${ship?fmt(ship):'Offerte'}</span></div>
       <div class="grand"><span>Total</span><span class="num">${fmt(sub+ship)}</span></div></div>
       <button class="btn btn-pri" data-act="place" type="submit" form="checkout-livraison" ${achatOuvert?'':'disabled'} style="justify-content:center">Valider la commande</button>`;
@@ -58,7 +58,7 @@ function cartHTML(){
         <div class="right"><b class="num">${fmt(priceOf(p)*it.q)}</b><button class="lnk" data-act="rm" data-n="${n}">Retirer</button></div></div>`;}).join('')
       +actionsPartageTrio()
       +`<button class="continue-shopping" data-act="continue-shopping">Continuer à choisir mes paires <span aria-hidden="true">↗</span></button><p class="note" style="margin-top:16px">${SHIPFREE===0||SHIPCOST===0?'Livraison offerte, partout au Maroc.':(sub>=SHIPFREE?'Livraison offerte sur cette commande.':`Encore ${fmt(SHIPFREE-sub)} pour la livraison offerte.`)}</p>`;
-    foot=`<div class="totals"><div><span>Sous-total</span><span class="num">${fmt(pricing.gross)}</span></div>${pricing.discount?`<div class="bf-discount"><span>Black Friday · ${blackFridayPackLabel(pricing.pack)}</span><span class="num">−${fmt(pricing.discount)}</span></div>`:''}
+    foot=`<div class="totals"><div><span>Sous-total</span><span class="num">${fmt(pricing.gross)}</span></div>${pricing.discount?`<div class="bf-discount"><span>Offre trio · ${blackFridayPackLabel(pricing.pack)}</span><span class="num">−${fmt(pricing.discount)}</span></div>`:''}
       <div><span>Livraison</span><span class="num">${ship?fmt(ship):'Offerte'}</span></div>
       <div class="grand"><span>Total</span><span class="num">${fmt(sub+ship)}</span></div></div>
       <button class="btn btn-pri" data-act="next" ${achatOuvert?'':'disabled'} style="justify-content:center">${achatOuvert?'Passer à la livraison':'La commande d’Oslo est momentanément indisponible'}</button>`;
@@ -80,10 +80,10 @@ function blackFridayCartNote(pricing){
     ? COMPOSITIONS_BLACK_FRIDAY.filter(r=>r.oslo>=pricing.osloCount&&r.as>=pricing.asCount&&r.opus>=pricing.opusCount) : [];
   const missing=3-pricing.quantity;
   const message=possibles.length
-    ? `Encore ${missing} paire${missing>1?'s':''} pour composer un trio Black Friday.`
+    ? `Encore ${missing} paire${missing>1?'s':''} pour composer votre trio.`
     : 'Tarif normal appliqué à cette sélection.';
   const prix=[...new Set(possibles.map(r=>PRIX_TRIOS_BLACK_FRIDAY[r.pack]))].sort((a,b)=>a-b);
-  return `<div class="bf-cart-offer"><b>Les trios Black Friday</b><p>${message}</p>
+  return `<div class="bf-cart-offer"><b>Les trios Benka</b><p>${message}</p>
     ${prix.length?`<small>${prix.map(fmt).join(' · ')} selon les modèles choisis</small>`:''}</div>`;
 }
 function waLink(o){return SHOP.whatsapp?`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(orderText(o))}`:'';}
@@ -91,7 +91,7 @@ function mailLink(o){return `mailto:${SHOP.email}?subject=${encodeURIComponent('
 function orderText(o){
   return `COMMANDE ${o.ref} — ${SHOP.site}\n${new Date(o.createdAt).toLocaleString('fr-FR')}\n\n`
     +o.items.map(i=>`${i.q} × ${i.name} — ${i.color} — pointure ${i.size} — ${fmt(i.unit*i.q)}`).join('\n')
-    +(o.discount?`\nBlack Friday : ${fmt(o.discount)} économisés (prix remisés ci-dessus).`:'')
+    +(o.discount?`\nTrio Benka · ${fmt(o.discount)} économisés (prix remisés ci-dessus).`:'')
     +`\n\nLivraison : ${o.ship?fmt(o.ship):'offerte'}\nTOTAL : ${fmt(o.total)}\n\n`
     +`${o.customer.name}\n${o.customer.phone}\n${o.customer.email}\n${o.customer.addr}\n${o.customer.city}\n${o.customer.country}`
     +(o.note?`\n\nNote : ${o.note}`:'');
@@ -140,7 +140,7 @@ async function envoyerAuTableur(o,cle,leurre){
       // La première version Oslo ne connaissait que les deux trios mélangés.
       const tarifConfirme=!trioOsloSeul||data?.promotion?.packs?.oslo===o.total;
       if(!check.ok||availableVersion!==pricingVersion||!tarifConfirme)throw new Error('offre indisponible');
-    }catch(e){return {ok:false,refus:true,message:'L’offre Black Friday est momentanément indisponible. Votre panier est conservé ; réessayez dans un moment.'};}
+    }catch(e){return {ok:false,refus:true,message:'Le tarif du trio est momentanément indisponible. Votre panier est conservé. Réessayez dans un moment.'};}
     finally{clearTimeout(timeout);}
   }
   const charge=JSON.stringify({cle,items,
