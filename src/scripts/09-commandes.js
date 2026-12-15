@@ -110,7 +110,7 @@ function admCatalogue(){
   const sizes=[...new Set(CATALOG.flatMap(sizesOf))].sort((a,b)=>a-b);
   return `<div class="wrap" style="padding-block:26px 60px">
     <div class="sec-head" style="margin-bottom:20px"><div><span class="eyebrow">Catalogue</span><h2 style="font-size:1.7rem;margin-top:10px">Prix et stock par pointure</h2></div>
-      <p class="serif" style="max-width:46ch">Le stock se corrige désormais dans l'onglet <b>Stock</b> de votre tableur Google, et nulle part ailleurs : chaque commande y retire ce qu'elle emporte, et la boutique le relit à chaque visite. Ce tableau n'est qu'une lecture — une pointure à zéro y apparaît en rouge et se ferme toute seule à la vente.</p></div>
+      <p class="serif" style="max-width:46ch">Modifiez les quantités dans Google Sheets, onglet <b>Stock</b> pour Opus et AS ou <b>Stock Oslo</b> pour Oslo. Saisissez 0 ou « rupture » sous la pointure pour suspendre sa vente, puis un nombre positif au réassort. La boutique se met à jour automatiquement.</p></div>
     ${(MODE!=='artifact'||S.db)?'':`<div class="callout" style="margin-bottom:18px;border-left-color:var(--bad)"><b>Enregistrement indisponible.</b> Vos modifications ne seront pas conservées dans cette vue.</div>`}
     <div class="scroll-x"><table class="tbl"><thead><tr><th>Cuir</th><th>Prix</th>${sizes.map(s=>`<th class="r">${s}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>
     ${CATALOG.map(p=>p.colors.map((c,ci)=>`<tr><td><b style="font-weight:600">${ci===0?p.name:'&nbsp;'}</b> <span style="color:var(--fg-soft);font-size:.76rem">${colorName(p,c)}</span></td>

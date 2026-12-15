@@ -204,10 +204,11 @@ document.addEventListener('click',async e=>{
     const pr=prod(id);
     mesure('AddToCart',{content_type:'product',content_ids:[refMeta(id,c)],
       content_name:pr.name+' '+colorName(pr,c),value:priceOf(pr),currency:'MAD'});}
-  else if(a==='qty'){const i=S.cart[+d.n];if(!i)return;const max=Math.min(10,stockCol(prod(i.id),i.c,sizesOf(prod(i.id)).indexOf(i.s)));
-    i.q+=+d.d;if(i.q>max){i.q=max;toast('Stock atteint');}if(i.q<1)S.cart.splice(+d.n,1);syncCart();draw();}
+  else if(a==='qty'){const i=S.cart[+d.n];if(!i)return;
+    if(+d.d>0&&i.q>=Math.min(10,stockLigne(i))){toast('Stock atteint');return;}
+    i.q+=+d.d;if(i.q<1)S.cart.splice(+d.n,1);syncCart();draw();}
   else if(a==='rm'){S.cart.splice(+d.n,1);syncCart();draw();}
-  else if(a==='next'){if(!S.cart.length||!S.cart.every(i=>commandable(prod(i.id))))return;S.checkoutError='';S.step=2;draw();
+  else if(a==='next'){if(!S.cart.length||!disponibilitePanier().achatOuvert)return;S.checkoutError='';S.step=2;draw();
     mesure('InitiateCheckout',{content_type:'product',
       content_ids:S.cart.map(i=>refMeta(i.id,i.c)),
       num_items:cartCount(),value:cartSub()+shipCost(),currency:'MAD'});}

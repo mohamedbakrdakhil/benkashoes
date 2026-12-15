@@ -36,7 +36,9 @@
 .sizebtn:hover:not([disabled]){border-color:var(--fg)}
 .sizebtn[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .sizebtn[aria-pressed="true"] small{color:var(--line);color:color-mix(in srgb,var(--bg) 70%,transparent)}
-.sizebtn[disabled]{color:var(--fg-soft);background:transparent;border-style:dashed;cursor:not-allowed;text-decoration:line-through}
+.sizebtn[disabled]{color:var(--fg-soft);background:transparent;border-style:dashed;cursor:not-allowed;align-content:center;gap:4px}
+#overlays .panel .sizebtn[disabled] small{position:static;color:var(--bad);font-size:.72rem;letter-spacing:0;line-height:1.1}
+.qty button:disabled{opacity:.4;cursor:not-allowed}
 #overlays [data-product="opus"] .sizegrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,5rem),1fr))}
 #overlays [data-product="opus"] .sizebtn{align-content:center;gap:4px}
 #overlays [data-product="opus"] .sizebtn small{position:static;font-size:.75rem;line-height:1.2;letter-spacing:0}
