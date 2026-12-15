@@ -10,6 +10,12 @@ Boutique publique : [benkashoes.ma](https://www.benkashoes.ma/). Le site est ass
 - Pour un panier de trois paires, le trio Oslo coûte 799 DH, le trio Opus 699 DH et le trio AS by BENKA 799 DH. Chaque paire peut avoir son propre coloris et sa propre pointure.
 - Les trios mélangés Opus et AS (1 + 2 ou 2 + 1) et le trio Oslo + AS + Opus coûtent 749 DH. Une Oslo avec deux AS coûte 799 DH. La livraison est offerte au Maroc. Les autres compositions et quantités sont au tarif unitaire.
 - Le stock reçu d’Apps Script remplace le stock de repli du catalogue. Le service recalcule les prix et vérifie la disponibilité avant réception.
+
+### Modifier les quantités
+
+Dans Google Sheets, choisir le modèle et le coloris dans `Stock` (Opus et AS, D2:H13) ou `Stock Oslo` (D2:H9). Sous la pointure, saisir le **nombre de paires restant**, ou `0` / `rupture` pour bloquer la vente. Un entier positif réouvre la pointure. La colonne Total est calculée. Pour fermer un coloris entier, mettre ses cinq pointures à zéro.
+
+La boutique statique relit les deux grilles à l’ouverture, toutes les 30 secondes sur une page visible, au retour sur l’onglet et à la reconnexion. Avec les 60 secondes de cache du service, compter normalement jusqu’à 90 secondes, plus le temps de réponse. La commande contrôle directement le stock en feuille. Le panier signale une baisse sans retirer de paire. La fiche Opus indique seulement la disponibilité, mais applique la quantité réelle.
 - Les livraisons internationales nécessitent un devis auprès de l’atelier.
 
 ## Références et étiquettes

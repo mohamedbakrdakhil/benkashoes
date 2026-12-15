@@ -202,7 +202,7 @@ function sheetHTML(referenceOpen=false){
       <div class="fld"><div class="fld-lab"><span class="t">Pointure EU</span><span class="v">${selectedSizeLabel}</span></div>
         <div class="sizegrid" id="product-sizes" role="group" aria-label="Pointures EU">${sizes.map((s,i)=>{
           const quantity=stockCol(p,c,i);
-          let detail='';
+          let detail=quantity>0?'':'Rupture';
           if(quantity>0){
             if(opus)detail='Disponible';
             else if(quantity<=3)detail=quantity+' rest.';

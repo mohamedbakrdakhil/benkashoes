@@ -53,26 +53,7 @@ if(!HASCLAUDE){
       loadOrders().then(draw);},20000);
   })();
 }
-/* ───────── le stock vient de la feuille ─────────
-
-   La grille écrite dans 02-catalogue.js n'est plus qu'un repli : elle sert le
-   temps du premier affichage, et si la feuille est injoignable. La vérité est
-   dans l'onglet « Stock » du tableur, que chaque commande décrémente.
-
-   Rien n'est accepté à moitié. Une réponse incomplète — un cuir manquant, une
-   ligne qui n'a pas cinq pointures — est rejetée en bloc : mieux vaut un stock
-   d'hier qu'une boutique à moitié fermée sur une réponse tronquée. */
-(async function(){
-  if(!SHOP.tableur||document.querySelector('meta[name="benka-api"]'))return;
-  try{
-    const r=await fetch(SHOP.tableur,{method:'GET'});
-    if(!r.ok)return;
-    const data=await r.json(),frais=nettoyerCatalogue(data).stock;
-    confirmerTarifOslo(data.catalogue?.oslo?.prix,frais,data.catalogue?.oslo?.pointures);
-    if(Object.keys(frais).length){S.ov.stock=Object.assign({},S.ov.stock,frais);
-      lsSet('benkashoes.stock',{stock:frais});draw();}
-  }catch(e){/* feuille injoignable : on garde le repli, la boutique reste ouverte */}
-})();
+suivreStockTableur();
 
 (async function(){
   if(STATIC)return;

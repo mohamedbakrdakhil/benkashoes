@@ -68,7 +68,7 @@ test('Opus affiche la disponibilité sans le nombre de paires et respecte le sto
   const html=run('sheetHTML()');
   assert.equal((html.match(/<small>Disponible<\/small>/g)||[]).length,4);
   assert.match(html,/41 · Disponible/);
-  assert.match(html,/data-s="38"[^>]* disabled>38<\/button>/);
+  assert.match(html,/data-s="38"[^>]* disabled>38<small>Rupture<\/small><\/button>/);
   assert.doesNotMatch(html,/\d+ (rest\.|en stock)/);
   assert.equal(run('nettoyerPanier([{id:"opus",c:"taupe",s:41,q:3}])[0].q'),1);
   assert.equal(run('nettoyerPanier([{id:"opus",c:"taupe",s:38,q:1}]).length'),0);

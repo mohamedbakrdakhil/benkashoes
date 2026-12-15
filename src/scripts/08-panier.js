@@ -1,7 +1,39 @@
 /* ======================= panier & commande ======================= */
+function stockLigne(i){
+  const p=prod(i.id);
+  return stockCol(p,i.c,sizesOf(p).indexOf(i.s));
+}
+function alerteStockPanier(){
+  // Un ancien stock de repli ne doit pas bloquer une paire réassortie.
+  const i=S.cart.find(l=>S.ov?.stock?.[l.id]&&stockLigne(l)<l.q);
+  if(!i)return '';
+  const p=prod(i.id),reste=stockLigne(i);
+  const ref=p.name+' · '+colorName(p,i.c)+' · '+i.s;
+  if(!reste)return ref+' est en rupture de stock. Retirez cette paire du panier.';
+  return ref+' : '+(i.id==='opus'?'stock insuffisant':reste+' en stock')+'. Réduisez la quantité dans le panier.';
+}
+function tentativeEnAttente(){
+  return S.tentative?.incertaine&&S.tentative.panier===JSON.stringify(S.cart);
+}
+function disponibilitePanier(){
+  const alerte=tentativeEnAttente()?'':alerteStockPanier();
+  return {alerte,achatOuvert:!alerte&&S.cart.every(i=>commandable(prod(i.id)))};
+}
+// Actualiser la livraison sur place, sans recréer les champs en cours de saisie.
+function afficherStockActuel(){
+  if(S.panel==='cart'&&S.step===2&&$('#checkout-livraison')){
+    const {alerte,achatOuvert}=disponibilitePanier();
+    const message=$('#overlays .checkout-error');
+    message.textContent=alerte||S.checkoutError||'';
+    message.hidden=!message.textContent;
+    $('#overlays [data-act="place"]').disabled=!achatOuvert;
+    return;
+  }
+  draw();
+}
 function cartHTML(){
   const pricing=cartPricing(),sub=pricing.sub,ship=shipCost();
-  const achatOuvert=S.cart.every(i=>commandable(prod(i.id)));
+  const {alerte,achatOuvert}=disponibilitePanier();
   let body,foot;
   if(S.step===3&&S.lastOrder){const o=S.lastOrder;
     body=`<div style="text-align:center;padding-top:18px">
@@ -27,7 +59,7 @@ function cartHTML(){
     const f=S.form||{};
     body=`<div class="steps" style="margin-bottom:20px"><button type="button" class="checkout-return" data-act="back" aria-label="Retour au panier"><span aria-hidden="true">←</span> Panier</button><i></i><b data-on="1" aria-current="step">Livraison</b><i></i><b>Confirmation</b></div>
       <p class="checkout-intro">Vos coordonnées pour la livraison. Aucun paiement en ligne.</p>
-      <p class="checkout-error" role="alert" ${S.checkoutError?'':'hidden'}>${esc(S.checkoutError||'')}</p>
+      <p class="checkout-error" role="alert" ${alerte||S.checkoutError?'':'hidden'}>${esc(alerte||S.checkoutError||'')}</p>
       <form class="form" id="checkout-livraison" novalidate>
       <label class="f full">Nom et prénom<input id="f_name" required aria-required="true" maxlength="80" value="${esc(f.name)}" autocomplete="name" placeholder="Amina Benali"></label>
       <label class="f">Téléphone<input id="f_phone" required aria-required="true" type="tel" inputmode="tel" maxlength="20" value="${esc(f.phone)}" autocomplete="tel" placeholder="06 12 34 56 78"></label>
@@ -51,17 +83,18 @@ function cartHTML(){
     foot='';
   } else {
     body=blackFridayCartNote(pricing)+`<div class="steps" style="margin-bottom:16px"><b data-on="1">Panier</b><i></i><b>Livraison</b><i></i><b>Confirmation</b></div>`
+      +(alerte?`<p class="checkout-error" role="alert">${esc(alerte)}</p>`:'')
       +S.cart.map((it,n)=>{const p=prod(it.id);return `<div class="citem">
         <div class="cthumb">${visuel(p,it.c)}</div>
         <div><h4>${p.name}</h4><div class="meta">${colorName(p,it.c)} · Pointure ${it.s}</div>
-          <div class="qty"><button data-act="qty" data-n="${n}" data-d="-1" aria-label="Retirer un">−</button><span class="num">${it.q}</span><button data-act="qty" data-n="${n}" data-d="1" aria-label="Ajouter un">+</button></div></div>
+          <div class="qty"><button data-act="qty" data-n="${n}" data-d="-1" aria-label="Retirer un">−</button><span class="num">${it.q}</span><button data-act="qty" data-n="${n}" data-d="1" aria-label="Ajouter un" ${it.q>=Math.min(10,stockLigne(it))?'disabled':''}>+</button></div></div>
         <div class="right"><b class="num">${fmt(priceOf(p)*it.q)}</b><button class="lnk" data-act="rm" data-n="${n}">Retirer</button></div></div>`;}).join('')
       +actionsPartageTrio()
       +`<button class="continue-shopping" data-act="continue-shopping">Continuer à choisir mes paires <span aria-hidden="true">↗</span></button><p class="note" style="margin-top:16px">${SHIPFREE===0||SHIPCOST===0?'Livraison offerte, partout au Maroc.':(sub>=SHIPFREE?'Livraison offerte sur cette commande.':`Encore ${fmt(SHIPFREE-sub)} pour la livraison offerte.`)}</p>`;
     foot=`<div class="totals"><div><span>Sous-total</span><span class="num">${fmt(pricing.gross)}</span></div>${pricing.discount?`<div class="bf-discount"><span>Offre trio · ${blackFridayPackLabel(pricing.pack)}</span><span class="num">−${fmt(pricing.discount)}</span></div>`:''}
       <div><span>Livraison</span><span class="num">${ship?fmt(ship):'Offerte'}</span></div>
       <div class="grand"><span>Total</span><span class="num">${fmt(sub+ship)}</span></div></div>
-      <button class="btn btn-pri" data-act="next" ${achatOuvert?'':'disabled'} style="justify-content:center">${achatOuvert?'Passer à la livraison':'La commande d’Oslo est momentanément indisponible'}</button>`;
+      <button class="btn btn-pri" data-act="next" ${achatOuvert?'':'disabled'} style="justify-content:center">${achatOuvert?'Passer à la livraison':alerte?'Ajustez votre panier':'La commande d’Oslo est momentanément indisponible'}</button>`;
   }
   return `<div class="panel left" role="dialog" aria-modal="true" aria-labelledby="cart-panel-title">
     <div class="panel-hd"><h3 id="cart-panel-title" tabindex="-1">${S.step===3?(S.lastOrder?.saved?'Merci':'Votre récapitulatif'):S.step===2?'Livraison':'Votre panier'}</h3>
@@ -156,10 +189,13 @@ async function envoyerAuTableur(o,cle,leurre){
   finally{clearTimeout(timeout);}
   return {ok:false,incertain:true,message:'La réception de votre commande n’a pas pu être confirmée. Votre panier est conservé. Réessayez ici : la même référence d’envoi sera utilisée.'};
 }
+function signatureCommande(o){
+  return JSON.stringify([o.requestItems,o.customer,o.note,o.total]);
+}
 function clePourCommande(o){
-  const signature=JSON.stringify([o.requestItems,o.customer,o.note,o.total]);
+  const signature=signatureCommande(o);
   if(S.tentative?.signature===signature)return S.tentative.cle;
-  const cle=cleCommande();S.tentative={signature,cle};return cle;
+  const cle=cleCommande();S.tentative={signature,cle,panier:JSON.stringify(S.cart)};return cle;
 }
 function erreursLivraison(f){
   const e={};
@@ -199,6 +235,11 @@ async function placeOrder(){
     items:pricing.items,requestItems:S.cart.map(i=>({id:i.id,colorKey:i.c,size:i.s,q:i.q})),
     customer:{name:f.name,phone:f.phone,email:f.email,addr:f.addr,zip:f.zip,city:f.city,country:f.country},
     note:f.note,discount:pricing.discount,packs:pricing.packs,sub,ship,total:sub+ship,currency:'MAD'};
+  // Une commande reçue peut avoir pris la dernière paire. Seule une
+  // tentative identique peut encore en récupérer le reçu sans double débit.
+  if(alerteStockPanier()&&!(tentativeEnAttente()&&S.tentative.signature===signatureCommande(o))){
+    S.step=1;draw();return;
+  }
   const cle=clePourCommande(o);
   S.envoi=true;S.checkoutError='';draw();
   try{
@@ -208,7 +249,7 @@ async function placeOrder(){
       await refreshCatalog();
     }else if(SHOP.tableur){
       const r=await envoyerAuTableur(o,cle,f.site);
-      if(!r.ok){S.checkoutError=r.message;toast(r.message);return;}
+      if(!r.ok){S.tentative.incertaine=!!r.incertain;S.checkoutError=r.message;toast(r.message);return;}
       o.ref=r.ref;S.lastOrder=Object.assign({},nettoyerCommande(o),{saved:true,canal:'tableur'});
     }else{
       let saved=false;
