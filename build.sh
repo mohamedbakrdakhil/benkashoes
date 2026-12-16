@@ -45,7 +45,8 @@ if [ -n "${GOOGLE_VERIF:-}" ]; then
 else
   VERIF=""
 fi
-mkdir -p public .build
+mkdir -p public/pilotage .build
+cp pilotage/config.json public/pilotage/config.json
 
 # ---------- 0. les données structurées, tirées du catalogue ----------
 # Avant tout le reste : le graphe part dans l'en-tête de la page.
