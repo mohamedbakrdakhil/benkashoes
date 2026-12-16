@@ -12,6 +12,12 @@ Comptez dix minutes, une seule fois.
 
 ---
 
+## Remettre les paires en stock après une annulation
+
+Pour une boutique déjà en service, suivez [le guide des annulations](ANNULATIONS.md).
+Ce module se place à côté du code existant dans le projet des commandes.
+Son installation conserve le déploiement de la boutique et les quantités en place.
+
 ## 1 · Créer la feuille
 
 Allez sur <https://sheets.new>. Nommez-la **Commandes benka**.
