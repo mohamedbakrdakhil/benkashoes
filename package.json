@@ -6,6 +6,7 @@
   "main": "server.js",
   "scripts": {
     "build": "sh ./build.sh",
+    "benka:apercu": "node tools/apercu-mobile.cjs",
     "start": "node server.js",
     "test": "node --test tests/*.test.cjs"
   },
