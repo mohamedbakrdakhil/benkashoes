@@ -31,12 +31,6 @@ function mesurer(){
   if(typeof RV!=='undefined'&&RV.length)mesurerRV();
   const v=$('#visite'),vStage=$('.visite-stage');
   if(v&&vStage){const decalage=parseFloat(getComputedStyle(vStage).top)||0;GEO.vTop=v.offsetTop-decalage;GEO.vSpan=Math.max(1,v.offsetHeight-vStage.offsetHeight);}
-  const a=$('#atelier'),t=$('#attrack');
-  const aStage=$('.at-stage');
-  if(a&&aStage){const decalage=parseFloat(getComputedStyle(aStage).top)||0;GEO.aTop=a.offsetTop-decalage;GEO.aSpan=Math.max(1,a.offsetHeight-aStage.offsetHeight);}
-  if(t){GEO.tW=t.scrollWidth;
-    GEO.figs=[...t.children].map(el=>({im:el.querySelector('img'),x:el.offsetLeft,w:el.offsetWidth}))
-      .filter(o=>o.im);}
 }
 function avancer(fn){
   MOTEUR.taches.push(fn);

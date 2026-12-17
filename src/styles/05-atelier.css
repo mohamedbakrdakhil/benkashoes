@@ -1,35 +1,70 @@
-/* ================= l'atelier : galerie horizontale au défilement ================= */
-.atelier{position:relative;height:440vh;background:var(--band-bg);color:var(--band-fg)}
-.at-stage{position:sticky;top:0;height:100vh;height:100svh;min-height:420px;overflow:hidden;
-  display:flex;flex-direction:column;justify-content:center}
-.at-intro{flex:0 0 auto;width:min(360px,74vw);display:flex;flex-direction:column;justify-content:center;
-  padding-right:12px}
-.at-intro h2{font-size:clamp(1.7rem,3.6vw,2.7rem);color:var(--band-fg);margin-top:10px}
-.at-intro p{font-family:var(--fb);color:var(--band-soft);max-width:44ch;margin-top:12px;font-size:1rem;line-height:1.55}
-.at-track{display:flex;gap:26px;padding-inline:6vw;will-change:transform;align-items:center}
-.at-ph{flex:0 0 auto;width:min(400px,70vw);margin:0}
-.at-img{overflow:hidden;aspect-ratio:3/4;background:#120806;border:1px solid var(--band-line)}
-.at-img img{width:118%;height:100%;object-fit:cover;display:block;
-  transform:translateX(var(--px,-9%))}
-.at-ph figcaption{margin-top:14px}
-.at-ph b{display:block;font-family:var(--fu);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--band-accent);font-weight:600}
-.at-ph span{display:block;font-family:var(--fb);font-size:.96rem;line-height:1.5;color:var(--band-soft);margin-top:7px}
-.at-bar{position:absolute;left:6vw;right:6vw;bottom:5vh;height:2px;background:rgba(240,185,166,.16);z-index:2}
-.at-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent-2),var(--band-accent))}
+/* Maison — ouverture en diptyque et reportage à défilement natif. */
+.house-opening{display:grid;grid-template-columns:.85fr 1.1fr;align-items:center;gap:6vw;padding-block:clamp(40px,5vw,80px) clamp(60px,7vw,110px)}
+.house-opening h1{font:400 clamp(3.8rem,7.9vw,8.2rem)/.94 var(--fb);letter-spacing:-.06em;color:var(--fg);margin:26px 0}
+.house-opening h1 em,.at-intro em,#liege h2 em{color:var(--fg);font-weight:400}
+.house-story p{color:var(--fg-soft);max-width:39ch;font:400 16px/1.65 var(--fu)}
+.house-portrait{position:relative;margin:0;aspect-ratio:1.07;min-width:0}
+.house-portrait picture{display:block;position:absolute}
+.house-portrait img{display:block;width:100%;height:100%;object-fit:cover}
+.house-portrait picture:first-child{inset:0 0 auto auto;width:76%;height:90%}
+.house-portrait picture:first-child img{object-position:50% 48%}
+.house-portrait picture:nth-child(2){inset:auto auto 0 0;width:42%;height:53%;border:clamp(5px,.68vw,10px) solid var(--bg)}
+.house-portrait picture:nth-child(2) img{object-position:center 62%}
+.house-portrait figcaption{position:absolute;right:0;bottom:3%;font:500 10px/1.5 var(--fu);letter-spacing:.11em;color:var(--fg-soft);text-transform:uppercase}
+#atelier{background:#f1ede7;padding-block:clamp(48px,6vw,92px);color:var(--fg)}
+.at-intro{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:clamp(20px,2.45vw,40px)}
+.at-intro h2,#liege .sec-head h2{font:400 clamp(2.35rem,4.8vw,5rem)/1.04 var(--fb);letter-spacing:-.045em;margin-top:14px}
+.at-intro p{font:400 15px/1.55 var(--fu);color:var(--fg-soft);margin-top:12px}
+.at-controls:not([hidden]){display:flex;align-items:center;gap:9px}
+.at-controls button{width:46px;height:46px;border:1px solid var(--line-2);color:var(--fg);display:grid;place-items:center;background:none;border-radius:50%;padding:0}
+.at-controls svg{stroke:currentColor;stroke-width:1.2;fill:none}
+.at-controls [aria-disabled=true]{opacity:.4;cursor:default}
+.at-controls button[aria-disabled=false]:is(:hover,:focus-visible){color:white;background:var(--accent);border-color:var(--accent)}
+.at-track{--space:clamp(16px,2.1vw,32px);--nb:3;display:flex;overflow-x:auto;overscroll-behavior-x:contain;gap:var(--space);scroll-snap-type:x mandatory;scrollbar-width:none}
+.at-track::-webkit-scrollbar{display:none}
+.at-ph{flex:0 0 calc((100% + var(--space)) / var(--nb) - var(--space));margin:0;scroll-snap-align:start}
+.at-img{aspect-ratio:4/5;background:#e3ddd4;overflow:hidden}
+.at-img picture,.at-img img{display:block;object-fit:cover;width:100%;height:100%}
+.at-ph figcaption{padding:20px 0 6px}
+.at-ph b{font:400 clamp(1.65rem,2.1vw,2.25rem)/1.1 var(--fb);letter-spacing:-.03em;display:flex;align-items:center;gap:16px}
+.at-ph b span,.edition-fin-annee .anat-item .n{font:500 12px/1.5 var(--fu);color:var(--accent-text);font-variant-numeric:tabular-nums}
+.at-ph p,.anat .anat-item p{font:400 14px/1.6 var(--fu);color:var(--fg-soft);margin:9px 0 0;max-width:45ch}
+.at-bar{height:1px;background:#d0c6bb;margin-top:clamp(24px,3vw,50px)}
+.at-bar i{display:block;height:100%;width:0;background:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+  .at-controls button{transition:color .25s,background-color .25s,border-color .25s}
+  .at-bar i{transition:width .32s var(--ease-out)}
+}
+#liege{padding-block:clamp(48px,6vw,96px);text-align:center}
+#liege .sec-head{display:block;margin-bottom:clamp(24px,3vw,48px)}
+#liege .sec-head:after{display:none}
+#liege .anat{border:0;background:none;text-align:left}
+#liege .anat-in{gap:clamp(32px,6vw,90px);align-items:center}
+#liege .anat-fig{border:0;border-radius:0;background:var(--surface-2);padding:clamp(24px,4vw,70px)}
+#liege .anat-list{padding:0}
+#liege .anat-item{background:transparent;padding:19px 0;gap:8px}
+#liege .anat-item h3{font:400 clamp(1.5rem,2.2vw,2.15rem)/1.15 var(--fb);letter-spacing:-.025em}
+#liege .anat-item .n{padding-top:6px}
+#liege .edition-link{margin-top:clamp(24px,4vw,64px)}
+@media(max-width:960px){.at-track{--nb:2}.house-portrait figcaption{font-size:9px}#liege .anat-fig svg{max-width:430px}}
 @media(max-width:700px){
-  .atelier{height:240vh}
-  .at-track{gap:16px}
-  .at-ph{width:76vw}
-  .at-intro{width:78vw}
+  .house-opening{grid-template-columns:1fr;gap:28px}
+  .house-opening h1{font-size:clamp(3.25rem,13vw,5rem);margin:18px 0}
+  .house-story p{font-size:15px}.house-portrait figcaption{font-size:9px}
+  .at-intro{display:grid}.at-intro p{font-size:14px}
+  .at-controls:not([hidden]){justify-content:end}
+  #liege .anat-in{gap:12px}
 }
-@media(prefers-reduced-motion:reduce){
-  .atelier{height:auto}
-  .at-stage{position:static;height:auto;padding-block:56px}
-  .at-track{flex-wrap:wrap;transform:none!important;margin-top:28px;gap:20px}
-  .at-ph{width:min(320px,100%)}
-  .at-img img{transform:none!important;width:100%}
-  .at-intro{width:min(360px,100%)}
-  .at-bar{display:none}
+@media(max-width:620px){
+  .at-track{--nb:1;margin-right:calc(-1 * var(--gutter));padding-right:clamp(48px,15vw,90px)}
+  .at-ph{flex:0 0 100%;min-width:0}
+  .at-img{aspect-ratio:5/6}
+  .at-ph figcaption{padding-top:16px}
+  .at-intro{display:block;position:relative}
+  .at-intro h2{max-width:72%}
+  .at-controls:not([hidden]){position:absolute;right:0;top:30px;gap:5px}
+  .at-controls button{width:44px;height:44px}
+  .at-intro h2 em{display:block}
+  #liege h2 em{display:block}
 }
-
+@media(max-width:360px){.house-portrait figcaption{font-size:8px}.at-intro h2{font-size:2rem}}

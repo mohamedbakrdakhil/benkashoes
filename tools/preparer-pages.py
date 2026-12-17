@@ -53,6 +53,17 @@ def schema_for(source,route,url,title,description):
     if route!='home':graph.append({'@type':'BreadcrumbList','@id':url+'#fil','itemListElement':[{'@type':'ListItem','position':1,'name':'Accueil','item':sys.argv[1]},{'@type':'ListItem','position':2,'name':{'collection':'Collection','showroom':'Showroom','maison':'La maison','aide':'Aide'}[route],'item':url}]})
     return json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':'))
 
+def size_rows():
+    """Livrer le tableau dès le HTML, avec les mêmes mesures que la fiche."""
+    catalogue = Path('src/scripts/02-catalogue.js').read_text()
+    measures = subprocess.check_output(
+        ['node', '-'], text=True,
+        input=catalogue + '\nconsole.log(JSON.stringify(SIZES.map(s => [s, ...footRangeMM(s)])));')
+    return ''.join(
+        f'<tr data-eu="{size}"><th scope="row">{size}</th><td>{low} – {high}</td>'
+        f'<td>{low + 13}</td><td>{round(low * .372)}</td><td>{round(low * .405)}</td></tr>'
+        for size, low, high in json.loads(measures))
+
 def main():
     origin=sys.argv[1].rstrip('/')+'/'
     template=Path('index.html').read_text()
@@ -65,6 +76,8 @@ def main():
     seo=json.loads(Path('.build/seo.json').read_text())
     for route,(path,title,desc) in PAGES.items():
         body=Path('src/pages/'+route+'.html').read_text()
+        if route == 'aide':
+            body = body.replace('@@POINTURES@@', size_rows())
         body=body.replace('@@CATALOGUE@@',Path('.build/catalogue-repli.html').read_text())
         page=template.replace('@@PAGE@@',body).replace('@@ROUTE@@',route)
         page=re.sub(r'<title>.*?</title>','<title>'+html.escape(title)+'</title>',page,count=1)

@@ -1,0 +1,25 @@
+/* Le cadre conserve les proportions d’origine, y compris en mode agrandi. */
+.photo-dialog{
+  position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;
+  border:0;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:var(--bg);color:var(--fg);overscroll-behavior:contain
+}
+.photo-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.photo-dialog::backdrop{background:var(--bg)}
+.photo-dialog button{display:grid;place-items:center;min-width:44px;min-height:44px}
+.photo-dialog button:hover{background:var(--surface-2)}
+.photo-bar,.photo-switch{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px clamp(14px,3vw,52px)}
+.photo-bar{border-bottom:1px solid var(--line);font:500 .87rem/1.45 var(--fu)}
+.photo-bar [role="status"]{margin-right:auto}
+.photo-bar .photo-scale{padding:0 8px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+.photo-bar .photo-scale[aria-pressed="true"]{background:var(--fg);color:white}
+.photo-switch{font-size:1.5rem;gap:30px}
+.photo-frame{min-height:0;min-width:0;overflow:auto;cursor:zoom-in;overscroll-behavior:contain;background:var(--surface-2)}
+.photo-frame:focus-visible{outline-offset:-3px}
+.photo-frame img{width:100%;height:100%;display:block;object-fit:contain;max-width:none}
+.photo-frame.detail{cursor:zoom-out}
+.photo-frame.detail img{width:200%;height:200%}
+@media(prefers-reduced-motion:no-preference){
+  .photo-dialog[open]{animation:edition-in .18s var(--ease-out)}
+  .gallery-zoom,.gallery-thumbs button,.colopt i,.panel .sizebtn{transition:background-color .2s,border-color .2s,outline-color .2s}
+}

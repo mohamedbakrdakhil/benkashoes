@@ -7,6 +7,7 @@ const source = fs.readFileSync('assets/js/carrousel-accueil.js', 'utf8');
 function monter(reducedMotion = false) {
   const carousel = new EventTarget();
   const track = new EventTarget();
+  track.setAttribute = (key, value) => { track[key] = value; };
   const previous = new EventTarget();
   const next = new EventTarget();
   const controls = new EventTarget();
@@ -190,4 +191,14 @@ test('les vignettes ouvrent leur photo et signalent la sélection après un gest
   assert.equal(h.key('ArrowRight', {}, h.carousel), false);
   assert.equal(h.key('ArrowRight', {}, h.controls), true);
   assert.equal(h.requests.at(-1).left, 780);
+});
+
+test('la piste attend un déplacement avant de demander l’alignement natif des photos', () => {
+  for (const action of ['wheel','pointerdown','automatique']) {
+    const h = monter();
+    assert.equal(h.track['data-snap'],undefined);
+    if (action === 'automatique') h.advance(5000);
+    else h.track.dispatchEvent(new Event(action));
+    assert.equal(h.track['data-snap'],'');
+  }
 });

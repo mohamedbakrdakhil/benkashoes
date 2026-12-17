@@ -8,24 +8,96 @@ function prixModeleHTML(p){
   if(!p.regularPrice||p.regularPrice<=priceOf(p))return prix;
   return `<span class="offer-price"><span class="sr-only">Prix de référence </span><del>${fmt(p.regularPrice)}</del> <span class="sr-only">Prix de lancement </span><strong>${prix}</strong></span>`;
 }
+// La carte mène toujours à la famille. Le nom sous le nuancier ouvre la fiche
+// de la couleur choisie, sans charger toutes les photos au démarrage.
+function preparerNuanciers(pieces){
+  for(const piece of pieces.querySelectorAll('[data-piece]')){
+    const p=prod(piece.dataset.piece),initial=piece.dataset.tint;
+    if(!p?.colors.includes(initial))continue;
+    const cadre=piece.querySelector('.edition-produit-photo');
+    const zone=piece.querySelector('.edition-palette');
+    zone.innerHTML='<div class="edition-tons" role="group" aria-label="Aperçu des coloris '+att(p.name)+'">'+
+      p.colors.map(c=>`<button type="button" aria-label="${att(colorName(p,c))}" title="${att(colorName(p,c))}" aria-pressed="${initial===c}" style="--ton:${COLORS[c].c}" data-ton="${c}"></button>`).join('')+
+      '</div><a></a>';
+    const fiche=zone.querySelector('a');
+    function choisir(c){
+      const nom=colorName(p,c);
+      fiche.textContent=nom;
+      fiche.href='/collection/#'+p.id+'-'+c;
+      fiche.setAttribute('aria-label','Voir '+p.name+' '+nom);
+      if(c===piece.dataset.tint)return;
+      piece.dataset.tint=c;
+      for(const b of zone.querySelectorAll('[data-ton]'))b.setAttribute('aria-pressed',String(b.dataset.ton===c));
+      // Mettre à jour la photo existante permet de garder le visuel précédent
+      // pendant le chargement du prochain, même sur une connexion lente.
+      const photo=cadre.querySelector('img'),contenu=document.createElement('template');
+      contenu.innerHTML=visuel(p,c,false,0,photo.sizes);
+      const apercu=contenu.content.querySelector('img');
+      if(apercu){
+        photo.alt=apercu.alt;
+        photo.srcset=apercu.srcset;
+        photo.src=apercu.getAttribute('src');
+      }
+    }
+    choisir(initial);
+    zone.addEventListener('click',event=>{
+      const ton=event.target.closest('[data-ton]')?.dataset.ton;
+      if(ton && p.colors.includes(ton))choisir(ton);
+    });
+  }
+}
 function renderStatic(){
   const topo=$('#herotopo');
   if(topo)topo.innerHTML=[1.6,1.3,1.05,.82,.6,.4,.22].map((k,i)=>
     `<g transform="translate(600,310) scale(${k*2.1},${k*1.25}) translate(-100,-230)"><path d="${SOLE}" fill="none" stroke="rgba(207,149,73,${(.3-i*.03).toFixed(2)})" stroke-width="${(1.6/k).toFixed(2)}"/></g>`).join('');
   poserLogo();
+  const pieces=$('.edition-modeles');
+  if(pieces)preparerNuanciers(pieces);
   const anatomy=$('#anatfig');if(anatomy)anatomy.innerHTML=anatomySVG();
   const filters=$('#filters');if(filters)filters.innerHTML=`<div class="color-filters" role="group" aria-label="Couleur"><button class="color-chip" data-act="filters-reset" aria-pressed="true">Tous les coloris</button>`
     +Object.entries(COLORS).filter(([k])=>prod('opus').colors.includes(k)).map(([k,c])=>`<button class="color-chip" data-act="col" data-k="${k}" aria-pressed="false"><i style="background:linear-gradient(135deg,${c.c},${c.d})" aria-hidden="true"></i>${c.n}</button>`).join('')+`</div>`;
   const footerModels=$('#ftrmodels');if(footerModels)footerModels.innerHTML=CATALOG.map(p=>`<li><a href="/collection/${ancreModele(p.id)}">${p.name} — ${prixAffiche(p)}</a></li>`).join('');
-  const contact=$('#ftrcontact');if(contact)contact.innerHTML=`<h5>Nous écrire</h5>
+  const contact=$('#ftrcontact');if(contact)contact.innerHTML=`<h2>Nous écrire</h2>
     <div class="copybox"><a id="mailtxt" class="contact-email" href="mailto:${encodeURIComponent(SHOP.email).replace('%40','@')}">${esc(SHOP.email)}</a><button type="button" class="btn btn-sm btn-ghost" aria-label="Copier l’adresse e-mail" data-copy="mailtxt">Copier</button></div>
     ${SHOP.phone?`<div class="copybox"><code id="teltxt">${esc(SHOP.phone)}</code><button class="btn btn-sm btn-ghost" data-copy="teltxt" style="margin-left:auto">Copier</button></div>`:''}
     ${SHOP.whatsapp?`<a class="btn btn-ghost btn-sm" href="https://wa.me/${esc(SHOP.whatsapp)}" target="_blank" rel="noopener" style="width:100%;justify-content:center">Écrire sur WhatsApp</a>`:''}
     <p class="note" style="color:var(--band-soft);margin-top:9px">Atelier ouvert du lundi au vendredi, 9 h – 18 h.</p>`;
   const copyright=$('#ftrcopy');if(copyright)copyright.textContent=`© ${new Date().getFullYear()} Benkashoes — ${SHOP.site}`;
   renderFAQ();
-  const sizes=$('#sizebody');if(sizes)sizes.innerHTML=SIZES.map(s=>{const [mm,fin]=footRangeMM(s);
-    return `<tr><td style="font-weight:700" class="num">${s}</td><td class="num">${mm} – ${fin}</td><td class="num">${mm+13} mm</td><td class="num">${Math.round(mm*.372)} mm</td><td class="num">${Math.round(mm*.405)} mm</td></tr>`;}).join('');
+  const sizes=$('#sizebody');if(sizes)preparerGuide(sizes);
+}
+// Les mesures de ce tableau sont celles d’Opus et AS uniquement.
+function pointurePourLongueur(valeur){
+  const mm=String(valeur).trim();
+  if(!/^\d{3}$/.test(mm))return null;
+  return SIZES.find(s=>{
+    const [min,max]=footRangeMM(s);
+    return Number(mm)>=min&&Number(mm)<=max;
+  })??null;
+}
+function preparerGuide(sizes){
+  const form=$('#foot-guide'),champ=$('#foot-length'),resultat=$('#foot-result');
+  if(!form||!champ||!resultat||!form.hidden)return;
+  form.hidden=false;
+  function indiquer(taille,message){
+    for(const ligne of sizes.rows)ligne.classList.toggle('help-match',Number(ligne.dataset.eu)===taille);
+    resultat.textContent=message;
+  }
+  champ.addEventListener('input',()=>{indiquer(null,'');champ.removeAttribute('aria-invalid');});
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const taille=pointurePourLongueur(champ.value);
+    if(taille){
+      champ.removeAttribute('aria-invalid');
+      indiquer(taille,'Pour Opus et AS, nous vous conseillons le '+taille+' EU.');
+    }else if(!/^\d{3}$/.test(champ.value.trim())){
+      champ.setAttribute('aria-invalid','true');
+      indiquer(null,'Indiquez la longueur en millimètres entiers, par exemple 252.');
+      champ.focus();
+    }else{
+      indiquer(null,'Cette mesure est hors du tableau. Demandez conseil à l’atelier.');
+    }
+  });
 }
 function renderFAQ(){
   const el=$('#faqlist'); if(!el)return;
@@ -97,7 +169,7 @@ function productCard(p,c,i){
                        ?`<span class="card-flag">${p.flag}</span>`:'');
     return `<button class="card" data-act="open" data-id="${p.id}" data-c="${c}">
       <div class="card-art">${ruban}${visuel(p,c)}</div>
-      <div><div class="card-name"><h3>${p.name} <span>${colorName(p,c)}</span></h3><span class="p num">${prixModeleHTML(p)}</span></div>
+      <div><div class="card-name"><h3 aria-level="2">${p.name} <span>${colorName(p,c)}</span></h3><span class="p num">${prixModeleHTML(p)}</span></div>
       <div class="card-meta"><span>${out?'Aucune pointure disponible en ligne':sizesOf(p).filter((s,i)=>stockCol(p,c,i)>0).join(' · ')+' EU'}</span><span class="dots"><i style="background:linear-gradient(135deg,${COLORS[c].c},${COLORS[c].d})"></i></span></div><span class="card-choose">${out?'Voir la fiche du coloris':'Choisir ma pointure'} <b aria-hidden="true">↗</b></span></div>
     </button>`;}
 function renderModelGrid(id){
@@ -122,4 +194,3 @@ function syncCart(){const count=$('#cartcount');if(count)count.textContent=cartC
   // Le compteur seul ne dit rien à qui n'a pas l'écran.
   $('#cartbtn')?.setAttribute('aria-label','Panier, '+cartCount()+' article(s)');
   lsSet('benkashoes.cart',S.cart);}
-

@@ -54,7 +54,13 @@
     if (target === index && Math.abs(track.scrollLeft - index * width) < 2) target = null;
   }
 
+  // Activer l’aimantation dès le premier geste ou le premier changement de vue.
+  // La largeur initiale de la piste peut encore varier sur Safari.
+  function enableSnap() {
+    track.setAttribute('data-snap', '');
+  }
   function goTo(index) {
+    enableSnap();
     target = (index + slides.length) % slides.length;
     const wrap = Math.abs(target - visible) > 1;
     if (wrap && !reducedMotion.matches && track.animate) {
@@ -91,6 +97,7 @@
   controls.addEventListener('keydown', navigateWithKeyboard);
 
   track.addEventListener('pointerdown', () => {
+    enableSnap();
     target = null;
     pointerHeld = true;
     schedule();
@@ -102,7 +109,7 @@
   }
   window.addEventListener('pointerup', releasePointer, {passive: true});
   window.addEventListener('pointercancel', releasePointer, {passive: true});
-  track.addEventListener('wheel', () => { target = null; schedule(); }, {passive: true});
+  track.addEventListener('wheel', () => { enableSnap(); target = null; schedule(); }, {passive: true});
   track.addEventListener('scroll', sync, {passive: true});
   window.addEventListener('resize', sync);
   sync();

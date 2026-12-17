@@ -1,0 +1,96 @@
+/* Une même grille pour les trios d’un modèle et les compositions mélangées. */
+#packs{background:#f2eee8;color:var(--fg);padding-block:clamp(50px,5.6vw,96px);scroll-margin-top:76px}
+#packs .bf-packs-heading{align-items:end;gap:12px 40px;margin-bottom:0}
+#packs .bf-packs-heading>p{max-width:45ch}
+.trio-index{display:flex;gap:26px;margin-top:12px;flex-wrap:wrap}
+.trio-index a{font-size:.83rem}
+#packs .bf-pack-group{margin-top:clamp(26px,3vw,50px)}
+#packs .bf-pack-group+.bf-pack-group{margin-top:clamp(48px,5vw,86px)}
+#packs .bf-pack-group-title{
+  display:flex;align-items:center;gap:24px;scroll-margin-top:112px;
+  color:var(--fg);font:400 clamp(1.85rem,2.6vw,2.85rem)/1.1 var(--fb);letter-spacing:-.038em;margin:0 0 22px
+}
+#packs .bf-pack-group-title::after{content:"";flex:1;background:var(--line-2);height:1px}
+#packs .bf-packs-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.8vw,32px)}
+#packs .bf-trio{
+  --inset:clamp(16px,1.7vw,31px);position:relative;display:flex;flex-direction:column;align-items:stretch;
+  min-width:0;padding:0 var(--inset) var(--inset);background:var(--bg);color:var(--fg);border:none;box-shadow:none
+}
+#packs .bf-trio .trio-composition{
+  display:grid;position:static;grid-template-columns:repeat(3,minmax(0,1fr));height:auto;
+  margin:0 calc(-1 * var(--inset)) var(--inset);padding:0;gap:2px;width:auto;overflow:hidden
+}
+#packs .bf-trio .trio-composition img{
+  position:static;display:block;margin:0;border:0;border-radius:0;box-shadow:none;
+  width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 65%;transform:none
+}
+#packs .bf-trio h4{margin:0 0 5px;color:var(--fg);font:400 clamp(1.85rem,2.55vw,2.8rem)/1.1 var(--fb);letter-spacing:-.035em;text-wrap:balance}
+#packs .bf-trio>p,#packs .bf-trio p.bf-trio-detail{display:block;color:var(--fg-soft);margin:0 0 24px;font:400 .9rem/1.55 var(--fu);flex:none;order:0}
+#packs .bf-trio-price{margin:auto 0 0;gap:5px;align-items:baseline;color:var(--fg);order:1}
+#packs .bf-trio-price strong{font:510 clamp(1.4rem,1.85vw,1.95rem)/1.05 var(--fu);letter-spacing:-.04em}
+#packs .bf-trio-price>span{color:var(--fg);font:500 .9rem/1.3 var(--fu)}
+#packs .bf-trio-price s{display:inline;color:var(--fg-soft);font:400 .84rem/1.3 var(--fu);margin-left:7px}
+#packs .bf-trio-saving{align-self:start;border:0;padding:0;margin:6px 0 19px;color:var(--accent-text);font:500 .82rem/1.45 var(--fu);order:2}
+#packs .bf-trio .btn{
+  min-height:48px;margin:0;padding:12px 15px;background:none;color:var(--fg);border:1px solid var(--line-2);border-radius:0;
+  text-align:left;font:520 .87rem/1.35 var(--fu);letter-spacing:0;text-transform:none;order:3
+}
+#packs .bf-trio .btn:is(:hover,:focus-visible){background:var(--accent-2);color:white;border-color:var(--accent-2)}
+#packs .bf-trio .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#packs .bf-packs-terms{max-width:90ch;font:400 .87rem/1.65 var(--fu);color:var(--fg-soft);margin-top:32px;border-color:var(--line-2);text-wrap:pretty}
+#packs .bf-packs-terms b{color:var(--fg)}
+#pack-guide{color:var(--fg);border-color:var(--line-2);background:var(--bg);box-shadow:0 -6px 32px #34130b10;gap:20px;padding:12px 58px 10px 20px}
+#pack-guide .pack-guide-title b{font:560 15px/1.45 var(--fu)}
+#pack-guide .pack-guide-title small{font:450 13px/1.5 var(--fu);margin-top:2px;color:var(--fg-soft)}
+#pack-guide .pack-guide-links{display:flex;margin-top:0;gap:16px;flex-wrap:wrap}
+#pack-guide .pack-guide-links a{font:500 13px/1.3 var(--fu);color:var(--accent-text);min-height:32px;display:inline-flex;align-items:center}
+#pack-guide .pack-guide-slot{border-color:var(--line-2);overflow:hidden;color:var(--fg-soft)}
+#pack-guide .btn{font:500 14px/1.3 var(--fu);background:var(--accent);color:white;border-radius:0;min-height:48px}
+#pack-guide .btn:hover{background:var(--accent-2)}
+#pack-guide .pack-guide-close{top:0;right:0;width:44px;height:44px;color:var(--fg)}
+.pack-guiding #shopview{padding-bottom:150px}
+.pack-guiding .family-links a[href="#packs"]{display:none}
+@media(max-width:780px){
+  #pack-guide{left:0;bottom:0;transform:none;width:100%;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 42px calc(6px + env(safe-area-inset-bottom)) 14px;border-width:1px 0 0}
+  #pack-guide .pack-guide-slots{display:none}
+  #pack-guide .pack-guide-close{font-size:15px}
+  #pack-guide .pack-guide-title b{font-size:13px}
+  #pack-guide .pack-guide-title small{font-size:12px}
+  #pack-guide .pack-guide-links{gap:0 13px}
+  #pack-guide .pack-guide-links a{font-size:12px}
+  #pack-guide .btn{font-size:13px;width:auto;padding-inline:12px;min-height:44px}
+}
+@media(max-width:370px){
+  #pack-guide{gap:6px;padding-inline:12px 42px}
+  #pack-guide .btn{font-size:12px;padding-inline:8px}
+  #pack-guide .pack-guide-links{gap:0 9px}
+}
+@media(max-width:1040px){
+  #packs .bf-trio h4{font-size:clamp(1.5rem,2.7vw,1.85rem)}
+  #packs .bf-trio .btn{padding-inline:10px;font-size:.8rem}
+}
+@media(max-width:860px){
+  #packs .bf-packs-heading{display:block}
+  #packs .bf-packs-heading>p{margin-top:12px}
+  #packs .bf-trio{--inset:14px}
+}
+@media(max-width:740px){
+  #packs{scroll-margin-top:64px}
+  #packs .bf-packs-grid{grid-template-columns:1fr;gap:24px}
+  #packs .bf-trio{--inset:22px;gap:0}
+  #packs .bf-trio .trio-composition img{aspect-ratio:1.08}
+  #packs .bf-trio h4{font-size:2rem}
+  #packs .bf-trio>p,#packs .bf-trio p.bf-trio-detail{margin-bottom:17px}
+  #packs .bf-trio .btn{padding-inline:16px;font-size:.875rem}
+  #packs .bf-pack-group-title{font-size:1.75rem;gap:0}
+  #packs .bf-pack-group-title::after{display:none}
+  .trio-index{gap:2px 20px;margin-top:7px}
+  .trio-index a{font-size:.8rem;gap:8px}
+}
+@media(min-width:530px) and (max-width:740px){
+  #packs .bf-trio{display:grid;grid-template-columns:39% 1fr;padding:0 var(--inset) 0 0;column-gap:var(--inset);align-items:center}
+  #packs .bf-trio .trio-composition{grid-column:1;grid-row:1/6;height:100%;grid-template-columns:1fr;margin:0}
+  #packs .bf-trio .trio-composition img{height:100%;aspect-ratio:2.35;object-fit:contain;background:var(--surface-2)}
+  #packs .bf-trio h4{margin-top:var(--inset)}
+  #packs .bf-trio .btn{margin-bottom:var(--inset)}
+}

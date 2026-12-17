@@ -1,27 +1,28 @@
 <section class="visite visite-riad visite-preview" id="visite" aria-label="Le riad Benka, showroom virtuel inspiré de Fès" data-showroom-active="false">
   <div class="showroom-cover">
     <figure class="riad-edition-photo">
-      <picture><img src="assets/visite/riad-fin-annee-800.webp" srcset="assets/visite/riad-fin-annee-800.webp 800w, assets/visite/riad-fin-annee-1440.webp 1440w" sizes="(max-width: 740px) 100vw, 57vw" width="1440" height="1080" fetchpriority="high" alt="La lumière de fin de journée traverse les arches d’un riad inspiré de Fès."></picture>
-      <figcaption><span>Étude d’architecture</span><span>Fès, Maroc</span></figcaption>
+      <picture><img src="assets/visite/riad-fin-annee-800.webp" srcset="assets/visite/riad-fin-annee-800.webp 800w, assets/visite/riad-fin-annee-1440.webp 1440w" sizes="100vw" width="1440" height="1080" fetchpriority="high" alt="La lumière de fin de journée traverse les arches d’un riad inspiré de Fès."></picture>
+      <figcaption>Fès, Maroc <span aria-hidden="true">/</span> 09 étapes</figcaption>
     </figure>
     <div class="showroom-cover-copy">
-      <span class="riad-eyebrow">Édition de fin d’année <span aria-hidden="true">/</span> Showroom virtuel</span>
-      <h1>Le riad <em>Benka.</em></h1>
-      <p>Suivez la ruelle, passez le portail de cèdre et retrouvez les paires de la maison dans les alcôves du riad.</p>
+      <span class="riad-eyebrow">La maison Benka <span aria-hidden="true">/</span> Showroom virtuel</span>
+      <h1>Le riad <em>Benka</em></h1>
+      <p>De la médina de Fès aux alcôves du riad, découvrez les modèles de la maison en neuf étapes.</p>
       <div class="showroom-cover-actions">
         <button type="button" class="btn" id="showroom-start" aria-controls="showroom-stage" aria-expanded="false" hidden>Entrer dans le showroom <span aria-hidden="true">→</span></button>
         <a class="showroom-collection" href="/collection/">Aller à la collection</a>
+        <details class="riad-parcours-statique"><summary>Découvrir les neuf étapes</summary><ol>
+          <li>La médina de Fès</li><li>Sous l’arche sculptée</li><li>Les tanneries Chouara</li><li>La rue Benka</li><li>Le portail de la maison</li><li>L’entrée du riad</li><li>La galerie des arches</li><li>Les alcôves de la maison</li><li>Le mur de la collection</li>
+        </ol></details>
       </div>
       <p id="showroom-status" role="status"></p>
-      <div class="riad-extraits" role="group" aria-label="Deux paires exposées dans le showroom">
-        <span class="riad-extraits-title">Dans les alcôves</span>
-        <a class="riad-side riad-side-left" href="/collection/#opus-tabac" data-act="open" data-id="opus" data-c="tabac"><img src="assets/visite/niche-tabac-190.png" width="190" height="129" alt="" decoding="async"><span>Opus <small>Tabac</small></span><i aria-hidden="true">↗</i></a>
-        <a class="riad-side riad-side-right" href="/collection/#as-camel" data-act="open" data-id="as" data-c="camel"><img src="assets/visite/niche-as-camel-190.webp" width="190" height="127" alt="" decoding="async"><span>AS <small>Camel</small></span><i aria-hidden="true">↗</i></a>
-      </div>
-      <details class="riad-parcours-statique"><summary>Découvrir les neuf étapes</summary><ol>
-        <li>La médina de Fès</li><li>Sous l’arche sculptée</li><li>Les tanneries Chouara</li><li>La rue Benka</li><li>Le portail de la maison</li><li>L’entrée du riad</li><li>La galerie des arches</li><li>Les alcôves de la maison</li><li>Le mur de la collection</li>
-      </ol></details>
     </div>
+      <div class="riad-extraits" role="group" aria-label="Deux paires exposées dans le showroom">
+        <h2 class="riad-extraits-title">Dans les <em>alcôves</em></h2>
+        <a class="riad-side riad-side-left" href="/collection/#opus-tabac" data-act="open" data-id="opus" data-c="tabac"><img src="assets/visite/niche-tabac-190.png" width="190" height="129" alt="" loading="lazy" decoding="async"><span>Opus <small>Tabac</small></span><i aria-hidden="true">↗</i></a>
+        <a class="riad-side riad-side-right" href="/collection/#as-camel" data-act="open" data-id="as" data-c="camel"><img src="assets/visite/niche-as-camel-190.webp" width="190" height="127" alt="" loading="lazy" decoding="async"><span>AS <small>Camel</small></span><i aria-hidden="true">↗</i></a>
+        <a class="edition-link" href="/collection/">Tous les modèles <span aria-hidden="true">→</span></a>
+      </div>
   </div>
   <div class="visite-stage" id="showroom-stage" hidden>
     <div class="world" id="world" aria-hidden="true"></div>
@@ -63,7 +64,7 @@
     </div>
     <div class="riad-tour-nav" hidden><label for="riad-chapter">Explorer la visite</label><select id="riad-chapter"><option value="0.04">01 · La médina illuminée</option><option value="0.18">02 · Sous l’arche</option><option value="0.31">03 · Les tanneries</option><option value="0.42">04 · La rue Benka</option><option value="0.49">05 · Le portail de la maison</option><option value="0.60">06 · Entrez chez Benka</option><option value="0.69">07 · Les arches du riad</option><option value="0.94">08 · La galerie du riad</option><option value="0.98">09 · Le mur de la collection</option></select></div>
     <button class="vskip" data-act="skipvisite">Voir la collection ↗</button>
-    <div class="tour-controls" aria-label="Avancer dans le showroom"><button type="button" id="tour-prev" aria-label="Étape précédente du showroom" disabled>←</button><span id="tour-position" aria-live="polite">01 / 09</span><button type="button" id="tour-next" aria-label="Étape suivante du showroom">Suivant →</button></div>
+    <div class="tour-controls" role="group" aria-label="Avancer dans le showroom"><button type="button" id="tour-prev" aria-label="Étape précédente du showroom" disabled>←</button><span id="tour-position" aria-live="polite">01 / 09</span><button type="button" id="tour-next" aria-label="Étape suivante du showroom">Suivant →</button></div>
     <button class="showroom-close" id="showroom-close">Fermer la visite</button>
     <div class="vprog" aria-hidden="true"><i id="vprogbar"></i></div>
   </div>

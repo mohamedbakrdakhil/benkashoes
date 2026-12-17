@@ -109,10 +109,11 @@ cat <<HEAD
 <meta name="geo.region" content="MA">
 <meta name="geo.placename" content="Maroc">
 $VERIF<script>@@ROUTAGE@@</script>
+<link rel="stylesheet" href="@@CSS_BOUTIQUE@@">
 @@PRELOAD_IMAGE@@
 <link rel="preload" as="font" type="font/woff2" href="assets/polices/archivo.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/polices/newsreader.woff2" crossorigin>
-<meta name="theme-color" content="#f9f8f5">
+<meta name="theme-color" content="#fcfbf8">
 <link rel="canonical" href="$URL">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Benkashoes">
@@ -133,7 +134,6 @@ $VERIF<script>@@ROUTAGE@@</script>
 <style>:root{color-scheme:only light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{margin:0}body{font:14px system-ui,sans-serif;background:#f9f8f5}
 img{max-width:100%}[hidden]{display:none!important}</style>
-<link rel="stylesheet" href="@@CSS_BOUTIQUE@@">
 <script defer src="@@JS_BOUTIQUE@@"></script>
 </head>
 <body>

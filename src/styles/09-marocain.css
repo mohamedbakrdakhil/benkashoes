@@ -76,7 +76,6 @@
 /* Les vignettes de la collection n'ont pas d'arc : la section est passée au
    cadrage éditorial de 11-collection.css, où la photo remplit la carte et
    l'étiquette revient en haut. L'arc reste sur l'atelier et la fiche. */
-.at-img{border-radius:var(--arc)}
 .rotor{border-radius:var(--arc)}
 /* La vignette de l'anatomie et les alcôves du couloir suivent. */
 .anat-fig{border-radius:var(--arc);overflow:hidden}
