@@ -8,21 +8,21 @@ function monter(reducedMotion = false) {
   const carousel = new EventTarget();
   const track = new EventTarget();
   track.setAttribute = (key, value) => { track[key] = value; };
-  const previous = new EventTarget();
-  const next = new EventTarget();
+  track.toggleAttribute = (key, enabled) => { track[key] = enabled; };
   const controls = new EventTarget();
   controls.hidden = true;
-  const thumbnails = [0, 1, 2].map(index => Object.assign(new EventTarget(), {
+  const dots = [0, 1, 2].map(index => Object.assign(new EventTarget(), {
     dataset: {carouselTo: String(index)},
     setAttribute(name, value) { this[name] = value; }
   }));
-  controls.querySelectorAll = () => thumbnails;
-  const attributes = {setAttribute(name, value) { this[name] = value; }};
-  const current = {textContent: '01', parentElement: {...attributes}};
-  const slides = [{}, {}, {}];
+  controls.querySelectorAll = () => dots;
+  const current = {textContent: '', setAttribute(name, value) { this[name] = value; }};
+  const slides = ['Portrait', 'Opus Gris', 'Opus Burgundy'].map(label => ({
+    getAttribute: name => name === 'aria-label' ? label : null
+  }));
   const requests = [];
   const window = new EventTarget();
-  const elements = {track, controls, current, prev: previous, next};
+  const elements = {track, controls, current};
   carousel.querySelector = selector => elements[selector.slice('[data-carousel-'.length, -1)];
   track.querySelectorAll = () => slides;
   track.clientWidth = 390;
@@ -62,25 +62,25 @@ function monter(reducedMotion = false) {
     target.dispatchEvent(event);
     return event.defaultPrevented;
   }
-  return {carousel, track, controls, current, slides, thumbnails, previous, next, requests, window, scroll, key,
+  return {carousel, track, controls, current, slides, dots, requests, window, scroll, key,
     preference, document, advance, view};
 }
 
-test('les flèches enchaînent les pressions rapides et bouclent entre les extrémités', () => {
+test('les touches du clavier enchaînent les pressions rapides et bouclent entre les extrémités', () => {
   const h = monter();
   assert.equal(h.controls.hidden, false);
-  assert.equal(h.current.textContent, '01');
-  h.next.dispatchEvent(new Event('click'));
-  h.next.dispatchEvent(new Event('click'));
+  assert.equal(h.current.textContent, 'Portrait');
+  h.key('ArrowRight');
+  h.key('ArrowRight');
   assert.deepEqual(h.requests.map(r => r.left), [390, 780]);
   assert.equal(h.requests[0].behavior, 'smooth');
   h.scroll(780);
-  assert.equal(h.current.textContent, '03');
+  assert.equal(h.current.textContent, 'Opus Burgundy');
   assert.deepEqual(h.slides.map(s => s.inert), [true, true, false]);
-  h.next.dispatchEvent(new Event('click'));
+  h.key('ArrowRight');
   assert.equal(h.requests.at(-1).left, 0);
   h.scroll(0);
-  h.previous.dispatchEvent(new Event('click'));
+  h.key('ArrowLeft');
   assert.equal(h.requests.at(-1).left, 780);
 });
 
@@ -88,6 +88,16 @@ test('l’accueil ne présente plus de bouton de lecture ou de pause', () => {
   const home = fs.readFileSync('src/pages/home.html', 'utf8');
   assert.doesNotMatch(home, /data-carousel-playback|edition-play|diaporama en pause/);
   assert.equal((home.match(/data-carousel-to=/g) || []).length, 3);
+});
+
+test('la navigation visible se limite aux trois pastilles, sans compteur ni flèches', () => {
+  const home = fs.readFileSync('src/pages/home.html', 'utf8');
+  const controls = home.match(/<div class="edition-controls"[\s\S]*?<\/div>/)[0];
+  assert.doesNotMatch(controls, /edition-counter|edition-steps|data-carousel-(next|prev)|<svg/);
+  assert.equal(controls.replace(/<[^>]+>/g, '').trim(), '');
+  assert.deepEqual([...controls.matchAll(/data-carousel-to="(\d+)"/g)].map(m => m[1]), ['0','1','2']);
+  assert.match(controls, /class="sr-only" data-carousel-current/);
+  assert.equal((controls.match(/aria-pressed="true"/g) || []).length, 1);
 });
 
 test('le diaporama boucle toutes les 2,5 secondes, même sous le pointeur', () => {
@@ -101,7 +111,7 @@ test('le diaporama boucle toutes les 2,5 secondes, même sous le pointeur', () =
     assert.equal(h.requests.at(-1).left, left);
     h.scroll(left);
   }
-  assert.equal(h.current.parentElement['aria-live'], 'off');
+  assert.equal(h.current['aria-live'], 'off');
 });
 
 test('le temps repart après chaque geste, un retour à l’onglet ou à la photo', () => {
@@ -127,7 +137,7 @@ test('le temps repart après chaque geste, un retour à l’onglet ou à la phot
   assert.equal(h.requests.length, 1);
   h.scroll(390);
   h.advance(2300);
-  h.next.dispatchEvent(new Event('click'));
+  h.key('ArrowRight');
   h.scroll(780);
   h.advance(2499);
   assert.equal(h.requests.length, 2);
@@ -141,18 +151,18 @@ test('la navigation au clavier suspend la boucle jusqu’à la sortie du carrous
   h.carousel.dispatchEvent(new Event('focusin'));
   h.advance(7500);
   assert.equal(h.requests.length, 0);
-  assert.equal(h.current.parentElement['aria-live'], 'polite');
+  assert.equal(h.current['aria-live'], 'polite');
   h.carousel.dispatchEvent(new Event('focusout'));
   h.advance(2500);
   assert.equal(h.requests.length, 1);
-  assert.equal(h.current.parentElement['aria-live'], 'off');
+  assert.equal(h.current['aria-live'], 'off');
 });
 
 test('le réglage de mouvement réduit reste prioritaire et réversible', () => {
   const h = monter(true);
   h.advance(7500);
   assert.equal(h.requests.length, 0);
-  h.next.dispatchEvent(new Event('click'));
+  h.key('ArrowRight');
   assert.equal(h.requests[0].behavior, 'instant');
   h.scroll(390);
   h.preference.matches = false;
@@ -174,11 +184,11 @@ test('le geste manuel, les touches et le redimensionnement suivent la photo visi
   h.key('ArrowRight');
   assert.equal(h.requests.at(-1).left, 390);
   h.scroll(389);
-  assert.equal(h.current.textContent, '02');
+  assert.equal(h.current.textContent, 'Opus Gris');
   h.track.clientWidth = 200;
   h.track.scrollLeft = 400;
   h.window.dispatchEvent(new Event('resize'));
-  assert.equal(h.current.textContent, '03');
+  assert.equal(h.current.textContent, 'Opus Burgundy');
   h.key('Home');
   h.key('End');
   assert.deepEqual(h.requests.slice(-2).map(r => r.left), [0, 400]);
@@ -188,11 +198,11 @@ test('le geste manuel, les touches et le redimensionnement suivent la photo visi
   assert.equal(h.requests.length, count);
 });
 
-test('les vignettes ouvrent leur photo et signalent la sélection après un geste', () => {
+test('les pastilles ouvrent leur photo et signalent la sélection après un geste', () => {
   const h = monter();
-  const selection = () => h.thumbnails.map(button => button['aria-pressed']);
+  const selection = () => h.dots.map(button => button['aria-pressed']);
   assert.deepEqual(selection(), ['true', 'false', 'false']);
-  h.thumbnails[2].dispatchEvent(new Event('click'));
+  h.dots[2].dispatchEvent(new Event('click'));
   assert.equal(h.requests.at(-1).left, 780);
   h.scroll(780);
   assert.deepEqual(selection(), ['false', 'false', 'true']);
@@ -201,6 +211,17 @@ test('les vignettes ouvrent leur photo et signalent la sélection après un gest
   assert.equal(h.key('ArrowRight', {}, h.carousel), false);
   assert.equal(h.key('ArrowRight', {}, h.controls), true);
   assert.equal(h.requests.at(-1).left, 780);
+});
+
+test('le lien produit s’efface pendant la traversée des pastilles et revient au repos', () => {
+  const h = monter();
+  assert.equal(h.track['data-sliding'], false);
+  h.scroll(180);
+  assert.equal(h.track['data-sliding'], true);
+  h.scroll(310);
+  assert.equal(h.track['data-sliding'], true);
+  h.scroll(390);
+  assert.equal(h.track['data-sliding'], false);
 });
 
 test('la piste attend un déplacement avant de demander l’alignement natif des photos', () => {
