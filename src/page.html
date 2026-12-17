@@ -4,7 +4,7 @@
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 <div class="prog" id="prog" aria-hidden="true"></div>
 
-<div class="edition-service"><a href="/aide/#commander">Livraison offerte au Maroc</a></div>
+<div class="edition-service" role="region" aria-label="Livraison et paiement"><a href="/aide/#commander">Livraison offerte au Maroc <span aria-hidden="true"></span> Paiement à la livraison</a></div>
 <header class="hdr">
   <div class="wrap hdr-in">
     <a class="brand" href="/" aria-label="Benka Shoes, accueil"><img class="brand-logo" src="/assets/marque/benka.png" width="440" height="120" alt="Benka Shoes"></a>
@@ -14,16 +14,17 @@
     </nav>
     <div class="hdr-act">
       <button class="icbtn menubtn" id="menubtn" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navmob">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg width="23" height="23" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8h20M2 16h20"/></svg>
       </button>
-      <button class="mobile-search-trigger" id="searchbtn" aria-label="Rechercher un modèle, un coloris ou une référence" aria-controls="navmob" aria-expanded="false"><i class="search-symbol" aria-hidden="true"></i></button>
-      <button class="cartbtn" id="cartbtn" aria-label="Panier"><i class="bag-symbol" aria-hidden="true"></i><span class="cart-label">Panier</span> <b id="cartcount">0</b></button>
+      <button class="mobile-search-trigger" id="searchbtn" aria-label="Rechercher un modèle, un coloris, une pointure ou une référence" aria-controls="navmob" aria-expanded="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/></svg><span>Rechercher</span></button>
+      <button class="cartbtn" id="cartbtn" aria-label="Panier"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4.5 7h15l1 14h-17zM8.5 10V5.5a3.5 3.5 0 017 0V10"/></svg><span class="cart-label">Panier</span> <b id="cartcount">0</b></button>
     </div>
   </div>
   <nav class="navmob" id="navmob" aria-label="Recherche et navigation" hidden>
     <div class="menu-search" role="search">
       <label for="menu-query"><i class="search-symbol" aria-hidden="true"></i></label>
-      <input type="search" id="menu-query" aria-label="Rechercher un modèle, un coloris ou une référence" placeholder="Modèle, coloris ou référence…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <input type="search" id="menu-query" aria-label="Rechercher un modèle, un coloris, une pointure ou une référence" placeholder="Rechercher, ex. Oslo noir 38" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" class="menu-effacer" hidden>Effacer</button>
       <button class="menu-fermer" type="button" aria-label="Fermer la recherche et le menu"><span aria-hidden="true">×</span></button>
     </div>
     <p id="menu-search-status" role="status"></p>
@@ -54,11 +55,12 @@
     <div class="ftr-in">
       <div>
         <a class="brand" href="/" aria-label="Benka Shoes, accueil"><img class="brand-logo" src="/assets/marque/benka-clair.png" width="440" height="120" alt="Benka Shoes"></a>
-        <p class="serif" style="color:var(--band-soft);max-width:34ch">À Fès, notre atelier coupe le daim et monte chaque paire à la main.</p>
+        <p class="serif">Chaque paire est coupée et montée à la main dans notre atelier de Fès.</p>
       </div>
-      <div><h5>Collection</h5><ul id="ftrmodels"></ul></div>
-      <div><h5>Aide</h5><ul>
+      <div><h2>Collection</h2><ul id="ftrmodels"></ul><a class="ftr-trios" href="/collection/#packs">Composer un trio</a></div>
+      <div><h2>La maison</h2><ul>
         <li><a href="/maison/">Notre atelier à Fès</a></li>
+        <li><a href="/showroom/">Le showroom</a></li>
         <li><a href="/aide/#tailles">Guide des pointures</a></li>
         <li><a href="/aide/#faq">Entretien du daim</a></li>
         <li><a href="/aide/#commander">Livraison &amp; commande</a></li>
@@ -67,7 +69,8 @@
     </div>
     <div class="copyline">
       <span id="ftrcopy">© 2026 Benkashoes</span>
-      <span>Prix en dirhams, TVA incluse · Paiement à la livraison ou par virement</span>
+      <span>Prix en dirhams, TVA incluse</span>
+      <a class="ftr-top" href="#top">Haut de page <span aria-hidden="true">↑</span></a>
     </div>
   </div>
 </footer>

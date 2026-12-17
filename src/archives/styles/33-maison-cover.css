@@ -124,7 +124,3 @@
   .campagne-liens { grid-area: liens; margin-top: 6px; gap: 6px 18px; }
   .campagne-boutique { padding-inline: 14px; gap: 16px; }
 }
-.reassort-details{margin-top:12px;padding:0 12px;border:1px solid var(--line);border-radius:4px;font:400 .9rem/1.5 var(--fu)}
-.reassort-details summary{padding:12px 0;min-height:44px;cursor:pointer;color:var(--accent-text);font-weight:600}
-.reassort-details p{margin:0 0 10px;color:var(--fg)}.reassort-sizes{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:12px}
-.reassort-sizes a{display:inline-flex;min-width:48px;min-height:44px;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line-2);text-decoration:none;color:var(--fg)}

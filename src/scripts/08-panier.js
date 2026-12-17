@@ -21,6 +21,12 @@ function disponibilitePanier(){
 }
 // Actualiser la livraison sur place, sans recréer les champs en cours de saisie.
 function afficherStockActuel(){
+  // Les données ont déjà été reçues. Garder le dialogue et son zoom intacts,
+  // puis contrôler la pointure avant de rendre la main à la fiche.
+  if(S.panel==='sheet'){
+    const photo=$('#overlays .photo-dialog[open]');
+    if(photo){photo.dataset.actualiserStock='1';return;}
+  }
   if(S.panel==='cart'&&S.step===2&&$('#checkout-livraison')){
     const {alerte,achatOuvert}=disponibilitePanier();
     const message=$('#overlays .checkout-error');
@@ -36,11 +42,11 @@ function cartHTML(){
   const {alerte,achatOuvert}=disponibilitePanier();
   let body,foot;
   if(S.step===3&&S.lastOrder){const o=S.lastOrder;
-    body=`<div style="text-align:center;padding-top:18px">
+    body=`<div class="order-recap">
       <div class="okmark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12.5l5.2 5L20 6.5"/></svg></div>
       <span class="eyebrow">${o.saved?'Commande reçue':'Récapitulatif à transmettre'}</span><div class="ordref">${esc(o.ref)}</div>
       <p class="note" style="max-width:34ch;margin:8px auto 0">${o.canal==='tableur'
-        ? `Votre commande est arrivée à l'atelier. On vous rappelle au <b>${esc(o.customer.phone)}</b> pour confirmer la disponibilité et la livraison.`
+        ? `L’atelier a reçu votre commande. Nous vous rappellerons au <b>${esc(o.customer.phone)}</b> pour confirmer la disponibilité et la livraison.`
         : o.saved
         ? `Votre commande a bien été enregistrée. Conservez cette référence pour le suivi auprès de l’atelier.`
         : `Votre récapitulatif est prêt. Envoyez-le à l'atelier : il confirme la disponibilité et vous rappelle pour la livraison.`}</p>
@@ -82,13 +88,13 @@ function cartHTML(){
       <a class="btn btn-out btn-sm" href="/collection/" data-act="closep" style="margin-top:18px">Voir la collection</a></div>`;
     foot='';
   } else {
-    body=blackFridayCartNote(pricing)+`<div class="steps" style="margin-bottom:16px"><b data-on="1">Panier</b><i></i><b>Livraison</b><i></i><b>Confirmation</b></div>`
+    body=blackFridayCartNote(pricing)+`<div class="steps" style="margin-bottom:16px"><b data-on="1" aria-current="step">Panier</b><i></i><b>Livraison</b><i></i><b>Confirmation</b></div>`
       +(alerte?`<p class="checkout-error" role="alert">${esc(alerte)}</p>`:'')
       +S.cart.map((it,n)=>{const p=prod(it.id);return `<div class="citem">
         <div class="cthumb">${visuel(p,it.c)}</div>
         <div><h4>${p.name}</h4><div class="meta">${colorName(p,it.c)} · Pointure ${it.s}</div>
-          <div class="qty"><button data-act="qty" data-n="${n}" data-d="-1" aria-label="Retirer un">−</button><span class="num">${it.q}</span><button data-act="qty" data-n="${n}" data-d="1" aria-label="Ajouter un" ${it.q>=Math.min(10,stockLigne(it))?'disabled':''}>+</button></div></div>
-        <div class="right"><b class="num">${fmt(priceOf(p)*it.q)}</b><button class="lnk" data-act="rm" data-n="${n}">Retirer</button></div></div>`;}).join('')
+          <div class="qty"><button data-act="qty" data-n="${n}" data-d="-1" aria-label="Retirer une paire de ${p.name} ${colorName(p,it.c)}, ${it.s}">−</button><span class="num">${it.q}</span><button data-act="qty" data-n="${n}" data-d="1" aria-label="Ajouter une paire de ${p.name} ${colorName(p,it.c)}, ${it.s}" ${it.q>=Math.min(10,stockLigne(it))?'disabled':''}>+</button></div></div>
+        <div class="right"><b class="num">${fmt(priceOf(p)*it.q)}</b><button class="lnk" data-act="rm" data-n="${n}" aria-label="Retirer ${p.name} ${colorName(p,it.c)}, ${it.s} du panier">Retirer</button></div></div>`;}).join('')
       +actionsPartageTrio()
       +`<button class="continue-shopping" data-act="continue-shopping">Continuer à choisir mes paires <span aria-hidden="true">↗</span></button><p class="note" style="margin-top:16px">${SHIPFREE===0||SHIPCOST===0?'Livraison offerte, partout au Maroc.':(sub>=SHIPFREE?'Livraison offerte sur cette commande.':`Encore ${fmt(SHIPFREE-sub)} pour la livraison offerte.`)}</p>`;
     foot=`<div class="totals"><div><span>Sous-total</span><span class="num">${fmt(pricing.gross)}</span></div>${pricing.discount?`<div class="bf-discount"><span>Offre trio · ${blackFridayPackLabel(pricing.pack)}</span><span class="num">−${fmt(pricing.discount)}</span></div>`:''}
@@ -98,6 +104,7 @@ function cartHTML(){
   }
   return `<div class="panel left" role="dialog" aria-modal="true" aria-labelledby="cart-panel-title">
     <div class="panel-hd"><h3 id="cart-panel-title" tabindex="-1">${S.step===3?(S.lastOrder?.saved?'Merci':'Votre récapitulatif'):S.step===2?'Livraison':'Votre panier'}</h3>
+      ${S.step===1?'<span id="cart-feedback" role="status"></span>':''}
       <button class="close" data-act="closep" aria-label="Fermer">✕</button></div>
     <div class="panel-bd">${body}</div>${foot?`<div class="panel-ft">${foot}</div>`:''}</div>`;
 }
@@ -228,7 +235,7 @@ async function placeOrder(){
   if(!S.cart.every(i=>commandable(prod(i.id)))){S.step=1;draw();return;}
   const f=readForm();S.form=f;
   const erreurs=erreursLivraison(f);afficherErreursLivraison(erreurs);
-  if(Object.keys(erreurs).length){toast('Vérifiez les champs indiqués.');return;}
+  if(Object.keys(erreurs).length)return;
   if(f.country!=='Maroc'){S.checkoutError='Pour une livraison hors Maroc, contactez l’atelier pour un devis.';draw();return;}
   const pricing=cartPricing(),sub=pricing.sub,ship=shipCost();
   const o={ref:newRef(),createdAt:new Date().toISOString(),status:'nouvelle',source:'boutique',

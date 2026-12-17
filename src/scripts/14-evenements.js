@@ -7,7 +7,10 @@ function draw(){
   const memeVue=memePanneau&&!nouvelleEtape;
   if(S.panel==='cart'&&S.step===2&&$('#f_name'))S.form=readForm();
   const defilement=$('#overlays .panel-bd')?.scrollTop||0;
-  const galerieX=$('#overlays .galerie')?.scrollLeft||0;
+  const anciennePhoto=$('#overlays .sheet-media');
+  const memeColoris=S.panel==='sheet'&&anciennePhoto?.dataset.color===S.sheet.c
+    &&anciennePhoto.closest('[data-product]').dataset.product===S.sheet.id;
+  const galerieX=memeColoris?anciennePhoto.querySelector('.galerie').scrollLeft:0;
   const focus=document.activeElement;
   const action=focus?.dataset.act;
   const cle=focus?.dataset.k,taille=focus?.dataset.s;
@@ -18,6 +21,7 @@ function draw(){
   $('#shopview').hidden=adm;$('#admview').hidden=!adm;
   if(adm)$('#admview').innerHTML=admHTML();else if(renderGrid()){revelations();}
   poserLogo();
+  actualiserRecherche();
   const o=$('#overlays');
   if(S.panel==='sheet'&&S.sheet.s!=null){
     const p=prod(S.sheet.id);
@@ -33,13 +37,14 @@ function draw(){
     if(memeVue&&action){
       cible=[...o.querySelectorAll('[data-act]')].find(el=>el.dataset.act===action&&el.dataset.k===cle&&el.dataset.s===taille&&el.dataset.n===ligne&&el.dataset.d===sens&&!el.disabled);
     }
-    (cible||o.querySelector(nouvelleEtape?'#cart-panel-title':'.close'))?.focus({preventScroll:true});
+    (cible||o.querySelector('#product-panel-title, #cart-panel-title, .close'))?.focus({preventScroll:true});
     if(cible&&selection&&selection[0]!==null)try{cible.setSelectionRange(...selection);}catch(e){}
   }
   if(memeVue){
     const bd=o.querySelector('.panel-bd'),g=o.querySelector('.galerie');
     if(bd)bd.scrollTop=defilement;if(g)g.scrollLeft=galerieX;
   }
+  if(S.panel==='sheet')installerGalerie(o);
   panneauAffiche=S.panel;etapePanierAffichee=S.panel==='cart'?S.step:null;
   if(!S.panel&&retourFocus){
     const retour=retourFocus.isConnected?retourFocus:$('#cartbtn');
@@ -157,7 +162,6 @@ document.addEventListener('click',async e=>{
   else if(a==='fam'){S.filter=d.k;draw();}
   else if(a==='col'){S.colorFilter=S.colorFilter===d.k?null:d.k;draw();}
   else if(a==='filters-reset'){S.colorFilter=null;S.sizeFilter=null;S.osloSizeFilter=null;S.filter='tous';draw();}
-  else if(a==='photos'){const g=$('#overlays .galerie');if(g)g.scrollBy({left:+d.d*g.clientWidth,behavior:MOTION?'smooth':'auto'});}
   else if(a==='open'){const p=prod(d.id),c=d.c||p.colors[0];
     if(t.tagName==='A'&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))return;
     e.preventDefault();
@@ -198,8 +202,15 @@ document.addEventListener('click',async e=>{
     if(S.packMode&&!modelesRestants(S.packMode,S.cart).some(modele=>modele.id===id))S.packMode=null;
     if(ex)ex.q++;else S.cart.push({id,c,s,q:1});
     syncCart();S.step=1;
-    if(S.packMode&&packProgress(S.cart).missing>0){goPackCollection();toast('Paire ajoutée · encore '+packProgress(S.cart).missing+' pour votre trio');}
-    else{S.panel='cart';draw();toast(S.packMode?'Votre trio est prêt':'Ajouté au panier');}
+    if(S.packMode&&packProgress(S.cart).missing>0)goPackCollection();
+    else{
+      S.panel='cart';draw();
+      const avis=$('#cart-feedback');
+      if(avis){
+        avis.textContent=S.packMode?'Trio prêt':'Paire ajoutée';
+        setTimeout(()=>{avis.textContent='';},3500);
+      }
+    }
     bumpCart();
     const pr=prod(id);
     mesure('AddToCart',{content_type:'product',content_ids:[refMeta(id,c)],
@@ -320,8 +331,13 @@ function trouverArticles(recherche){
   const otherColorNames={burgundy:'bordeaux',marine:'bleu marine',noir:'noire noires noirs'};
   const code=recherche.trim(),phrase=normalise(code);
   if(!phrase)return [];
-  const words=phrase.split(' '),matches=[];
+  // Une référence doit rester exacte. En texte libre, accepter aussi « Oslo noir 38 ».
+  const tokens=phrase.split(' '),matches=[];
+  const sizeToken=!code.includes('/')&&tokens.find(word=>/^\d{2}$/.test(word));
+  const words=sizeToken?tokens.filter(word=>word!==sizeToken&&word!=='eu'&&word!=='pointure'&&word!=='taille'):tokens;
+  const description=words.join(' ');
   for(const product of CATALOG){
+    if(sizeToken&&!sizesOf(product).includes(Number(sizeToken)))continue;
     for(const color of product.colors){
       const name=product.name+' · '+colorName(product,color);
       const reference=articleReference(product,color);
@@ -331,22 +347,39 @@ function trouverArticles(recherche){
         const terms=normalise([name,product.sub,otherColorNames[color]||''].join(' '));
         if(!words.every(word=>terms.includes(word)))continue;
       }
-      matches.push({product,color,name,size:size||null});
+      const item={product,color,name,size:size||Number(sizeToken)||null};
+      // « Opus Marron » désigne le Marron, distinct du Marron taupe.
+      if(description===normalise(name))return [item];
+      matches.push(item);
     }
   }
   return matches;
 }
+let actualiserRecherche=()=>{};
 (function initMobileMenu(){
   const menu=$('#navmob'), toggle=$('#menubtn'), search=$('#searchbtn');
   if (!menu || !toggle || !search) return;
   const query=$('#menu-query'), destinations=$('#menu-destinations');
   const results=$('#menu-results'), status=$('#menu-search-status');
   const close=menu.querySelector('.menu-fermer'), allModels=$('#menu-tout');
+  const erase=menu.querySelector('.menu-effacer');
   let opener=toggle;
+  let items=[];
+  actualiserRecherche=()=>{
+    // Lors d’une mise à jour du stock, ne pas remplacer le lien sous le clavier.
+    for(const {product,color,size,details,price} of items){
+      const unavailable=size&&stockCol(product,color,sizesOf(product).indexOf(size))<=0;
+      details.textContent=colorName(product,color)+(size?' · '+size+' EU':'')+(unavailable?' · Épuisé':'');
+      price.innerHTML=prixModeleHTML(product);
+    }
+  };
 
   function updateResults(){
     const phrase=query.value.trim();
+    items=[];
     results.replaceChildren();
+    erase.hidden=!query.value;
+    menu.scrollTop=0;
     status.textContent='';
     destinations.hidden=Boolean(phrase);
     results.hidden=!phrase;
@@ -354,29 +387,41 @@ function trouverArticles(recherche){
     if (!phrase) return;
 
     const matches=trouverArticles(phrase);
-    for (const {product,color,name,size} of matches) {
+    for (const {product,color,size} of matches) {
       const link=document.createElement('a');
       link.href='/collection/#'+product.id+'-'+color+(size?'/'+size:'');
       const thumbnail=document.createElement('span');
       thumbnail.className='menu-thumbnail';
       thumbnail.setAttribute('aria-hidden','true');
       thumbnail.innerHTML=visuel(product,color,true,0,'48px');
-      let label=name;
-      if(size){
-        label+=' · '+size+' EU';
-        if(stockCol(product,color,sizesOf(product).indexOf(size))<=0)label+=' · Épuisé';
-      }
-      link.append(thumbnail,document.createTextNode(label));
+      const label=document.createElement('div');
+      const title=document.createElement('strong');
+      title.textContent=product.name;
+      const details=document.createElement('div');
+      label.append(title,details);
       const price=document.createElement('small');
-      price.innerHTML=prixModeleHTML(product);
-      link.append(price);
+      items.push({product,color,size,details,price});
+      link.append(thumbnail,label,price);
       results.append(link);
     }
+    actualiserRecherche();
     allModels.hidden=matches.length>0;
     status.textContent=matches.length ? matches.length+(matches.length===1?' paire trouvée':' paires trouvées') : 'Aucune paire trouvée. Vérifiez la référence ou essayez un modèle ou un coloris.';
   }
 
+  function placeMenu(){
+    menu.style.setProperty('--menu-top',Math.round(menu.parentElement.getBoundingClientRect().bottom-1)+'px');
+  }
   function setOpen(open){
+    if(open){
+      // Mesurer l’en-tête avant l’affichage pour ne pas laisser de jour sous le menu.
+      placeMenu();
+      addEventListener('scroll',placeMenu,{passive:true});
+      addEventListener('resize',placeMenu,{passive:true});
+    }else{
+      removeEventListener('scroll',placeMenu);
+      removeEventListener('resize',placeMenu);
+    }
     menu.hidden=!open;
     toggle.setAttribute('aria-expanded',String(open));
     search.setAttribute('aria-expanded',String(open));
@@ -392,15 +437,26 @@ function trouverArticles(recherche){
     const open=menu.hidden||opener!==search;
     opener=search;
     setOpen(open);
-    if(open)query.focus();
+    if(open)query.focus({preventScroll:true});
   });
   close.addEventListener('click',()=>{setOpen(false);opener.focus();});
+  erase.addEventListener('click',()=>{query.value='';updateResults();query.focus();});
   query.addEventListener('input',updateResults);
   query.addEventListener('keydown',event=>{
-    if (event.key!=='Enter' || !results.firstElementChild) return;
+    if(!results.firstElementChild)return;
+    if(event.key==='ArrowDown'){event.preventDefault();results.firstElementChild.focus();return;}
+    if(event.key!=='Enter')return;
     event.preventDefault();
     if (results.childElementCount===1) results.firstElementChild.click();
     else results.firstElementChild.focus();
+  });
+  results.addEventListener('keydown',event=>{
+    if(event.key!=='ArrowDown'&&event.key!=='ArrowUp')return;
+    const link=event.target.closest('a');
+    if(!link)return;
+    event.preventDefault();
+    const next=event.key==='ArrowDown'?link.nextElementSibling:(link.previousElementSibling||query);
+    next?.focus();
   });
   menu.addEventListener('click',e=>{if(e.target.closest('a'))setOpen(false);});
   function closeOutside(e){
@@ -415,6 +471,7 @@ function trouverArticles(recherche){
 })();
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='pw'){e.preventDefault();document.querySelector('[data-act="login"]')?.click();return;}
+  if(e.target.closest?.('.photo-dialog'))return;
   if(e.key==='Escape'&&S.panel){fermerPanneau();return;}
   if(e.key==='Tab'&&S.panel){
     const els=[...document.querySelectorAll('#overlays .panel button:not([disabled]),#overlays .panel a[href],#overlays .panel input:not([disabled]),#overlays .panel select:not([disabled]),#overlays .panel textarea:not([disabled]),#overlays .panel summary,#overlays .panel [tabindex]')].filter(el=>el.tabIndex>=0&&el.getClientRects().length&&!el.closest('[hidden]'));

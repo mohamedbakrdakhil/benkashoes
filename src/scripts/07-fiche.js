@@ -186,19 +186,28 @@ function sheetHTML(referenceOpen=false){
     }
   }
   return `<div class="panel plein" data-product="${p.id}" role="dialog" aria-modal="true" aria-label="${p.name}">
-    <div class="panel-hd"><span class="eyebrow">${p.id==='as'?'AS by BENKA · LA COLLECTION':'BENKA · LA COLLECTION '+p.name.toUpperCase()}</span>
+    <div class="panel-hd"><span class="eyebrow" id="product-panel-title" tabindex="-1">${p.id==='as'?'AS by BENKA · LA COLLECTION':'BENKA · LA COLLECTION '+p.name.toUpperCase()}</span>
       <button class="close" data-act="closep" style="margin-left:auto" aria-label="Fermer">✕</button></div>
     ${inPack?`<div class="sheet-pack-step">Votre trio · Paire ${Math.min(3,cartCount()+1)} sur 3 <span>— choisissez le coloris et la pointure</span></div>`:''}
     <div class="panel-bd">
-      <div class="sheet-media">
-        ${galerie(p,c)}
-        <div class="gallery-controls"><span>${nbPhotos(p.id,c)} ${nbPhotos(p.id,c)>1?'vues':'vue'} · ${colorName(p,c)}</span>${nbPhotos(p.id,c)>1?`<div><button data-act="photos" data-d="-1" aria-label="Photo précédente">←</button><button data-act="photos" data-d="1" aria-label="Photo suivante">→</button></div>`:''}</div>
+      <div class="sheet-media" data-color="${c}">
+        <div class="sheet-gallery">
+          ${galerie(p,c)}
+          <button class="gallery-zoom" type="button" aria-label="Agrandir la photo" aria-haspopup="dialog">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6M6 10h8m-4-4v8"/></svg>
+          </button>
+          ${nbPhotos(p.id,c)>1?`<div class="gallery-controls">
+            <button type="button" data-act="photos" data-d="-1" aria-label="Photo précédente">←</button>
+            <span class="gallery-position" aria-live="polite" aria-atomic="true">1 / ${nbPhotos(p.id,c)}</span>
+            <button type="button" data-act="photos" data-d="1" aria-label="Photo suivante">→</button>
+          </div><div class="gallery-thumbs" role="group" aria-label="Choisir une vue"></div>`:''}
+        </div>
         ${p.id==='opus'?`<details class="product-360"><summary>Explorer la vue à 360° <span aria-hidden="true">＋</span></summary>${rotorHTML(p,c)}</details>`:''}
       </div>
       <div class="sheet-details"><span class="eyebrow">${p.id==='as'?'Mule à boucle · Clous argentés':p.id==='oslo'?p.sub:'Daim de veau · Atelier de Fès'}</span>
       <div class="sheet-top"><h2>${p.name}</h2><span class="sheet-price num">${prixModeleHTML(p)}</span></div>
       <div class="fld"><div class="fld-lab"><span class="t">Coloris</span><span class="v">${colorName(p,c)}</span></div>
-        <div class="colrow" role="group" aria-label="Coloris">${p.colors.map(k=>`<button class="colopt" data-act="setcol" data-k="${k}" aria-pressed="${k===c}"><i style="background:linear-gradient(135deg,${COLORS[k].c},${COLORS[k].d})"></i>${colorName(p,k)}</button>`).join('')}</div></div>
+        <div class="colrow" role="group" aria-label="Coloris">${p.colors.map(k=>`<button class="colopt" data-act="setcol" data-k="${k}" title="${att(colorName(p,k))}" aria-pressed="${k===c}"><i aria-hidden="true" style="background:linear-gradient(135deg,${COLORS[k].c},${COLORS[k].d})"></i><span class="sr-only">${colorName(p,k)}</span></button>`).join('')}</div></div>
       <div class="fld"><div class="fld-lab"><span class="t">Pointure EU</span><span class="v">${selectedSizeLabel}</span></div>
         <div class="sizegrid" id="product-sizes" role="group" aria-label="Pointures EU">${sizes.map((s,i)=>{
           const quantity=stockCol(p,c,i);

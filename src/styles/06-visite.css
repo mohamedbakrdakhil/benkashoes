@@ -323,15 +323,12 @@
      width:100% faisait tomber le tirage de 79 à 55 px, l'inverse du but. */
   .niche .pv{height:76%;width:auto;max-width:100%;min-height:0}
 }
-html.degrade .visite,html.degrade .atelier{height:auto!important}
-html.degrade .visite-stage,html.degrade .at-stage{position:static;height:auto;min-height:0;padding-block:52px}
-html.degrade .world,html.degrade .vhint,html.degrade .vprog,html.degrade .vskip,html.degrade .at-bar{display:none}
+html.degrade .visite{height:auto!important}
+html.degrade .visite-stage{position:static;height:auto;min-height:0;padding-block:52px}
+html.degrade .world,html.degrade .vhint,html.degrade .vprog,html.degrade .vskip{display:none}
 html.degrade .visite-ui{position:static;pointer-events:auto}
 html.degrade .visite-ui::after{display:none}
 html.degrade .vcap{position:static;opacity:1!important;padding-block:22px}
-html.degrade .at-track{flex-wrap:wrap;transform:none!important;gap:18px}
-html.degrade .at-ph{width:min(320px,100%)}
-html.degrade .at-img img{transform:none!important;width:100%}
 html.degrade [data-rv]{opacity:1!important;transform:none!important}
 
 @media(prefers-reduced-motion:reduce){

@@ -58,13 +58,13 @@ function renderPackGuide(){
   if(!on)return;
   const progress=packProgress(S.cart);
   const title=blackFridayPackLabel(S.packMode)+' · '+fmt(PRIX_TRIOS_BLACK_FRIDAY[S.packMode]);
-  const hint=price.packs?'Offre appliquée · Livraison offerte':progress.count+' / 3 paires choisies';
+  const hint=price.packs?'Offre appliquée · Livraison offerte':progress.count+(progress.count===1?' paire choisie':' paires choisies')+' sur 3';
   const liens=restants.map(m=>`<a href="${m.ancre}">Choisir ${m.nom}</a>`).join('');
   const pairs=S.cart.flatMap(i=>Array.from({length:Math.min(3,i.q)},()=>i)).slice(0,3);
   const slots=[0,1,2].map(n=>{
     const ligne=pairs[n];
     return `<span class="pack-guide-slot ${ligne?'filled':''}">${ligne?visuel(prod(ligne.id),ligne.c,true,0,'46px'):n+1}</span>`;
   }).join('');
-  const html=`<div><div class="pack-guide-title" role="status" aria-live="polite"><b>${title}</b><small>${hint}</small></div><div class="pack-guide-links">${liens}</div></div><div class="pack-guide-slots">${slots}</div><button class="btn" data-act="pack-cart">${progress.count>=3?'Voir mon trio →':'Voir mon panier'}</button><button class="pack-guide-close" data-act="pack-stop" aria-label="Quitter le guide du trio, conserver mon panier">✕</button>`;
+  const html=`<div><div class="pack-guide-title" role="status" aria-live="polite"><b>${title}</b><small>${hint}</small></div><div class="pack-guide-links">${liens}</div></div><div class="pack-guide-slots" aria-hidden="true">${slots}</div><button class="btn" data-act="pack-cart">${progress.count>=3?'Voir mon trio →':'Voir mon panier'}</button><button class="pack-guide-close" data-act="pack-stop" aria-label="Quitter le guide du trio, conserver mon panier">✕</button>`;
   if(el.innerHTML!==html)el.innerHTML=html;
 }

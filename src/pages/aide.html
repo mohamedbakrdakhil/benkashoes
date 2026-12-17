@@ -1,53 +1,72 @@
-<section class="inner-intro help-intro wrap"><span class="eyebrow">Service client Benka</span><h1>Comment pouvons-nous <br><em>vous aider ?</em></h1><nav class="help-shortcuts" aria-label="Trouver une réponse"><a href="#tailles">Ma pointure</a><a href="#commander">Ma commande</a><a href="#faq">Mes questions</a><a href="#ftrcontact">Nous contacter</a></nav></section><section class="sec wrap" id="tailles">
-  <div class="sec-head rv">
-    <div>
-      <span class="eyebrow">Guide des pointures</span>
-      <h2 style="margin-top:12px">Trouver sa pointure.</h2>
-    </div>
-    <p class="serif">Posez le talon contre un mur et marquez l’extrémité de l’orteil le plus long. Mesurez les deux pieds debout et comparez la plus grande longueur au tableau pour Opus et AS by BENKA.</p>
-  </div>
-  <div class="scroll-x rv" tabindex="0" role="region" aria-label="Tableau des pointures, défilement horizontal"><table class="sizetable"><caption class="sr-only">Guide des pointures Opus et AS by BENKA, mesures en millimètres</caption>
-    <thead><tr><th>Pointure EU</th><th>Pied (mm)</th><th>Longueur première</th><th>Largeur normale</th><th>Largeur large</th></tr></thead>
-    <tbody id="sizebody"></tbody>
-  </table></div>
-  <aside class="oslo-sizing" id="guide-oslo" aria-labelledby="guide-oslo-title">
-    <div><h3 id="guide-oslo-title">Les pointures Oslo</h3><p>Oslo se décline en 36, 37, 38, 39 et 40 EU. Retrouvez les pointures disponibles sur la fiche de chaque coloris.</p></div>
-    <a href="mailto:benkashoes@gmail.com?subject=Conseil%20pointure%20Oslo">Demander conseil à l’atelier ↗</a>
-  </aside>
-  <div class="pledges">
-    <div class="pledge">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M3 7h13v10H3zM16 10h3.5l1.5 3v4H16z"/><circle cx="7" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/></svg>
-      <h4>Expédition sous 48 h</h4><p>Au Maroc, toute commande confirmée avant 14 h part le jour même. La livraison est offerte, sans minimum.</p>
-    </div>
-    <div class="pledge">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4.5h4.5"/></svg>
-      <h4>Essayez avant de payer</h4><p>Avec le paiement à la livraison, vous pouvez voir et essayer votre paire avant de la régler.</p>
-    </div>
-    <div class="pledge">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-      <h4>Qualité garantie</h4><p>Daim confectionné à Fès, coupe et montage à la main sur forme. Chaque paire est contrôlée à l’atelier avant de partir.</p>
-    </div>
-  </div>
+<section class="inner-intro help-intro wrap">
+  <span class="eyebrow">Service client Benka</span>
+  <h1>Comment vous <em>aider ?</em></h1>
+  <nav class="help-shortcuts" aria-label="Trouver une réponse">
+    <a href="#tailles">Pointures</a>
+    <a href="#commander">Livraison</a>
+    <a href="#faq">Questions</a>
+    <a href="#ftrcontact">Contact</a>
+  </nav>
 </section>
-
-<div class="arcade" aria-hidden="true"></div>
+<section class="sec wrap" id="tailles">
+  <div class="help-sizing">
+    <div class="sec-head rv">
+      <div><span class="eyebrow">Guide Opus et AS by Benka</span><h2>Trouver sa <em>pointure</em></h2></div>
+      <p>Debout, talon contre un mur, marquez l’extrémité de votre orteil le plus long. Mesurez les deux pieds et gardez la plus grande longueur.</p>
+      <div class="help-tool"><form id="foot-guide" hidden>
+        <label for="foot-length">Longueur du pied en millimètres</label>
+        <div class="help-measure">
+          <input id="foot-length" type="text" inputmode="numeric" maxlength="5" placeholder="Ex. 252" autocomplete="off" aria-describedby="foot-result">
+          <button type="submit">Voir ma taille <span aria-hidden="true">→</span></button>
+        </div>
+        <p id="foot-result" role="status"></p>
+      </form></div>
+      <a class="help-crosslink" href="#guide-oslo">Vous cherchez une Oslo ? <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="scroll-x rv" tabindex="0" role="region" aria-label="Mesures des pointures, tableau à défilement horizontal">
+      <table class="sizetable">
+        <caption>Opus et AS <span>Mesures en mm</span></caption>
+        <thead><tr><th scope="col">EU</th><th scope="col">Pied</th><th scope="col">Semelle<br>intérieure</th><th scope="col">Largeur<br>normale</th><th scope="col">Largeur<br>large</th></tr></thead>
+        <tbody id="sizebody">@@POINTURES@@</tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="oslo-sizing" id="guide-oslo" aria-labelledby="guide-oslo-title">
+    <div><h3 id="guide-oslo-title">Pour le modèle Oslo</h3><p>Oslo chausse du 36 au 40 EU. Sélectionnez un coloris pour vérifier les pointures disponibles.</p></div>
+    <div><a href="/collection/#oslo">Voir les Oslo <span aria-hidden="true">→</span></a><a href="mailto:benkashoes@gmail.com?subject=Conseil%20pointure%20Oslo">Demander conseil <span aria-hidden="true">↗</span></a></div>
+  </aside>
+</section>
 <section class="sec wrap" id="commander">
   <div class="sec-head rv">
-    <div><span class="eyebrow">Passer commande</span><h2 style="margin-top:12px">De la commande<br>à la livraison.</h2></div>
-    <p class="serif">Choisissez vos paires et indiquez votre adresse. L’atelier vous contacte pour confirmer la commande. Vous pouvez régler à la livraison ou par virement.</p>
+    <div><span class="eyebrow">Commandes et livraison</span><h2>Du panier <em>à votre porte</em></h2></div>
+    <p>Au Maroc, la livraison est offerte sans minimum d’achat. Réglez votre commande à la livraison ou par virement.</p>
   </div>
   <div class="steps-grid">
-    <div class="step"><div class="no">01</div><h4>Composez votre sélection</h4><p>Choisissez le coloris et la pointure de chaque paire. En cas de doute sur la taille, l’atelier peut vous conseiller à partir de la longueur de votre pied.</p></div>
-    <div class="step"><div class="no">02</div><h4>Validez le panier</h4><p>Votre commande arrive directement à l’atelier avec une référence. Rien à envoyer : gardez simplement la référence sous la main.</p></div>
-    <div class="step"><div class="no">03</div><h4>L’atelier confirme</h4><p>On vérifie la disponibilité dans la pointure et le coloris demandés, puis on vous rappelle sous 24 heures ouvrées pour valider l’adresse.</p></div>
-    <div class="step"><div class="no">04</div><h4>Expédition et livraison</h4><p>Au Maroc, votre commande quitte l’atelier sous 48 h. Le délai d’acheminement jusqu’à votre adresse dépend ensuite de la destination.</p></div>
+    <div class="step"><div class="no">01</div><h3>Votre sélection</h3><p>Choisissez le modèle, la couleur et la pointure de chaque paire.</p></div>
+    <div class="step"><div class="no">02</div><h3>La commande</h3><p>Renseignez votre adresse et validez le panier. Conservez la référence qui s’affiche.</p></div>
+    <div class="step"><div class="no">03</div><h3>La confirmation</h3><p>L’atelier vous rappelle sous 24 heures ouvrées pour vérifier les disponibilités et votre adresse.</p></div>
+    <div class="step"><div class="no">04</div><h3>L’expédition</h3><p>Votre commande quitte l’atelier sous 48 h. Le délai de livraison dépend de votre destination.</p></div>
+  </div>
+  <div class="pledges">
+    <div class="pledge">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M3 7h13v10H3zM16 10h3.5l1.5 3v4H16z"/><circle cx="7" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/></svg>
+      <h3>Livraison offerte</h3><p>Au Maroc, les commandes confirmées avant 14 h partent le jour même.</p>
+    </div>
+    <div class="pledge">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4.5h4.5"/></svg>
+      <h3>Essayez avant de payer</h3><p>Avec le paiement à la livraison, vous pouvez voir et essayer votre paire avant de la régler.</p>
+    </div>
+    <div class="pledge">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      <h3>Contrôle à l’atelier</h3><p>À Fès, chaque paire est vérifiée à la main avant de quitter l’atelier.</p>
+    </div>
   </div>
 </section>
 
 <section class="sec wrap" id="faq">
   <div class="sec-head rv">
-    <div><span class="eyebrow">Questions fréquentes</span><h2 style="margin-top:12px">Vos questions.</h2></div>
-    <p class="serif">Une autre question ? <a href="#ftrcontact">Écrivez à l’atelier</a>, nous répondons dans la journée.</p>
+    <div><span class="eyebrow">Questions fréquentes</span><h2>Vos <em>questions</em></h2></div>
+    <p>Besoin d’un conseil personnalisé ?<br><a href="#ftrcontact">Écrivez à l’atelier <span aria-hidden="true">↓</span></a></p>
   </div>
   <div class="faq rv" id="faqlist"></div>
 </section>

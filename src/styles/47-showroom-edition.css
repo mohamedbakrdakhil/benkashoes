@@ -1,57 +1,91 @@
-/* La couverture est une page d’édition. La visite est chargée à la demande. */
-[data-page="showroom"] .showroom-cover {
-  --papier-riad: #f4efe5;
-  --encre-riad: #27241f;
-  min-height: 0; display: grid; align-items: stretch; grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr);
-  gap: 0; padding: 0; color: var(--encre-riad); background: var(--papier-riad); text-shadow: none;
+/* Riad — une entrée photographique, la visite en 3D seulement sur demande. */
+[data-page="showroom"] .showroom-cover{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;
+  min-height:0;align-items:stretch;gap:0;padding:0;border:0;background:#463226;color:white;text-shadow:none
 }
-[data-page="showroom"] .showroom-cover[hidden], .showroom-cover #showroom-start[hidden] { display: none }
-[data-page="showroom"] .showroom-cover::after, .showroom-cover .btn::before { content: none }
-.riad-edition-photo { grid-area: 1 / 2; position: relative; min-height: min(670px, 74svh); margin: 0; isolation: isolate; background: #9f8b70; overflow: hidden }
-.riad-edition-photo picture, .riad-edition-photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 53% 54% }
-.riad-edition-photo::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, #241e166e); pointer-events: none }
-.riad-edition-photo figcaption { position: absolute; z-index: 1; left: clamp(18px,3vw,44px); right: clamp(18px,3vw,44px); bottom: 22px; display: flex; justify-content: space-between; gap: 12px; font: 500 .64rem/1.5 var(--fu); letter-spacing: .13em; text-transform: uppercase; color: white; text-shadow: 0 1px 6px #19140c }
-.showroom-cover .showroom-cover-copy { grid-area: 1 / 1; align-self: center; width: 100%; padding: clamp(42px,6.2vw,105px) clamp(24px,5.5vw,104px); text-align: left }
-.showroom-cover .riad-eyebrow, .riad-extraits-title { font: 600 .61rem/1.55 var(--fu); letter-spacing: .17em; text-transform: uppercase; color: #6a5948 }
-.riad-eyebrow span { padding-inline: .45em; color: #866f56 }
-[data-page="showroom"] .showroom-cover h1 { color: var(--encre-riad); margin: .27em 0 .24em; font: 400 clamp(4rem,7.8vw,8rem)/.94 var(--fb); letter-spacing: -.055em }
-.showroom-cover h1 em { display: block; color: #745439; font-family: inherit; font-weight: 400 }
-.showroom-cover .showroom-cover-copy > p { font: 400 clamp(.94rem,1.2vw,1.06rem)/1.65 var(--fu); color: #534b40; max-width: 38ch; margin: 0 }
-.showroom-cover .showroom-cover-actions { display: flex; gap: 5px 22px; align-items: center; flex-wrap: wrap; margin: 23px 0 0 }
-.showroom-cover .showroom-cover-actions .btn { color: #fffaf0; background: #29251f; border: 1px solid #29251f; border-radius: 0; width: auto; min-height: 48px; padding: 12px 19px; font: 500 .84rem/1.4 var(--fu); letter-spacing: .005em; text-transform: none; box-shadow: none; gap: 16px }
-.showroom-cover .showroom-cover-actions .btn:hover { color: #fffaf0; background: #493c2e }
-.showroom-cover .showroom-collection { display: inline-flex; align-items: center; width: fit-content; min-height: 44px; color: #342e26; font: 500 .82rem/1.45 var(--fu); text-decoration: underline; text-underline-offset: 5px }
-.showroom-cover :is(a,button,summary):focus-visible { outline: 2px solid #695039; outline-offset: 4px }
-.showroom-cover #showroom-status:empty { display: none }
-.showroom-cover #showroom-status:not(:empty) { margin-top: 8px; font-size: .84rem }
-.riad-extraits { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 10px; margin-top: clamp(26px,3vw,46px); border-top: 1px solid #cfc5b7; padding-top: 13px; max-width: 440px }
-.riad-extraits-title { grid-column: 1/-1; font-size: .57rem }
-.riad-extraits .riad-side { position: static; display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; height: auto; min-height: 48px; padding: 2px; text-align: left; border: 0; border-radius: 0; box-shadow: none; color: #332e27; text-decoration: none; background: none }
-.riad-extraits .riad-side img { width: clamp(30px,3.8vw,58px); height: 40px; object-fit: contain; flex: none }
-.riad-extraits .riad-side span { color: inherit; font: 500 .88rem/1.25 var(--fu); letter-spacing: 0 }
-.riad-extraits .riad-side small { display: block; color: #665b4c; font: .73rem/1.35 var(--fu) }
-.riad-extraits .riad-side i { color: #6a5642; font: .8rem var(--fu) }
-.riad-extraits .riad-side:hover span { text-decoration: underline; text-underline-offset: 3px }
-.riad-parcours-statique { margin-top: 18px; color: #3a342c; font: .87rem/1.65 var(--fu) }
-.riad-parcours-statique summary { cursor: pointer; padding-block: 9px }
-.riad-parcours-statique ol { padding-left: 1.55em; column-count: 2; column-gap: 20px; list-style: decimal }
-.showroom-cover-copy:has(#showroom-start:not([hidden])) .riad-parcours-statique { display: none }
-.visite-riad .tour-controls, .visite-riad .showroom-close, .visite-riad .vskip, .visite-riad .riad-picker { border-color: #aa967c; background: #29231eeb; color: #fbf6ed; border-radius: 0 }
-.visite-riad .tour-controls button, .visite-riad .riad-picker a { color: #fbf6ed }
-.visite-riad .tour-controls button:enabled:hover, .visite-riad .riad-picker a:hover { background: #594934 }
-@media (max-width: 740px) {
-  [data-page="showroom"] .showroom-cover { display: flex; flex-direction: column; gap: 0; padding: 0 }
-  .riad-edition-photo { min-height: 0; height: clamp(210px, 40svh, 395px) }
-  .riad-edition-photo figcaption { bottom: 14px; font-size: .57rem }
-  .showroom-cover .showroom-cover-copy { padding: 28px clamp(20px,6vw,36px) 32px }
-  [data-page="showroom"] .showroom-cover h1 { font-size: clamp(3.35rem,12vw,5rem); margin: 10px 0 14px }
-  .showroom-cover h1 em { display: inline }
-  .showroom-cover .showroom-cover-actions { margin-top: 16px }
-  .showroom-cover .showroom-cover-actions .btn { font-size: .86rem }
-  .riad-extraits .riad-side img { width: 46px }
-  .riad-extraits { margin-top: 21px }
+[data-page="showroom"] .showroom-cover[hidden],.showroom-cover #showroom-start[hidden]{display:none}
+.showroom-cover::after,.showroom-cover .btn::before{content:none}
+.riad-edition-photo{grid-area:1/1;position:relative;overflow:hidden;margin:0}
+.riad-edition-photo picture,.riad-edition-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:60% 52%}
+.riad-edition-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(30,16,10,.79),rgba(35,18,12,.53) 34%,rgba(30,15,10,.04) 67%),linear-gradient(180deg,transparent 71%,rgba(31,17,10,.52));pointer-events:none}
+.riad-edition-photo figcaption{position:absolute;z-index:1;right:var(--gutter);bottom:36px;color:white;font:500 11px/1.5 var(--fu);letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 6px #2e1b13}
+.riad-edition-photo figcaption span,.riad-eyebrow span{padding:0 .65em}
+.showroom-cover .showroom-cover-copy{
+  grid-area:1/1;position:relative;width:100%;z-index:1;
+  min-height:clamp(590px,calc(100svh - 107px),990px);display:flex;flex-direction:column;
+  justify-content:center;align-items:flex-start;text-align:left;padding:clamp(62px,6.3vw,128px) 7.2vw
 }
-@media (prefers-reduced-motion: no-preference) {
-  .visite-riad[data-showroom-active="true"] .visite-ui { animation: riad-entrer .32s ease-out }
-  @keyframes riad-entrer { from { opacity: 0 } to { opacity: 1 } }
+.showroom-cover .riad-eyebrow{font:530 11px/1.5 var(--fu);text-transform:uppercase;letter-spacing:.14em;color:#fff}
+[data-page="showroom"] .showroom-cover h1{font:400 clamp(5.4rem,8.7vw,10rem)/.92 var(--fb);letter-spacing:-.055em;color:#fffaf5;margin:.27em 0 .18em}
+.showroom-cover h1 em{display:block;color:inherit;font-weight:400}
+.showroom-cover .showroom-cover-copy>p{font:400 clamp(15px,1.2vw,17px)/1.6 var(--fu);color:#fffaf5;max-width:37ch;margin:0;text-shadow:0 1px 5px #28140e70}
+.showroom-cover .showroom-cover-actions{display:flex;align-items:center;gap:8px 25px;flex-wrap:wrap;margin-top:28px}
+.showroom-cover .showroom-cover-actions .btn,.showroom-cover #showroom-start[hidden]+a{
+  display:inline-flex;color:var(--fg);background:var(--bg);border:0;border-radius:0;width:fit-content;
+  min-height:54px;padding:12px 22px;font:500 14px/1.3 var(--fu);letter-spacing:0;text-transform:none;box-shadow:none;gap:24px;text-decoration:none
+}
+.showroom-cover-actions .btn span{font-size:21px}
+.showroom-cover .showroom-cover-actions .btn:hover,.showroom-cover #showroom-start[hidden]+a:hover{color:var(--accent-text);background:#f5e9e3}
+.showroom-cover .showroom-collection{display:inline-flex;align-items:center;min-height:44px;color:white;font:480 14px/1.4 var(--fu);text-underline-offset:5px;text-decoration:underline}
+.showroom-cover-copy :is(a,button,summary):focus-visible{outline:2px solid white;outline-offset:5px}
+.showroom-cover #showroom-status:not(:empty){font-size:14px;margin-top:10px}
+.riad-parcours-statique{color:white;font:450 14px/1.5 var(--fu)}
+.riad-parcours-statique summary{cursor:pointer;padding-block:11px;min-height:44px}
+.riad-parcours-statique[open]{flex-basis:100%}
+.riad-parcours-statique ol{list-style:decimal;padding-left:1.55em;text-shadow:0 1px 4px #26140a}
+.riad-parcours-statique li{padding-block:3px}
+.showroom-cover-copy:has(#showroom-start:not([hidden])) .riad-parcours-statique{display:none}
+.riad-extraits{
+  display:grid;align-items:center;grid-template-columns:1.1fr 1fr 1fr auto;
+  background:var(--bg);color:var(--fg);gap:clamp(20px,3.5vw,50px);
+  padding:clamp(40px,5vw,88px) max(var(--gutter),calc((100vw - 1440px) / 2 + var(--gutter)))
+}
+.showroom-cover .riad-extraits-title{margin:0;font:400 clamp(2rem,3.3vw,3.7rem)/1.06 var(--fb);letter-spacing:-.045em;color:var(--fg)}
+.showroom-cover .riad-extraits-title em{display:block;color:inherit;font-weight:400}
+.riad-extraits .riad-side{position:static;display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;height:auto;text-align:left;border:0;border-radius:0;background:none;color:var(--fg);text-decoration:none;box-shadow:none}
+.riad-extraits .riad-side img{width:45%;height:auto;object-fit:contain;max-width:160px;flex:none}
+.riad-extraits .riad-side span{font:400 clamp(1.5rem,2.1vw,2.4rem)/1.05 var(--fb);letter-spacing:-.03em;color:inherit}
+.riad-extraits .riad-side small{display:block;color:var(--fg-soft);font:400 14px/1.4 var(--fu);margin-top:6px;letter-spacing:0}
+.riad-extraits .riad-side i{color:var(--fg-soft);font:400 14px/1 var(--fu)}
+.riad-extraits .edition-link{margin:0;align-self:center}
+.riad-extraits .riad-side:hover span{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#visite.visite-preview+.showroom-exit{display:none}
+.visite-riad :is(.tour-controls,.showroom-close,.vskip,.riad-picker){border-color:#aa967c;background:#29231eeb;color:#fbf6ed;border-radius:0}
+.visite-riad .tour-controls button,.visite-riad .riad-picker a{color:#fbf6ed}
+.visite-riad .tour-controls button:enabled:hover,.visite-riad .riad-picker a:hover{background:#594934}
+@media(max-width:960px){
+  .riad-extraits{grid-template-columns:1fr 1fr;gap:28px 20px}
+  .riad-extraits .edition-link{grid-area:1/2;justify-self:end}
+  .showroom-cover .riad-extraits-title em{display:inline}
+}
+@media(max-width:740px){
+  .showroom-cover .showroom-cover-copy{min-height:clamp(595px,calc(100svh - 94px),850px);padding:clamp(195px,39svh,370px) var(--gutter) clamp(32px,6svh,64px);justify-content:end}
+  .riad-edition-photo img{object-position:79% center}
+  .riad-edition-photo::after{background:linear-gradient(180deg,transparent 17%,#29140d24 30%,#27160fcb 62%,#23120ff0)}
+  .riad-edition-photo figcaption{display:none}
+  .showroom-cover .riad-eyebrow{font-size:10px;letter-spacing:.11em}
+  [data-page="showroom"] .showroom-cover h1{font-size:clamp(3.35rem,15.4vw,6rem);margin:.35em 0 .28em}
+  .showroom-cover h1 em{display:inline}
+  .showroom-cover .showroom-cover-actions{margin-top:20px;gap:10px 18px}
+  .showroom-cover .showroom-cover-actions .btn{font-size:14px;gap:18px;padding-inline:18px}
+  .riad-extraits .riad-side{display:grid;grid-template-columns:1fr auto;gap:12px 4px}
+  .riad-extraits .riad-side img{width:100%;grid-column:1/-1;justify-self:center}
+  .showroom-cover .riad-extraits-title em{display:block}
+  .riad-extraits .edition-link{font-size:13px;gap:8px}
+  .riad-extraits .riad-side span{font-size:1.7rem}
+}
+@media(max-width:500px){
+  .showroom-cover .showroom-cover-actions{width:100%;gap:4px;justify-content:center}
+  .showroom-cover #showroom-start[hidden]+a{justify-content:center;width:100%}
+  .showroom-cover .showroom-cover-actions .btn{justify-content:space-between;width:100%}
+  .showroom-cover .showroom-collection{margin:0 auto}
+}
+@media(max-width:405px){
+  .showroom-cover .showroom-cover-copy{padding-bottom:24px;padding-top:clamp(158px,32svh,280px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .visite-riad[data-showroom-active="true"] .visite-ui{animation:riad-entrer .32s ease-out}
+  @keyframes riad-entrer{from{opacity:0}to{opacity:1}}
+  .riad-extraits .riad-side img{transition:transform .6s var(--ease-out)}
+  .riad-extraits .riad-side:hover img{transform:scale(1.05)}
 }
