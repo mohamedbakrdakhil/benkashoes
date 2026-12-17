@@ -18,14 +18,11 @@ function monter(reducedMotion = false) {
   }));
   controls.querySelectorAll = () => thumbnails;
   const attributes = {setAttribute(name, value) { this[name] = value; }};
-  const playback = Object.assign(new EventTarget(), attributes, {
-    toggleAttribute(name, enabled) { this[name] = enabled; }
-  });
   const current = {textContent: '01', parentElement: {...attributes}};
   const slides = [{}, {}, {}];
   const requests = [];
   const window = new EventTarget();
-  const elements = {track, controls, current, playback, prev: previous, next};
+  const elements = {track, controls, current, prev: previous, next};
   carousel.querySelector = selector => elements[selector.slice('[data-carousel-'.length, -1)];
   track.querySelectorAll = () => slides;
   track.clientWidth = 390;
@@ -66,7 +63,7 @@ function monter(reducedMotion = false) {
     return event.defaultPrevented;
   }
   return {carousel, track, controls, current, slides, thumbnails, previous, next, requests, window, scroll, key,
-    playback, preference, document, advance, view};
+    preference, document, advance, view};
 }
 
 test('les flèches enchaînent les pressions rapides et bouclent entre les extrémités', () => {
@@ -87,28 +84,29 @@ test('les flèches enchaînent les pressions rapides et bouclent entre les extr�
   assert.equal(h.requests.at(-1).left, 780);
 });
 
-test('le diaporama avance toutes les cinq secondes et revient au portrait', () => {
+test('l’accueil ne présente plus de bouton de lecture ou de pause', () => {
+  const home = fs.readFileSync('src/pages/home.html', 'utf8');
+  assert.doesNotMatch(home, /data-carousel-playback|edition-play|diaporama en pause/);
+  assert.equal((home.match(/data-carousel-to=/g) || []).length, 3);
+});
+
+test('le diaporama boucle toutes les 2,5 secondes, même sous le pointeur', () => {
   const h = monter();
-  h.advance(4999);
-  assert.equal(h.requests.length, 0);
-  for (const [ms, left] of [[1,390], [5000,780], [5000,0]]) {
-    h.advance(ms);
+  h.track.dispatchEvent(Object.assign(new Event('pointerenter'), {pointerType: 'mouse'}));
+  for (const [i, left] of [390, 780, 0, 390, 780, 0].entries()) {
+    h.advance(2499);
+    assert.equal(h.requests.length, i);
+    h.advance(1);
+    assert.equal(h.requests.length, i + 1);
     assert.equal(h.requests.at(-1).left, left);
     h.scroll(left);
   }
-  h.playback.dispatchEvent(new Event('click'));
-  h.advance(10000);
-  assert.equal(h.requests.length, 3);
-  assert.equal(h.current.parentElement['aria-live'], 'polite');
-  h.playback.dispatchEvent(new Event('click'));
-  h.advance(5000);
-  assert.equal(h.requests.length, 4);
   assert.equal(h.current.parentElement['aria-live'], 'off');
 });
 
 test('le temps repart après chaque geste, un retour à l’onglet ou à la photo', () => {
   const h = monter();
-  h.advance(4900);
+  h.advance(2400);
   h.track.dispatchEvent(new Event('pointerdown'));
   h.advance(6000);
   assert.equal(h.requests.length, 0);
@@ -123,36 +121,48 @@ test('le temps repart après chaque geste, un retour à l’onglet ou à la phot
   assert.equal(h.requests.length, 0);
   h.document.hidden = false;
   h.document.dispatchEvent(new Event('visibilitychange'));
-  h.advance(4999);
+  h.advance(2499);
   assert.equal(h.requests.length, 0);
   h.advance(1);
   assert.equal(h.requests.length, 1);
-  h.track.dispatchEvent(Object.assign(new Event('pointerenter'), {pointerType: 'mouse'}));
-  h.advance(6000);
-  assert.equal(h.requests.length, 1);
-  h.track.dispatchEvent(new Event('pointerleave'));
-  h.advance(5000);
+  h.scroll(390);
+  h.advance(2300);
+  h.next.dispatchEvent(new Event('click'));
+  h.scroll(780);
+  h.advance(2499);
   assert.equal(h.requests.length, 2);
+  h.advance(1);
+  assert.equal(h.requests.at(-1).left, 0);
 });
 
-test('le réglage mouvement réduit et la navigation au clavier laissent la maîtrise aux visiteurs', () => {
-  const h = monter(true);
-  h.advance(10000);
-  assert.equal(h.requests.length, 0);
-  assert.equal(h.playback['data-paused'], true);
-  h.playback.dispatchEvent(new Event('click'));
-  h.advance(5000);
-  assert.equal(h.requests[0].behavior, 'instant');
+test('la navigation au clavier suspend la boucle jusqu’à la sortie du carrousel', () => {
+  const h = monter();
   h.carousel.matches = () => true;
   h.carousel.dispatchEvent(new Event('focusin'));
-  h.advance(10000);
+  h.advance(7500);
+  assert.equal(h.requests.length, 0);
+  assert.equal(h.current.parentElement['aria-live'], 'polite');
+  h.carousel.dispatchEvent(new Event('focusout'));
+  h.advance(2500);
   assert.equal(h.requests.length, 1);
-  assert.equal(h.playback['data-paused'], true);
-  const normal = monter();
-  normal.preference.matches = true;
-  normal.preference.dispatchEvent(new Event('change'));
-  normal.advance(6000);
-  assert.equal(normal.requests.length, 0);
+  assert.equal(h.current.parentElement['aria-live'], 'off');
+});
+
+test('le réglage de mouvement réduit reste prioritaire et réversible', () => {
+  const h = monter(true);
+  h.advance(7500);
+  assert.equal(h.requests.length, 0);
+  h.next.dispatchEvent(new Event('click'));
+  assert.equal(h.requests[0].behavior, 'instant');
+  h.scroll(390);
+  h.preference.matches = false;
+  h.preference.dispatchEvent(new Event('change'));
+  h.advance(2500);
+  assert.equal(h.requests.at(-1).left, 780);
+  h.preference.matches = true;
+  h.preference.dispatchEvent(new Event('change'));
+  h.advance(7500);
+  assert.equal(h.requests.length, 2);
 });
 
 test('le geste manuel, les touches et le redimensionnement suivent la photo visible', () => {
@@ -197,7 +207,7 @@ test('la piste attend un déplacement avant de demander l’alignement natif des
   for (const action of ['wheel','pointerdown','automatique']) {
     const h = monter();
     assert.equal(h.track['data-snap'],undefined);
-    if (action === 'automatique') h.advance(5000);
+    if (action === 'automatique') h.advance(2500);
     else h.track.dispatchEvent(new Event(action));
     assert.equal(h.track['data-snap'],'');
   }

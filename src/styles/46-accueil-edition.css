@@ -55,12 +55,10 @@
 }
 .edition-cover-link:is(:hover,:focus-visible){background:#fff;color:var(--accent)}
 .edition-controls{position:absolute;z-index:3;left:calc(var(--marge) - 15px);bottom:var(--bas);display:flex;align-items:center;gap:3px;color:white}
-.edition-controls[hidden],.edition-controls [hidden]{display:none}
+.edition-controls[hidden]{display:none}
 .edition-controls button{display:grid;place-items:center;width:44px;height:44px;padding:0;color:inherit;background:transparent;border:0}
 .edition-controls :focus-visible{outline-offset:-4px!important}
 .edition-controls svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5}
-.edition-play span{display:block;width:9px;height:12px;border-inline:2px solid}
-.edition-play[data-paused] span{width:0;height:0;border:0;border-block:6px solid transparent;border-left:9px solid;transform:translateX(1px)}
 .edition-counter{display:block;font:500 .72rem/1 var(--fu);font-variant-numeric:tabular-nums;letter-spacing:.065em;white-space:nowrap}
 .edition-counter b{font-weight:600}
 .edition-steps{display:flex;gap:4px;margin-inline:9px}
@@ -157,7 +155,7 @@
   .edition-cover h1 em{display:inline}
   .edition-cover .edition-kicker{font-size:.6rem;letter-spacing:.15em}
   .edition-cover-link{min-height:48px;gap:1.5rem;font-size:.83rem;padding:11px 19px}
-  .edition-controls{left:calc(var(--marge) - 14px);gap:0}
+  .edition-controls{left:var(--marge);gap:0}
   .edition-controls button:is([data-carousel-prev],[data-carousel-next]){display:none}
   .edition-counter{font-size:.64rem}
   .edition-steps{gap:3px;margin-inline:7px}
@@ -174,7 +172,7 @@
   .edition-cover h1{font-size:clamp(2.8rem,min(9.5vw,15svh),5.6rem);margin:14px 0 12px}
   .edition-cover-link{min-height:44px;gap:16px;padding:10px 15px;font-size:13px}
   .edition-controls button:is([data-carousel-prev],[data-carousel-next]){display:none}
-  .edition-controls{left:calc(var(--marge) - 12px);gap:2px}
+  .edition-controls{left:var(--marge);gap:2px}
   .edition-steps{margin-inline:6px}
   .edition-steps button{width:clamp(28px,4vw,50px)}
   .edition-photo-link{font-size:12px}
