@@ -54,17 +54,27 @@
   background:var(--bg);color:var(--fg);text-decoration:none;font:520 .865rem/1.3 var(--fu);pointer-events:auto
 }
 .edition-cover-link:is(:hover,:focus-visible){background:#fff;color:var(--accent)}
-.edition-controls{position:absolute;z-index:3;left:calc(var(--marge) - 15px);bottom:var(--bas);display:flex;align-items:center;gap:3px;color:white}
+.edition-controls{
+  position:absolute;z-index:3;left:50%;bottom:var(--bas);transform:translateX(-50%);
+  display:flex;align-items:center;color:white
+}
 .edition-controls[hidden]{display:none}
-.edition-controls button{display:grid;place-items:center;width:44px;height:44px;padding:0;color:inherit;background:transparent;border:0}
-.edition-controls :focus-visible{outline-offset:-4px!important}
-.edition-controls svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5}
-.edition-counter{display:block;font:500 .72rem/1 var(--fu);font-variant-numeric:tabular-nums;letter-spacing:.065em;white-space:nowrap}
-.edition-counter b{font-weight:600}
-.edition-steps{display:flex;gap:4px;margin-inline:9px}
-.edition-steps button{width:clamp(37px,3.6vw,80px)}
-.edition-steps button::after{content:"";height:2px;background:#fff6;width:100%}
-.edition-steps button:is([aria-pressed="true"],:hover,:focus-visible)::after{background:white}
+/* Les liens qui défilent avec les photos ne traversent pas les pastilles. */
+.edition-shots[data-sliding] figcaption{opacity:0;pointer-events:none;transition-duration:0s}
+/* Le point reste fin. Seule la zone tactile occupe 24 × 44 px. */
+.edition-controls button{
+  display:grid;place-items:center;width:24px;height:44px;padding:0;
+  color:inherit;border:0;background:transparent
+}
+.edition-controls button::after{
+  content:"";width:8px;height:8px;box-sizing:border-box;border:1px solid currentColor;
+  border-radius:50%;box-shadow:0 1px 3px #180e1640
+}
+.edition-controls button[aria-pressed="true"]::after{background:currentColor;transform:scale(1.25)}
+.edition-controls button:focus-visible{outline-offset:-2px!important}
+@media(hover:hover){
+  .edition-controls button[aria-pressed="false"]:hover::after{background:#ffffff70}
+}
 .edition-wrap{width:min(100%,1640px);margin-inline:auto;padding-inline:var(--gutter)}
 .edition-signatures,.edition-maison{padding-block:clamp(62px,7vw,128px)}
 .edition-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:clamp(24px,2.7vw,46px)}
@@ -118,11 +128,12 @@
 .edition-recit h3{font-size:clamp(2rem,3.1vw,3.4rem);line-height:1}
 .edition-recit-titre>span{font-size:1.5rem}
 @media(prefers-reduced-motion:no-preference){
-  .edition-cover-link svg,.edition-recit-titre span,.edition-underlink span,.edition-controls svg{transition:transform .36s var(--ease-out)}
-  .edition-cover-link:hover svg,.edition-controls [data-carousel-next]:hover svg{transform:translateX(4px)}
-  .edition-controls [data-carousel-prev]:hover svg{transform:translateX(-4px)}
+  .edition-cover-link svg,.edition-recit-titre span,.edition-underlink span{transition:transform .36s var(--ease-out)}
+  .edition-cover-link:hover svg{transform:translateX(4px)}
+  .edition-shot figcaption{transition:opacity .18s ease-out}
+  .edition-controls button::after{transition:background-color .25s,transform .3s var(--ease-out)}
   .edition-underlink:hover span,.edition-recit:hover .edition-recit-titre span{transform:translate(3px,-3px)}
-  .edition-photo-link>span,.edition-steps button::after,.edition-cover-link{transition:background-color .3s,color .3s}
+  .edition-photo-link>span,.edition-cover-link{transition:background-color .3s,color .3s}
 }
 @media(prefers-reduced-motion:no-preference) and (hover:hover){
   .edition-produit-photo img,.edition-recit-photo img{transition:transform .75s var(--ease-out)}
@@ -139,7 +150,6 @@
   .edition-gris img{object-position:55% 68%}
   .edition-copy{margin-left:var(--gutter)}
   .edition-cover h1{font-size:10vw}
-  .edition-controls{left:calc(var(--gutter) - 15px)}
 }
 @media(max-width:760px) and (min-height:541px),(max-width:519px){
   .edition-cover{--marge:6vw;--bas:max(10px,env(safe-area-inset-bottom));height:clamp(470px,calc(100svh - 95px),min(860px,193vw))}
@@ -155,12 +165,7 @@
   .edition-cover h1 em{display:inline}
   .edition-cover .edition-kicker{font-size:.6rem;letter-spacing:.15em}
   .edition-cover-link{min-height:48px;gap:1.5rem;font-size:.83rem;padding:11px 19px}
-  .edition-controls{left:var(--marge);gap:0}
-  .edition-controls button:is([data-carousel-prev],[data-carousel-next]){display:none}
-  .edition-counter{font-size:.64rem}
-  .edition-steps{gap:3px;margin-inline:7px}
-  .edition-steps button{width:clamp(26px,8vw,44px)}
-  .edition-shot figcaption{right:var(--marge)}
+  .edition-shot figcaption{right:var(--marge);max-width:calc(50% - var(--marge) - 48px);text-align:right}
   .edition-photo-link{font-size:.73rem;gap:8px}
   .edition-photo-link>span{width:28px;height:28px;font-size:1rem}
 }
@@ -171,10 +176,6 @@
   .edition-cover .edition-kicker>span{width:20px}
   .edition-cover h1{font-size:clamp(2.8rem,min(9.5vw,15svh),5.6rem);margin:14px 0 12px}
   .edition-cover-link{min-height:44px;gap:16px;padding:10px 15px;font-size:13px}
-  .edition-controls button:is([data-carousel-prev],[data-carousel-next]){display:none}
-  .edition-controls{left:var(--marge);gap:2px}
-  .edition-steps{margin-inline:6px}
-  .edition-steps button{width:clamp(28px,4vw,50px)}
   .edition-photo-link{font-size:12px}
   .edition-shot figcaption{right:max(var(--marge),env(safe-area-inset-right))}
   .edition-bordeaux img{object-position:50% 56%}
@@ -200,8 +201,14 @@
   .edition-trios h2{font-size:clamp(3rem,12vw,4.6rem)}
   .edition-recits{grid-template-columns:1fr;gap:34px}
 }
+@media(max-width:409px){
+  .edition-photo-link{gap:4px}
+  .edition-photo-link>span{width:auto;height:auto;font-size:.8rem;border:0;background:transparent}
+}
+@media(max-width:349px){
+  .edition-photo-link>span{display:none}
+  .edition-photo-link{text-decoration:underline;text-underline-offset:4px}
+}
 @media(max-width:365px){
-  .edition-controls .edition-counter{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
-  .edition-steps{margin:0}
   .edition-cover h1{font-size:14.6vw}
 }

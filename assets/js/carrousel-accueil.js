@@ -4,9 +4,7 @@
   const track = carousel.querySelector('[data-carousel-track]');
   const controls = carousel.querySelector('[data-carousel-controls]');
   const current = carousel.querySelector('[data-carousel-current]');
-  const previous = carousel.querySelector('[data-carousel-prev]');
-  const next = carousel.querySelector('[data-carousel-next]');
-  const thumbnails = controls.querySelectorAll('[data-carousel-to]');
+  const dots = controls.querySelectorAll('[data-carousel-to]');
   const slides = Array.from(track.querySelectorAll('[data-carousel-slide]'));
   if (slides.length < 2) return;
 
@@ -21,7 +19,7 @@
   function schedule() {
     window.clearTimeout(timer);
     const manual = reducedMotion.matches || keyboardFocus;
-    current.parentElement.setAttribute('aria-live', manual ? 'polite' : 'off');
+    current.setAttribute('aria-live', manual ? 'polite' : 'off');
     if (manual || !onScreen || document.hidden || pointerHeld) return;
     timer = window.setTimeout(() => move(1), 2500);
   }
@@ -33,15 +31,17 @@
     // extrémités pendant un geste élastique.
     const position = track.scrollLeft / width;
     const index = Math.max(0, Math.min(slides.length - 1, Math.round(position)));
+    const aligned = Math.abs(track.scrollLeft - index * width) < 2;
+    track.toggleAttribute('data-sliding', !aligned);
     if (index !== visible) {
       visible = index;
-      current.textContent = String(index + 1).padStart(2, '0');
+      current.textContent = slides[index].getAttribute('aria-label');
       slides.forEach((slide, i) => { slide.inert = i !== index; });
-      thumbnails.forEach(button => {
+      dots.forEach(button => {
         button.setAttribute('aria-pressed', String(Number(button.dataset.carouselTo) === index));
       });
     }
-    if (target === index && Math.abs(track.scrollLeft - index * width) < 2) target = null;
+    if (target === index && aligned) target = null;
   }
 
   // Activer l’aimantation dès le premier geste ou le premier changement de vue.
@@ -66,9 +66,7 @@
 
   // Une seconde pression pendant l'animation part de la photo demandée.
   const move = step => goTo((target ?? visible) + step);
-  previous.addEventListener('click', () => move(-1));
-  next.addEventListener('click', () => move(1));
-  thumbnails.forEach(button => {
+  dots.forEach(button => {
     button.addEventListener('click', () => goTo(Number(button.dataset.carouselTo)));
   });
 
