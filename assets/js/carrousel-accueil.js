@@ -4,7 +4,6 @@
   const track = carousel.querySelector('[data-carousel-track]');
   const controls = carousel.querySelector('[data-carousel-controls]');
   const current = carousel.querySelector('[data-carousel-current]');
-  const playback = carousel.querySelector('[data-carousel-playback]');
   const previous = carousel.querySelector('[data-carousel-prev]');
   const next = carousel.querySelector('[data-carousel-next]');
   const thumbnails = controls.querySelectorAll('[data-carousel-to]');
@@ -14,26 +13,17 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let visible = -1;
   let target = null;
-  let playing = Boolean(playback) && !reducedMotion.matches;
+  let keyboardFocus = false;
   let onScreen = !window.IntersectionObserver;
   let pointerHeld = false;
-  let hovering = false;
   let timer;
 
   function schedule() {
     window.clearTimeout(timer);
-    if (!playing || !onScreen || document.hidden || pointerHeld || hovering) return;
-    timer = window.setTimeout(() => move(1), 5000);
-  }
-
-  function setPlayback(enabled) {
-    playing = enabled;
-    const label = enabled ? 'Mettre le diaporama en pause' : 'Lancer le diaporama';
-    playback.setAttribute('aria-label', label);
-    playback.title = label;
-    playback.toggleAttribute('data-paused', !enabled);
-    current.parentElement.setAttribute('aria-live', enabled ? 'off' : 'polite');
-    schedule();
+    const manual = reducedMotion.matches || keyboardFocus;
+    current.parentElement.setAttribute('aria-live', manual ? 'polite' : 'off');
+    if (manual || !onScreen || document.hidden || pointerHeld) return;
+    timer = window.setTimeout(() => move(1), 2500);
   }
 
   function sync() {
@@ -114,24 +104,22 @@
   window.addEventListener('resize', sync);
   sync();
   controls.hidden = false;
-  if (!playback) return;
 
-  playback.addEventListener('click', () => setPlayback(!playing));
+  // Le survol ne bloque pas la boucle. Le clavier garde la main tant
+  // que le visiteur parcourt les liens et commandes du carrousel.
   carousel.addEventListener('focusin', event => {
-    if (event.target !== playback && event.target.matches(':focus-visible')) setPlayback(false);
-  });
-  track.addEventListener('pointerenter', event => {
-    hovering = event.pointerType === 'mouse';
+    keyboardFocus = event.target.matches(':focus-visible');
     schedule();
   });
-  track.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+  carousel.addEventListener('focusout', () => {
+    keyboardFocus = false;
+    schedule();
+  });
   document.addEventListener('visibilitychange', () => {
     pointerHeld = false;
     schedule();
   });
-  reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) setPlayback(false);
-  });
+  reducedMotion.addEventListener('change', schedule);
   if (window.IntersectionObserver) {
     const observer = new window.IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting && entry.intersectionRatio >= .15;
@@ -139,6 +127,5 @@
     }, {threshold: .15});
     observer.observe(track);
   }
-  playback.hidden = false;
-  setPlayback(playing);
+  schedule();
 })();
