@@ -28,6 +28,12 @@ livrées, annulées, chiffre d'affaires livré.
 L'ordre avec la mise en ligne du site est sans importance : l'ancien script
 ignore l'origine, et le nouveau écrit « Non transmis » si elle manque.
 
+## En attendant l'installation
+
+Le site ajoute déjà l'origine à la fin de la colonne **Note** :
+`[Origine : Instagram · Publicité · trio-noel]`. Une fois l'onglet Origine en
+place, retirer `noteAvecOrigine` de `08-panier.js` pour ne pas l'écrire deux fois.
+
 ## Lire les colonnes
 
 - **Canal** : ce qui a amené le client cette fois-ci. **Premier canal** : la

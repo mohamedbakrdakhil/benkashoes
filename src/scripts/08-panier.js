@@ -183,10 +183,12 @@ async function envoyerAuTableur(o,cle,leurre){
     }catch(e){return {ok:false,refus:true,message:'Le tarif du trio est momentanément indisponible. Votre panier est conservé. Réessayez dans un moment.'};}
     finally{clearTimeout(timeout);}
   }
+  const origine=typeof origineCommande==='function'?origineCommande():undefined;
+  const note=typeof noteAvecOrigine==='function'?noteAvecOrigine(o.note,origine):o.note;
   const charge=JSON.stringify({cle,items,
-    customer:o.customer,note:o.note,expectedTotal:o.total,pricingVersion,site:leurre||'',
+    customer:o.customer,note,expectedTotal:o.total,pricingVersion,site:leurre||'',
     // Lue ici et non dans la signature : elle ne doit pas changer la clé d'envoi.
-    origine:typeof origineCommande==='function'?origineCommande():undefined});
+    origine});
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
   try{
     const r=await fetch(SHOP.tableur,{method:'POST',mode:'cors',signal:controller.signal,

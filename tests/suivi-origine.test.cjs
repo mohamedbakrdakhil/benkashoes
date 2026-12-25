@@ -84,6 +84,17 @@ test('un achat arrive chez Google avec la référence de la commande et sans coo
   assert.equal(JSON.stringify(e[2].items),'[{"item_id":"opus-beige","item_name":"Opus Beige","item_variant":"38","price":279,"quantity":1}]');
 });
 
+test('l’origine suit la note du client sans jamais la couper',()=>{
+  const n=(note,url,local={})=>{const p=page({url,local});p.env.note=note;return p.run('noteAvecOrigine(note,origineCommande())')};
+  const pub=S+'?utm_source=ig&utm_medium=paid&utm_campaign=trio-noel';
+  assert.equal(n('',pub),'[Origine : Instagram · Publicité · trio-noel]');
+  assert.equal(n('Pied large',pub),'Pied large\n[Origine : Instagram · Publicité · trio-noel]');
+  assert.equal(n('',S),'[Origine : Direct ou inconnu]');
+  assert.equal(n('Pied large',pub,non),'Pied large');
+  const longue='a'.repeat(490);assert.equal(n(longue,pub),longue);
+  assert.equal(page().run("noteAvecOrigine('x',undefined)"),'x');
+});
+
 function script(){
   const lignes=[],formules=[];
   const plage={setNumberFormat(){return this},setFontWeight(){return this},setBackground(){return this},setValues(v){lignes.push(v[0]);return this},setFormulas(v){formules.push(v[0]);return this}};

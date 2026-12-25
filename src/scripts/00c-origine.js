@@ -82,6 +82,19 @@ function origineCommande(){
       appareil:/iPhone|iPod/.test(ua)?'iPhone':/iPad|Tablet/i.test(ua)?'Tablette':/Android/.test(ua)?'Android':'Ordinateur'};
   }catch(e){return undefined;}
 }
+/* Le script Google déjà en place range la note dans la feuille, mais ignore le
+   champ « origine ». Tant qu'integrations/origine.gs n'y est pas installé, on
+   ajoute donc l'origine à la fin de la note. Le texte du client passe d'abord :
+   s'il ne reste pas la place (500 caractères côté Google), on n'ajoute rien. */
+function noteAvecOrigine(note,origine){
+  const n=String(note||''),d=origine&&origine.derniere;
+  if(!d||!d.canal||d.canal==='Suivi refusé')return n;
+  const type=d.type==='Publicité'||d.type==='Influence'?d.type:'';
+  const nom=d.canal==='Autre lien suivi'?d.source:d.canal==='Autre site'||d.canal==='Autre réseau'?d.site||d.source:'';
+  const ligne='[Origine : '+[d.canal,nom,type,d.campagne,d.contenu].filter(Boolean).join(' · ')+']';
+  const tout=n?n+'\n'+ligne:ligne;
+  return tout.length<=500?tout:n;
+}
 noterOrigine();
 
 /* ---------- le bandeau ---------- */
