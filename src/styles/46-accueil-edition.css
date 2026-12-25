@@ -212,3 +212,20 @@
 @media(max-width:365px){
   .edition-cover h1{font-size:14.6vw}
 }
+/* Finitions de la collection : typographie, pastilles et mouvement discret. */
+.edition-signatures .edition-modele h3{font-family:'Newsreader',serif;font-weight:400;letter-spacing:-.025em}
+.edition-signatures .edition-detail,.edition-signatures .edition-prix{font-family:'Newsreader',serif;font-weight:400;font-size:1rem;line-height:1.35;letter-spacing:.01em}
+.edition-signatures .edition-tons button::after{box-shadow:0 0 0 1px #fff,0 0 0 2px rgba(42,32,27,.35)}
+.edition-signatures .edition-tons button[aria-pressed="true"]::after{box-shadow:0 0 0 2px #fff,0 0 0 3px #51412f}
+@media (prefers-reduced-motion:no-preference){
+  .edition-copy{animation:benka-apparition .8s cubic-bezier(.22,1,.36,1) both}
+  .edition-signatures .edition-tons button::after{transition:box-shadow .25s ease,transform .25s ease}
+  .edition-signatures .edition-tons button:hover::after{transform:scale(1.12)}
+}
+@keyframes benka-apparition{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .edition-signatures .edition-piece,.edition-recits .edition-recit{animation:benka-defilement linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+  }
+}
+@keyframes benka-defilement{from{opacity:.8;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}

@@ -129,7 +129,7 @@ $VERIF<script>@@ROUTAGE@@</script>
 <meta name="twitter:title" content="$TITRE">
 <meta name="twitter:description" content="$DESC">
 <meta name="twitter:image" content="${URL}${PARTAGE}">
-<link rel="icon" href="$ICONE">
+<link rel="icon" type="image/png" sizes="1600x1600" href="/logo-source/benka-logo.png">
 <script type="application/ld+json">$SEO</script>
 <style>:root{color-scheme:only light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{margin:0}body{font:14px system-ui,sans-serif;background:#f9f8f5}
