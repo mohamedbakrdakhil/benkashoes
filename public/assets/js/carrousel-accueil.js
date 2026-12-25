@@ -15,6 +15,13 @@
   let onScreen = !window.IntersectionObserver;
   let pointerHeld = false;
   let timer;
+  let sortie, entree;
+  function terminerFondu() {
+    track.toggleAttribute('data-fondu',false);
+    sortie?.cancel();
+    entree?.cancel();
+    sortie = entree = null;
+  }
 
   function schedule() {
     window.clearTimeout(timer);
@@ -52,15 +59,32 @@
   function goTo(index) {
     enableSnap();
     target = (index + slides.length) % slides.length;
-    const wrap = Math.abs(target - visible) > 1;
-    if (wrap && !reducedMotion.matches && track.animate) {
-      track.animate([{opacity: .4}, {opacity: 1}], {duration: 320, easing: 'ease-out'});
-    }
+    const precedent = visible, suivant = target;
+    const wrap = Math.abs(suivant - precedent) > 1;
+    const photo = slides[suivant].querySelector?.('img');
+    const fondu = !reducedMotion.matches && precedent >= 0 && precedent !== suivant &&
+      photo?.naturalWidth && photo.animate && slides[precedent].animate &&
+      Math.abs(track.scrollLeft - precedent * track.clientWidth) < 2;
+    terminerFondu();
+    // Ne pas laisser la piste réancrer le défilement à la photo sortante.
+    if (fondu) track.toggleAttribute('data-fondu',true);
     track.scrollTo({
-      left: target * track.clientWidth,
-      behavior: reducedMotion.matches || wrap ? 'instant' : 'smooth'
+      left: suivant * track.clientWidth,
+      behavior: reducedMotion.matches || wrap || fondu ? 'instant' : 'smooth'
     });
     sync();
+    // Superposer brièvement le portrait sortant sans ajouter de doublon au DOM.
+    // La piste reste native et le même fondu relie la dernière photo à la première.
+    if (fondu && visible === suivant) {
+      const decalage = 'translateX(' + (suivant - precedent) * 100 + '%)';
+      sortie = slides[precedent].animate([
+        {transform:decalage, zIndex:1, opacity:1},
+        {transform:decalage, zIndex:1, opacity:0}
+      ], {duration:560, easing:'cubic-bezier(.4,0,.2,1)'});
+      sortie.onfinish = () => track.toggleAttribute('data-fondu',false);
+      entree = photo.animate([{transform:'scale(1.028)'}, {transform:'scale(1)'}],
+        {duration:1250, easing:'cubic-bezier(.22,.67,.37,1)'});
+    } else track.toggleAttribute('data-fondu',false);
     schedule();
   }
 
@@ -85,6 +109,7 @@
   controls.addEventListener('keydown', navigateWithKeyboard);
 
   track.addEventListener('pointerdown', () => {
+    terminerFondu();
     enableSnap();
     target = null;
     pointerHeld = true;
@@ -97,9 +122,9 @@
   }
   window.addEventListener('pointerup', releasePointer, {passive: true});
   window.addEventListener('pointercancel', releasePointer, {passive: true});
-  track.addEventListener('wheel', () => { enableSnap(); target = null; schedule(); }, {passive: true});
+  track.addEventListener('wheel', () => { terminerFondu(); enableSnap(); target = null; schedule(); }, {passive: true});
   track.addEventListener('scroll', sync, {passive: true});
-  window.addEventListener('resize', sync);
+  window.addEventListener('resize', () => { terminerFondu(); sync(); });
   sync();
   controls.hidden = false;
 
@@ -117,7 +142,7 @@
     pointerHeld = false;
     schedule();
   });
-  reducedMotion.addEventListener('change', schedule);
+  reducedMotion.addEventListener('change', () => { terminerFondu(); schedule(); });
   if (window.IntersectionObserver) {
     const observer = new window.IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting && entry.intersectionRatio >= .15;

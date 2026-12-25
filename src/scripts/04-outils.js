@@ -22,6 +22,7 @@ function confirmerTarifOslo(price,stock,sizes){
 }
 function appliquerCatalogueServeur(data){
   S.ov=nettoyerCatalogue(data);
+  S.stockRecu=Object.fromEntries(Object.keys(S.ov.stock).map(id=>[id,true]));
   const oslo=prod('oslo');
   confirmerTarifOslo(S.ov.prices.oslo,S.ov.stock,oslo.sizes);
 }

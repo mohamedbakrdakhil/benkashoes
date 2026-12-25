@@ -1,12 +1,20 @@
-/* Bandeau des cookies et page de confidentialité. Le bandeau passe sous les
-   panneaux : il ne doit jamais couvrir le bouton de commande. */
-.bandeau-suivi{position:fixed;z-index:30;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:720px;margin-inline:auto;display:flex;align-items:center;gap:14px 24px;padding:16px 20px;background:var(--bg);color:var(--fg);border:1px solid var(--line-2);box-shadow:0 8px 30px rgba(28,13,9,.14)}
-.bandeau-suivi[hidden]{display:none}
-.bandeau-suivi p{flex:1;margin:0;font:400 14px/1.5 var(--fu)}
-.bandeau-suivi a{color:inherit;text-underline-offset:3px}
-.bandeau-suivi div{display:flex;gap:8px}
-.bandeau-suivi button{min-height:44px;min-width:104px;padding:0 16px;font:500 14px/1.2 var(--fu);background:var(--accent);color:#fff;border:0;cursor:pointer}
-.bandeau-suivi button:hover{background:var(--accent-2)}
+/* Le bandeau appartient à la boutique. Il se retire avec elle quand la
+   fiche s'ouvre, sans masquer l'action de commande ni le bas de la page. */
+html[data-choix-attendu]{--place-choix:calc(69px + env(safe-area-inset-bottom,0px))}
+.bandeau-suivi{
+  position:sticky;z-index:23;bottom:0;display:flex;align-items:center;justify-content:center;gap:10px 3vw;
+  padding:12px var(--gutter) calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--fg);
+  border-top:1px solid var(--line);box-shadow:0 -6px 26px #35120b08
+}
+.bandeau-suivi[hidden],#shopview[inert] .bandeau-suivi,.pack-guiding .bandeau-suivi{display:none}
+.bandeau-suivi p{margin:0;font:400 13px/1.45 var(--fu);text-wrap:pretty}
+.bandeau-suivi a{color:var(--accent-text);white-space:nowrap;text-underline-offset:3px}
+.bandeau-suivi div{display:flex;gap:10px}
+.bandeau-suivi button{
+  min-height:44px;min-width:104px;padding:0 17px;font:500 13px/1.2 var(--fu);color:var(--accent);
+  border:1px solid #b59c90;background:none;cursor:pointer
+}
+.bandeau-suivi button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
 .bandeau-suivi button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .page-texte{max-width:760px}
 .page-texte h2{font:400 clamp(1.5rem,2vw,2.1rem)/1.2 var(--fb);letter-spacing:-.025em;margin:36px 0 10px}
@@ -16,7 +24,35 @@
 .page-texte ul{margin:0 0 12px;padding-left:20px;list-style:disc}
 .page-texte a{color:var(--accent-text)}
 .ftr .copyline a{color:inherit}
-@media(max-width:620px){
-  .bandeau-suivi{flex-direction:column;align-items:stretch;left:10px;right:10px;padding:14px}
+@media(max-width:760px) and (min-height:541px),(max-width:519px){
+  html[data-choix-attendu]{--place-choix:calc(115px + env(safe-area-inset-bottom,0px))}
+  .bandeau-suivi{flex-direction:column;align-items:stretch;gap:8px;padding-top:11px}
   .bandeau-suivi button{flex:1}
+  html[data-choix-attendu] .edition-cover{height:auto;grid-template-rows:clamp(210px,calc(100svh - var(--entete) - var(--place-choix) - 244px),115vw) auto}
+  html[data-choix-attendu] .edition-copy{padding-block:20px 29px}
+  html[data-choix-attendu] .edition-cover h1{margin:13px 0 5px}
+  html[data-choix-attendu] .edition-choix{margin-top:15px}
+  html[data-choix-attendu] .edition-fes{display:none}
+}
+@media(max-width:760px) and (max-height:740px) and (min-height:541px),(max-width:519px) and (max-height:540px){
+  html[data-choix-attendu] .edition-cover{grid-template-rows:clamp(194px,calc(100svh - 377px),93vw) auto}
+  html[data-choix-attendu] .edition-phrase{display:none}
+  html[data-choix-attendu] .edition-copy{padding-block:15px}
+  html[data-choix-attendu] .edition-choix{margin-top:7px}
+}
+@media(max-width:350px){
+  .bandeau-suivi p{font-size:12px}
+  html[data-choix-attendu] .edition-cover .edition-kicker{display:none}
+  html[data-choix-attendu] .edition-cover h1{margin:3px 0 0}
+}
+@media(min-width:520px) and (max-height:540px){
+  .bandeau-suivi{position:static}
+  html[data-choix-attendu]{--place-choix:0px}
+}
+@media(min-width:761px) and (min-height:541px) and (max-height:755px){
+  .edition-cover{min-height:max(418px,calc(100svh - var(--entete) - var(--place-choix,0px)))}
+  .edition-copy{padding-block:28px 62px}
+  .edition-cover h1{font-size:min(10vw,15svh);margin-block:24px 10px}
+  .edition-choix{margin-top:20px}
+  .edition-fes{max-height:12svh}
 }

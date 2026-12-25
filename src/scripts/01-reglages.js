@@ -127,16 +127,29 @@ function poserLogo(){
 
 const HASCLAUDE=!!(window.claude&&window.claude.use);
 const STATIC=!HASCLAUDE;
-// 'artifact' = base partagée Claude · 'api' = serveur Benkashoes · 'local' = ce navigateur seulement
-let MODE=HASCLAUDE?'artifact':'local';
+// Choisir le stockage avant la première interaction. Une panne du serveur
+// ne doit pas ouvrir un carnet local ou envoyer la vente au mauvais service.
+const SERVEUR=typeof document!=='undefined'&&!!document.querySelector?.('meta[name="benka-api"]');
+const DEMO=!SHOP.tableur&&typeof location!=='undefined'&&
+  (location.protocol==='file:'||['127.0.0.1','localhost','[::1]'].includes(location.hostname));
+const MODE=HASCLAUDE?'artifact':SERVEUR?'api':DEMO?'local':'vitrine';
+function espaceAtelier(){return MODE!=='vitrine'&&location.hash==='#admin';}
+function fermerSessionAtelier(){
+  if(TOKEN){
+    fetch('/api/logout',{method:'POST',headers:{authorization:'Bearer '+TOKEN,'content-type':'application/json'},
+      body:'{}',mode:'same-origin',redirect:'error',cache:'no-store',keepalive:true}).catch(()=>{});
+  }
+  TOKEN='';S.canAdmin=false;S.orders=[];S.manual=null;S.openRow=null;
+  if(S.panel==='manual')S.panel=null;
+}
 let TOKEN='';
 async function api(route,opt={}){
   const head=Object.assign({},opt.headers||{});
   if(opt.body!==undefined)head['content-type']='application/json';
-  if(TOKEN)head.authorization='Bearer '+TOKEN;
-  const r=await fetch('/api/'+route,{method:opt.method||'GET',headers:head,
+  if(TOKEN&&espaceAtelier()&&route!=='login')head.authorization='Bearer '+TOKEN;
+  const r=await fetch('/api/'+route,{method:opt.method||'GET',headers:head,cache:'no-store',mode:'same-origin',redirect:'error',
     body:opt.body!==undefined?JSON.stringify(opt.body):undefined});
   let d={};try{d=await r.json();}catch(e){}
-  if(!r.ok){const err=new Error(d.error||'Le serveur n\'a pas répondu.');err.status=r.status;throw err;}
+  if(!r.ok){if(r.status===401&&TOKEN)fermerSessionAtelier();const err=new Error(d.error||'Le serveur n\'a pas répondu.');err.status=r.status;throw err;}
   return d;}
 

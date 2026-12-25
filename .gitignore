@@ -8,3 +8,20 @@ node_modules/
 *.log
 apercus/
 perso/
+
+# Les exportations de l'atelier et les paramètres privés restent hors publication.
+.env
+.env.*
+!.env.example
+*.csv
+!flux-meta.csv
+*.tsv
+*.xlsx
+*.xls
+*.ods
+benkashoes-sauvegarde-*.json
+.clasprc.json
+.clasp.json
+credentials*.json
+*.pem
+*.key

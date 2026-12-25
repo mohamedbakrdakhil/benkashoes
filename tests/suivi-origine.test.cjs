@@ -53,13 +53,16 @@ test('la navigation interne et une page suivante gardent l’origine de la visit
   assert.equal(c.derniere.canal,'Google');assert.equal(c.premiere.canal,'Instagram');
 });
 test('le site précédent survit à la redirection des anciennes adresses',()=>{
-  const o=page({url:S+'collection/#opus-beige',referrer:S,session:{'benka.referent':'https://l.instagram.com/'}}).run('origineCommande()');
+  const o=page({url:S+'collection/#opus-beige',referrer:S,local:oui,session:{'benka.referent':'https://l.instagram.com/'}}).run('origineCommande()');
   assert.equal(o.derniere.canal,'Instagram');
 });
-test('sans réponse au bandeau : Meta seul, et rien de gardé d’une visite à l’autre',()=>{
+test('sans choix, aucune mesure, aucun stockage d’origine et aucune transmission à la commande',()=>{
   const p=page({url:S+'?utm_source=ig',ids:IDS});
-  assert.deepEqual(p.scripts,['https://connect.facebook.net/en_US/fbevents.js']);
+  assert.deepEqual(p.scripts,[]);
   assert.equal(p.env.localStorage.m.has('benka.origine'),false);
+  assert.equal(p.env.sessionStorage.m.has('benka.origine'),false);
+  assert.equal(p.run('origineCommande()'),undefined);
+  p.run("repondreSuivi('oui')");
   assert.equal(p.run('origineCommande()').derniere.canal,'Instagram');
 });
 test('refus : aucun outil chargé, aucune origine jointe',()=>{
@@ -67,14 +70,14 @@ test('refus : aucun outil chargé, aucune origine jointe',()=>{
   assert.deepEqual(p.scripts,[]);p.run("mesure('AddToCart',{})");
   assert.equal(JSON.stringify(p.run('origineCommande()')),'{"derniere":{"canal":"Suivi refusé"}}');
 });
-test('accord : les trois outils se chargent une fois, puis un refus les coupe',()=>{
+test('accord : les quatre outils se chargent une fois, puis un refus les coupe',()=>{
   const p=page({ids:IDS});p.run("repondreSuivi('oui');demarrerSuivi()");
   assert.equal(p.scripts.length,4);
   for(const h of ['googletagmanager.com','clarity.ms','analytics.tiktok.com'])assert.equal(p.scripts.filter(s=>s.includes(h)).length,1,h);
   p.run("repondreSuivi('non')");assert.equal(p.run('fbq.disabled'),true);assert.equal(p.rechargements(),1);
 });
-test('l’écran des commandes ne charge ni Google, ni Clarity, ni TikTok',()=>{
-  assert.equal(page({url:S+'#admin',local:oui,ids:IDS}).scripts.filter(s=>!s.includes('facebook')).length,0);
+test('l’écran des commandes ne charge aucun outil tiers',()=>{
+  assert.equal(page({url:S+'#admin',local:oui,ids:IDS}).scripts.length,0);
 });
 test('un achat arrive chez Google avec la référence de la commande et sans coordonnée',()=>{
   const p=page({local:oui,ids:IDS});
@@ -85,7 +88,7 @@ test('un achat arrive chez Google avec la référence de la commande et sans coo
 });
 
 test('l’origine suit la note du client sans jamais la couper',()=>{
-  const n=(note,url,local={})=>{const p=page({url,local});p.env.note=note;return p.run('noteAvecOrigine(note,origineCommande())')};
+  const n=(note,url,local=oui)=>{const p=page({url,local});p.env.note=note;return p.run('noteAvecOrigine(note,origineCommande())')};
   const pub=S+'?utm_source=ig&utm_medium=paid&utm_campaign=trio-noel';
   assert.equal(n('',pub),'[Origine : Instagram · Publicité · trio-noel]');
   assert.equal(n('Pied large',pub),'Pied large\n[Origine : Instagram · Publicité · trio-noel]');
@@ -123,4 +126,56 @@ test('Apps Script : une panne de l’onglet Origine ne perd pas la commande',()=
   env.MailApp={sendEmail(){}};env.envoyerAchatAMeta=()=>{};env.ecrireOrigine=()=>{throw Error('panne')};
   env.e={postData:{contents:JSON.stringify({cle:'test-only',origine:{}})}};
   const r=vm.runInContext('doPost(e)',env);assert.equal(r.ok,true);assert.equal(r.ref,'BS-OK');assert.equal(ecrites,1);
+});
+
+test('Un choix expiré, futur ou mal formé ne déclenche rien',()=>{
+  for(const t of [Date.now()-183*864e5,Date.now()+864e5,'1',null]){
+    const p=page({local:{'benka.suivi':JSON.stringify({choix:'oui',t})},ids:IDS});
+    assert.deepEqual(p.scripts,[]);assert.equal(p.run('origineCommande()'),undefined);
+  }
+});
+test('Les liens privés ne sont pas transmis et la campagne reste mesurable après accord',()=>{
+  for(const suffix of ['?email=client%40example.invalid','?utm_source=ig&utm_content=contact%20%2B212600000000','?token=prive','#adresse%40example.invalid']){
+    const p=page({url:S+suffix,ids:IDS,local:oui});
+    assert.deepEqual(p.scripts,[]);assert.equal(p.run('origineCommande()'),undefined);
+  }
+  const p=page({url:S+'?utm_source=ig&utm_campaign=atelier#oslo',local:oui,ids:IDS});
+  assert.equal(p.scripts.length,4);assert.equal(p.run('origineCommande().derniere.campagne'),'atelier');
+});
+test('Un refus reste valable si le stockage local est indisponible et ne ferme pas le panier',()=>{
+  const p=page({local:oui,ids:IDS});p.run("const S={panel:'cart'};localStorage.setItem=()=>{throw Error('indisponible')};repondreSuivi('non')");
+  assert.equal(p.run('choixSuivi()'),'non');assert.equal(p.run('fbq.disabled'),true);assert.equal(p.rechargements(),0);
+  assert.equal(p.run('sessionStorage.getItem(CLE_ORIGINE)'),null);
+  p.run("demarrerSuivi();mesure('Purchase',{value:299,currency:'MAD'})");
+  assert.equal(p.run('suiviActif'),false);
+});
+test('Les mesures utilisent une liste de champs et de gestes autorisés',()=>{
+  const p=page({local:oui,ids:IDS});
+  p.run("mesure('AddToCart',{value:299,currency:'MAD',customer:{name:'HorsMesure'},email:'HorsMesure'});mesurerGeste('inconnu',{nom:'HorsMesure'});mesurerGeste('choix_pointure',{pointure:'38',phone:'HorsMesure'})");
+  assert.doesNotMatch(p.run('JSON.stringify([fbq.queue,dataLayer,ttq])'),/HorsMesure|inconnu/);
+});
+test('Le service de commande simulé accepte la commande indépendamment du choix publicitaire',()=>{
+  for(const accordMesure of [undefined,null,false,'oui','true',true]){
+    const {env}=script();let mesures=0;
+    env.refDejaVue=()=>({ref:null,retenir(){}});env.reponse=v=>v;env.tropDeCommandes=()=>false;env.nouvelleReference=()=>'BS-OK';
+    env.construireCommande=()=>({commande:{lignes:[],client:{},articles:'',total:279,livraison:0}});
+    env.LockService={getScriptLock:()=>({waitLock(){},releaseLock(){}})};env.retirerDuStock=()=>null;env.ecrireArticles=()=>{};
+    env.feuille=()=>({appendRow(){},getLastRow:()=>2,getRange:()=>({setNumberFormat(){}})});
+    env.MailApp={sendEmail(){}};env.envoyerAchatAMeta=()=>mesures++;env.ecrireOrigine=()=>{};
+    env.e={postData:{contents:JSON.stringify({cle:'test-only',accordMesure})}};
+    assert.equal(vm.runInContext('doPost(e)',env).ok,true);assert.equal(mesures,accordMesure===true?1:0);
+  }
+});
+
+test('un nouvel accord au cours du panier réactive les deux outils sans rechargement ni double comptage',()=>{
+  const p=page({local:oui,ids:{ga4:IDS.ga4}});
+  const nombre=p.scripts.length;
+  p.run("const S={panel:'cart'};repondreSuivi('non')");
+  assert.equal(p.run("window['ga-disable-'+MESURE.ga4]"),true);
+  p.run("repondreSuivi('oui');repondreSuivi('oui')");
+  assert.equal(p.scripts.length,nombre);
+  assert.equal(p.run('suiviActif&&!fbq.disabled'),true);
+  assert.equal(p.run("window['ga-disable-'+MESURE.ga4]"),false);
+  assert.equal(p.run("fbq.queue.filter(e=>e[1]==='PageView').length"),1);
+  assert.equal(p.rechargements(),0);
 });

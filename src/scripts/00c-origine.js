@@ -2,7 +2,7 @@
 
    D'où vient ce visiteur ? On le lit à son arrivée (étiquettes utm du lien,
    identifiant de clic, site précédent), on le garde pendant la visite, et on
-   le joint à la commande. Rien n'est envoyé tant qu'il ne commande pas.
+   le joint à la commande uniquement après accord.
 
    derniere  ce qui l'a amené cette fois-ci
    premiere  ce qui l'a amené la toute première fois, gardé 90 jours,
@@ -11,7 +11,7 @@ const CLE_ORIGINE='benka.origine',DUREE_ORIGINE=90*864e5;
 function propre(v,max){
   const s=String(v||'').replace(/[^\p{L}\p{N} ._+:|()\/-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,max||80);
   // Un numéro ou une adresse e-mail n'a rien à faire dans une étiquette.
-  return /\d{8,}/.test(s.replace(/[ .+-]/g,''))&&/^[\d .+-]+$/.test(s)&&/^(\+|0)/.test(s)||/@/.test(String(v||''))?'':s;
+  return /(?:^|\D)(?:0|\+?212)[ .()/-]*(?:\d[ .()/-]*){8,14}(?:\D|$)/.test(s)||/@|%40/i.test(String(v||''))?'':s;
 }
 /* Fonction pure, pour pouvoir la tester : adresse, site précédent, navigateur. */
 function lireOrigine(adresse,referent,agent){
@@ -50,11 +50,19 @@ function lireOrigine(adresse,referent,agent){
     site:hote.slice(0,80),page:u.pathname.slice(0,80)};
 }
 function lireStock(magasin){
-  try{const v=JSON.parse(magasin.getItem(CLE_ORIGINE));return v&&typeof v==='object'?v:null;}catch(e){return null;}
+  try{
+    const v=JSON.parse(magasin.getItem(CLE_ORIGINE));
+    if(!v||!Number.isFinite(v.t)||v.t>Date.now()||Date.now()-v.t>=DUREE_ORIGINE)return null;
+    const o={t:v.t};
+    for(const k of ['canal','type','indice','source','support','campagne','contenu','site','page']){
+      o[k]=typeof v[k]==='string'?propre(v[k]):'';
+    }
+    return o.canal?o:null;
+  }catch(e){return null;}
 }
 /* Une arrivée directe n'efface jamais une origine connue dans la même visite. */
 function noterOrigine(){
-  if(choixSuivi()==='non')return;
+  if(!suiviAutorise()||!adresseMesurable())return;
   let referent=document.referrer;
   try{referent=sessionStorage.getItem('benka.referent')||referent;sessionStorage.removeItem('benka.referent');}catch(e){}
   const o=lireOrigine(location.href,referent,navigator.userAgent);if(!o)return;
@@ -67,7 +75,7 @@ function noterOrigine(){
   garderPremiere();
 }
 function garderPremiere(){
-  if(choixSuivi()!=='oui')return;
+  if(!suiviAutorise()||!adresseMesurable())return;
   try{
     const o=lireStock(sessionStorage),p=lireStock(localStorage);
     if(o&&(!p||Date.now()-p.t>DUREE_ORIGINE))localStorage.setItem(CLE_ORIGINE,JSON.stringify(o));
@@ -77,6 +85,7 @@ function garderPremiere(){
 function origineCommande(){
   try{
     if(choixSuivi()==='non')return {derniere:{canal:'Suivi refusé'}};
+    if(!suiviAutorise()||!adresseMesurable())return undefined;
     const ua=navigator.userAgent;
     return {derniere:lireStock(sessionStorage)||undefined,premiere:lireStock(localStorage)||undefined,
       appareil:/iPhone|iPod/.test(ua)?'iPhone':/iPad|Tablet/i.test(ua)?'Tablette':/Android/.test(ua)?'Android':'Ordinateur'};
@@ -101,11 +110,25 @@ noterOrigine();
 function initSuivi(){
   const b=document.getElementById('bandeau-suivi');if(!b)return;
   const outils=META_PIXELS.length||MESURE.ga4||MESURE.clarity||MESURE.tiktok;
-  if(outils&&!choixSuivi()&&location.hash!=='#admin')b.hidden=false;
+  const racine=document.documentElement;
+  function afficher(visible){
+    b.hidden=!visible;
+    if(window.scrollY<50)racine.toggleAttribute('data-choix-attendu',visible);
+  }
+  if(!outils||!vitrineMesurable()){racine.removeAttribute('data-choix-attendu');return;}
+  afficher(!choixSuivi());
+  function synchroniser(){
+    choixEnMemoire=null;
+    const choix=choixSuivi();afficher(!choix);
+    if(choix!=='oui')couperSuivi();
+    else if(!suiviActif){noterOrigine();demarrerSuivi();}
+  }
+  window.addEventListener('storage',e=>{if(e.key===CLE_SUIVI||e.key===null)synchroniser();});
+  window.addEventListener('pageshow',e=>{if(e.persisted)synchroniser();});
   document.addEventListener('click',e=>{
     const t=e.target.closest&&e.target.closest('[data-suivi]');if(!t)return;
     e.preventDefault();
-    if(t.dataset.suivi==='ouvrir'){b.hidden=false;b.querySelector('button').focus();return;}
-    b.hidden=true;repondreSuivi(t.dataset.suivi);garderPremiere();
+    if(t.dataset.suivi==='ouvrir'){afficher(true);b.querySelector('button').focus();return;}
+    afficher(false);repondreSuivi(t.dataset.suivi);
   });
 }

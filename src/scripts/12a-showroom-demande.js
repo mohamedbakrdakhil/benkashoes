@@ -9,6 +9,7 @@ function initShowroomDemande(){
     chargement=new Promise((resolve,reject)=>{
       const script=document.createElement('script');
       script.src=SHOWROOM_SOURCE;script.async=true;
+      if(typeof SHOWROOM_INTEGRITE!=='undefined')script.integrity=SHOWROOM_INTEGRITE;
       script.onload=()=>resolve();
       script.onerror=()=>{script.remove();chargement=null;reject(new Error('chargement du showroom'));};
       document.head.appendChild(script);

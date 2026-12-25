@@ -8,43 +8,115 @@ function prixModeleHTML(p){
   if(!p.regularPrice||p.regularPrice<=priceOf(p))return prix;
   return `<span class="offer-price"><span class="sr-only">Prix de référence </span><del>${fmt(p.regularPrice)}</del> <span class="sr-only">Prix de lancement </span><strong>${prix}</strong></span>`;
 }
-// La carte mène toujours à la famille. Le nom sous le nuancier ouvre la fiche
-// de la couleur choisie, sans charger toutes les photos au démarrage.
+// Le nuancier partage le stock et le contrôle de tarif de la fiche.
+// Une réponse partielle ne fait pas passer les tailles inconnues pour épuisées.
+function colorisAccueil(p,taille){
+  if(!taille)return p.colors;
+  const indice=sizesOf(p).indexOf(taille);
+  if(indice<0)return [];
+  if(!commandable(p)||!S.stockRecu?.[p.id])return null;
+  return p.colors.filter(c=>stockCol(p,c,indice)>0);
+}
+let actualiserAccueil=null;
 function preparerNuanciers(pieces){
+  const choix=$('#pointure-accueil'),fiches=[];
+  let taille=null;
   for(const piece of pieces.querySelectorAll('[data-piece]')){
     const p=prod(piece.dataset.piece),initial=piece.dataset.tint;
     if(!p?.colors.includes(initial))continue;
-    const cadre=piece.querySelector('.edition-produit-photo');
-    const zone=piece.querySelector('.edition-palette');
+    const cadre=piece.querySelector('.edition-produit-photo'),modele=piece.querySelector('.edition-modele');
+    const famille=modele.getAttribute('href'),detail=piece.querySelector('.edition-detail');
+    const legende=detail.textContent.split('·')[0].trim(),zone=piece.querySelector('.edition-palette');
     zone.innerHTML='<div class="edition-tons" role="group" aria-label="Aperçu des coloris '+att(p.name)+'">'+
-      p.colors.map(c=>`<button type="button" aria-label="${att(colorName(p,c))}" title="${att(colorName(p,c))}" aria-pressed="${initial===c}" style="--ton:${COLORS[c].c}" data-ton="${c}"></button>`).join('')+
-      '</div><a></a>';
-    const fiche=zone.querySelector('a');
-    function choisir(c){
-      const nom=colorName(p,c);
-      fiche.textContent=nom;
-      fiche.href='/collection/#'+p.id+'-'+c;
-      fiche.setAttribute('aria-label','Voir '+p.name+' '+nom);
-      if(c===piece.dataset.tint)return;
-      piece.dataset.tint=c;
-      for(const b of zone.querySelectorAll('[data-ton]'))b.setAttribute('aria-pressed',String(b.dataset.ton===c));
-      // Mettre à jour la photo existante permet de garder le visuel précédent
-      // pendant le chargement du prochain, même sur une connexion lente.
-      const photo=cadre.querySelector('img'),contenu=document.createElement('template');
-      contenu.innerHTML=visuel(p,c,false,0,photo.sizes);
-      const apercu=contenu.content.querySelector('img');
-      if(apercu){
-        photo.alt=apercu.alt;
-        photo.srcset=apercu.srcset;
-        photo.src=apercu.getAttribute('src');
+      p.colors.map(c=>'<button type="button" aria-label="'+att(colorName(p,c))+'" title="'+att(colorName(p,c))+
+      '" aria-pressed="false" style="--ton:'+COLORS[c].c+'" data-ton="'+att(c)+'"></button>').join('')+'</div><a></a>';
+    const fiche=zone.querySelector('a'),tons=zone.querySelectorAll('[data-ton]');
+    let preference=null;
+    function afficher(){
+      const couleurs=colorisAccueil(p,taille),valide=!!couleurs?.length;
+      const c=valide?[preference,initial,...couleurs].find(k=>couleurs.includes(k)):preference||initial;
+      const nom=colorName(p,c),lien='/collection/#'+p.id+'-'+c+(taille&&valide?'/'+taille:'');
+      fiche.textContent=nom;fiche.href=lien;
+      fiche.setAttribute('aria-label','Voir '+p.name+' '+nom+(taille&&valide?' en '+taille:''));
+      modele.href=valide&&(taille||preference)?lien:famille;
+      piece.classList.toggle('sans-pointure',!!taille&&!!couleurs&&!valide);
+      const compte=valide?couleurs.length+' coloris'+(taille?' en '+taille:''):
+        couleurs?'Indisponible en '+taille:'Pointure à vérifier';
+      detail.textContent=legende+' · '+compte;
+      for(const bouton of tons){
+        bouton.disabled=!!couleurs&&!couleurs.includes(bouton.dataset.ton);
+        bouton.setAttribute('aria-pressed',String(bouton.dataset.ton===c&&!bouton.disabled));
       }
+      if(c!==piece.dataset.tint){
+        const photo=cadre.querySelector('img'),contenu=document.createElement('template');
+        contenu.innerHTML=visuel(p,c,false,0,photo.sizes);
+        const apercu=contenu.content.querySelector('img');
+        if(apercu){
+          piece.dataset.tint=c;
+          photo.alt=apercu.alt;
+          photo.srcset=apercu.srcset;
+          photo.src=apercu.getAttribute('src');
+          if(photo.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+            photo.decode().then(()=>{
+              if(piece.dataset.tint===c)photo.animate([{opacity:.68},{opacity:1}],{duration:320,easing:'ease-out'});
+            }).catch(()=>{});
+          }
+        }
+      }
+      return couleurs?.length;
     }
-    choisir(initial);
     zone.addEventListener('click',event=>{
-      const ton=event.target.closest('[data-ton]')?.dataset.ton;
-      if(ton && p.colors.includes(ton))choisir(ton);
+      const bouton=event.target.closest('[data-ton]');
+      if(bouton&&!bouton.disabled&&p.colors.includes(bouton.dataset.ton)){
+        preference=bouton.dataset.ton;afficher();
+      }
     });
+    fiches.push(afficher);
   }
+  if(!choix){fiches.forEach(afficher=>afficher());return;}
+  const groupe=choix.querySelector('[role="group"]'),annonce=choix.querySelector('[role="status"]');
+  const tailles=[...new Set(CATALOG.flatMap(p=>sizesOf(p)))].sort((a,b)=>a-b);
+  groupe.innerHTML=[0,...tailles].map(t=>'<button type="button" data-pointure="'+t+'" aria-pressed="'+(!t)+'">'+(t||'Toutes')+'</button>').join('');
+  choix.hidden=false;
+  actualiserAccueil=()=>{
+    const counts=fiches.map(afficher=>afficher());
+    const total=counts.reduce((a,n)=>a+(n||0),0);
+    const phrase=!taille?'':counts.includes(undefined)?
+      (S.stockRecu?'Certaines disponibilités restent à vérifier.':'Vérification des disponibilités…'):
+      total?total+' coloris '+(total===1?'disponible':'disponibles')+' en '+taille:'Aucun coloris disponible en '+taille;
+    if(annonce.textContent!==phrase)annonce.textContent=phrase;
+  };
+  groupe.addEventListener('click',event=>{
+    const b=event.target.closest('[data-pointure]');if(!b)return;
+    taille=tailles.find(t=>t===Number(b.dataset.pointure))||null;
+    for(const t of groupe.querySelectorAll('button'))t.setAttribute('aria-pressed',String(t===b));
+    actualiserAccueil();
+    if(pieces.scrollLeft)pieces.scrollLeft=0;
+  });
+  actualiserAccueil();
+}
+// Les deux photos de fin de page sont hors du premier écran, même sur tablette.
+function preparerRecits(){
+  const cadres=document.querySelectorAll('template[data-photo-maison]');
+  if(!cadres.length)return;
+  let observation;
+  function charger(cadre){
+    const modele=cadre.querySelector('template');
+    if(!modele)return;
+    observation?.unobserve(cadre);
+    cadre.replaceChildren(modele.content);
+  }
+  function toutCharger(){cadres.forEach(t=>{if(t.parentElement)charger(t.parentElement);});}
+  if(!window.IntersectionObserver){toutCharger();return;}
+  observation=new IntersectionObserver(entrees=>{
+    for(const e of entrees)if(e.isIntersecting)charger(e.target);
+  },{rootMargin:'720px 0px'});
+  for(const modele of cadres){
+    const cadre=modele.parentElement;
+    observation.observe(cadre);
+    cadre.closest('a')?.addEventListener('focus',()=>charger(cadre),{once:true});
+  }
+  window.addEventListener('beforeprint',toutCharger,{once:true});
 }
 function renderStatic(){
   const topo=$('#herotopo');
@@ -52,7 +124,7 @@ function renderStatic(){
     `<g transform="translate(600,310) scale(${k*2.1},${k*1.25}) translate(-100,-230)"><path d="${SOLE}" fill="none" stroke="rgba(207,149,73,${(.3-i*.03).toFixed(2)})" stroke-width="${(1.6/k).toFixed(2)}"/></g>`).join('');
   poserLogo();
   const pieces=$('.edition-modeles');
-  if(pieces)preparerNuanciers(pieces);
+  if(pieces){preparerNuanciers(pieces);preparerRecits();}
   const anatomy=$('#anatfig');if(anatomy)anatomy.innerHTML=anatomySVG();
   const filters=$('#filters');if(filters)filters.innerHTML=`<div class="color-filters" role="group" aria-label="Couleur"><button class="color-chip" data-act="filters-reset" aria-pressed="true">Tous les coloris</button>`
     +Object.entries(COLORS).filter(([k])=>prod('opus').colors.includes(k)).map(([k,c])=>`<button class="color-chip" data-act="col" data-k="${k}" aria-pressed="false"><i style="background:linear-gradient(135deg,${c.c},${c.d})" aria-hidden="true"></i>${c.n}</button>`).join('')+`</div>`;

@@ -6,10 +6,11 @@ function suivreStockTableur(){
   async function actualiser(){
     if(enCours||document.hidden||S.envoi)return;
     enCours=true;
+    let inventaire=null;
     const controller=new AbortController();
     const limite=setTimeout(()=>controller.abort(),15000);
     try{
-      const r=await fetch(SHOP.tableur,{method:'GET',cache:'no-store',signal:controller.signal});
+      const r=await fetch(SHOP.tableur,{method:'GET',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal});
       if(!r.ok)return;
       const data=await r.json();
       if(S.envoi||document.hidden||controller.signal.aborted)return;
@@ -24,9 +25,18 @@ function suivreStockTableur(){
         S.stockCacheSignature=JSON.stringify(S.ov.stock);
         lsSet('benkashoes.stock',{stock:S.ov.stock});
       }
+      inventaire=Object.fromEntries(Object.keys(frais).map(id=>[id,true]));
       if(change||tarif!==S.prixOsloConfirme)afficherStockActuel();
     }catch(e){/* Hors ligne ou réponse illisible : conserver le dernier stock. */}
-    finally{clearTimeout(limite);enCours=false;}
+    finally{
+      clearTimeout(limite);enCours=false;
+      // Seul le filtre de l'accueil doit annoncer des disponibilités confirmées.
+      // Le panier et les fiches continuent à utiliser le dernier cache valide.
+      if(!S.envoi&&!document.hidden){
+        S.stockRecu=inventaire||{};
+        if(typeof actualiserAccueil==='function')actualiserAccueil();
+      }
+    }
   }
   document.addEventListener('visibilitychange',actualiser);
   window.addEventListener('online',actualiser);

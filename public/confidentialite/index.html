@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-JxmbLpusQ6KA8lg9taY9Vb4hF2SOLJjQnrERk90jygU=' https://connect.facebook.net https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://www.facebook.com https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://script.google.com https://script.googleusercontent.com https://www.facebook.com https://connect.facebook.net; media-src 'none'; worker-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-5+yHyE/EmQku7Veayv3FsRUr3ZzsvzMQb1Y4QSFR184=' https://connect.facebook.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://www.facebook.com https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://script.google.com https://script.googleusercontent.com https://www.facebook.com https://connect.facebook.net; media-src 'none'; frame-src 'none'; worker-src 'none'; script-src-attr 'none'; manifest-src 'none'">
 <meta name="benka-api" content="oui">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="referrer" content="strict-origin">
 <title>Confidentialité et cookies | Benka Shoes</title>
 <meta name="description" content="Quelles informations Benka Shoes utilise pour vos commandes et la mesure du site, avec qui elles sont partagées et comment exercer vos droits.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -22,16 +22,31 @@
   if(['tailles','commander','faq'].includes(anchor))return '/aide/';
   return null;
 }
+function decisionInitiale(){
+  try{
+    const v=JSON.parse(localStorage.getItem('benka.suivi'));
+    const age=v&&Date.now()-v.t;
+    if((v?.choix==='oui'||v?.choix==='non')&&Number.isFinite(v.t)&&age>=0&&age<182*864e5)return v.choix;
+  }catch(e){}
+  return '';
+}
 function redirigerAncienneAncre(){
   const destination=benkaPagePourAncre(location.hash);
   const ici=location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
   if(destination&&ici!==destination){
-    try{if(document.referrer)sessionStorage.setItem('benka.referent',document.referrer);}catch(e){}
+    try{
+      if(document.referrer&&decisionInitiale()==='oui'){
+        const origine=new URL(document.referrer).origin;
+        if(origine!=='null')sessionStorage.setItem('benka.referent',origine);
+      }
+    }catch(e){}
     location.replace(destination+location.search+location.hash);return true;}
   return false;
 }
-redirigerAncienneAncre();</script>
-<link rel="stylesheet" href="/assets/css/boutique-8077604fc643.css">
+if(!redirigerAncienneAncre()&&typeof document!=='undefined'&&!decisionInitiale()&&location.hash!=='#admin'){
+  document.documentElement?.setAttribute('data-choix-attendu','');
+}</script>
+<link rel="stylesheet" href="/assets/css/boutique-906c39532657.css" integrity="sha384-qqTuhCyMGGa+/w5sMdPEkNAUl73H5rgssPqR7Xwl8OtvL011uiqFIyTbXL31gf1J">
 <link rel="preload" as="font" type="font/woff2" href="/assets/polices/archivo.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/assets/polices/newsreader.woff2" crossorigin>
 <meta name="theme-color" content="#fcfbf8">
@@ -50,13 +65,12 @@ redirigerAncienneAncre();</script>
 <meta name="twitter:title" content="Confidentialité et cookies | Benka Shoes">
 <meta name="twitter:description" content="Quelles informations Benka Shoes utilise pour vos commandes et la mesure du site, avec qui elles sont partagées et comment exercer vos droits.">
 <meta name="twitter:image" content="https://www.benkashoes.ma/assets/marque/partage-1200x630.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7.04' fill='%23781e16'/%3E%3Cg fill='%23fef1bc'%3E%3Cellipse cx='8.35' cy='10.45' rx='4.35' ry='4.65'/%3E%3Cellipse cx='16.22' cy='13.15' rx='2.32' ry='2.55'/%3E%3Cellipse cx='20.8' cy='15.85' rx='2.4' ry='2.4'/%3E%3Cellipse cx='24.18' cy='19.75' rx='2.32' ry='2.1'/%3E%3Cellipse cx='25.97' cy='24.4' rx='2.02' ry='1.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="/assets/marque/benka-carre.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.benkashoes.ma/#organisation","name":"Benkashoes","alternateName":["Benka","benka","Benka Shoes","BenkaShoes","Benkashoes Maroc","Atelier Benkashoes","Benka chaussures","Benka Fès"],"url":"https://www.benkashoes.ma/","description":"Les trios Benka : trois Oslo à 799 DH, trois Opus à 699 DH ou trois AS à 799 DH. Packs mélangés dès 749 DH. Livraison offerte au Maroc.","logo":{"@type":"ImageObject","url":"https://www.benkashoes.ma/assets/marque/benka-carre.png","width":600,"height":600},"image":"https://www.benkashoes.ma/assets/marque/partage-1200x630.jpg","foundingDate":"2005","knowsLanguage":["fr","ar"],"address":{"@type":"PostalAddress","addressCountry":"MA"},"areaServed":{"@type":"Country","name":"Maroc"},"email":"benkashoes@gmail.com","contactPoint":{"@type":"ContactPoint","email":"benkashoes@gmail.com","contactType":"customer service","areaServed":"MA","availableLanguage":["fr","ar"]}},{"@type":"WebSite","@id":"https://www.benkashoes.ma/#site","url":"https://www.benkashoes.ma/","name":"Benkashoes","alternateName":["Benka","benka","Benka Shoes","BenkaShoes","Benkashoes Maroc","Atelier Benkashoes","Benka chaussures","Benka Fès"],"inLanguage":"fr-MA","publisher":{"@id":"https://www.benkashoes.ma/#organisation"}},{"@type":"ShoeStore","@id":"https://www.benkashoes.ma/#boutique","name":"Benkashoes","alternateName":["Benka","benka","Benka Shoes","BenkaShoes","Benkashoes Maroc","Atelier Benkashoes","Benka chaussures","Benka Fès"],"url":"https://www.benkashoes.ma/","description":"Les trios Benka : trois Oslo à 799 DH, trois Opus à 699 DH ou trois AS à 799 DH. Packs mélangés dès 749 DH. Livraison offerte au Maroc.","image":"https://www.benkashoes.ma/assets/marque/partage-1200x630.jpg","parentOrganization":{"@id":"https://www.benkashoes.ma/#organisation"},"currenciesAccepted":"MAD","priceRange":"279-299 MAD","paymentAccepted":"Paiement à la livraison, virement","address":{"@type":"PostalAddress","addressCountry":"MA"},"areaServed":{"@type":"Country","name":"Maroc"},"openingHours":"Mo-Fr 09:00-18:00"},{"@type":"WebPage","@id":"https://www.benkashoes.ma/confidentialite/#page","url":"https://www.benkashoes.ma/confidentialite/","name":"Confidentialité et cookies | Benka Shoes","description":"Quelles informations Benka Shoes utilise pour vos commandes et la mesure du site, avec qui elles sont partagées et comment exercer vos droits.","inLanguage":"fr","isPartOf":{"@id":"https://www.benkashoes.ma/#site"}},{"@type":"BreadcrumbList","@id":"https://www.benkashoes.ma/confidentialite/#fil","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.benkashoes.ma/"},{"@type":"ListItem","position":2,"name":"Confidentialité","item":"https://www.benkashoes.ma/confidentialite/"}]}]}</script>
 <style>:root{color-scheme:only light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html,body{margin:0}body{font:14px system-ui,sans-serif;background:#f9f8f5}img{max-width:100%}[hidden]{display:none!important}</style>
-<script defer src="/assets/js/boutique-6e3bcad03fee.js"></script>
+<script defer src="/assets/js/boutique-f5834c9e08dd.js" integrity="sha384-KWR3IINkbmRoFI4M6TypRWwoMSw17FIoWdG4u8Q86zcX/cnVFAi/2FCBH0RllOrQ"></script>
 </head>
 <body>
-<noscript><img height="1" width="1" alt="" hidden src="https://www.facebook.com/tr?id=2324082461765253&amp;ev=PageView&amp;noscript=1"><img height="1" width="1" alt="" hidden src="https://www.facebook.com/tr?id=1500315425356970&amp;ev=PageView&amp;noscript=1"></noscript>
 <div id="shopview" class="edition-fin-annee" data-page="confidentialite">
 <div id="top" aria-hidden="true"></div>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -111,18 +125,18 @@ redirigerAncienneAncre();</script>
 <p>Benka Shoes, atelier situé à Fès, au Maroc. Pour toute question, écrivez à <a href="mailto:benkashoes@gmail.com">benkashoes@gmail.com</a>.</p>
 <h2>Quand vous commandez</h2>
 <p>Nous enregistrons votre nom, votre téléphone, votre e-mail, votre adresse, votre commande et la note que vous nous laissez. Ces informations servent à préparer la commande, à vous appeler et à vous livrer.</p>
-<p>Nous notons aussi ce qui vous a amené sur le site, par exemple Instagram ou une recherche Google, la page d’arrivée et le type d’appareil. Cela nous aide à savoir quelles publicités sont utiles. Si vous refusez les cookies, cette origine n’est pas enregistrée.</p>
+<p>Avec votre accord, nous notons aussi ce qui vous a amené sur le site, par exemple Instagram ou une recherche Google, la page d’arrivée et le type d’appareil. Cela nous aide à savoir quelles publicités sont utiles. Sans votre accord, nous ne joignons aucune provenance à votre commande.</p>
 <h2>Avec qui elles sont partagées</h2>
 <ul>
 <li>Le transporteur, pour livrer votre colis.</li>
 <li>Google, qui héberge notre registre de commandes.</li>
-<li>Meta (Facebook et Instagram), qui mesure nos publicités : pages vues, produits vus et commandes.</li>
+<li>Avec votre accord, Google Analytics et Meta (Facebook et Instagram) pour mesurer les visites, les produits consultés et les achats.</li>
 </ul>
-<p>Nous ne vendons pas vos informations. Google, Microsoft et Meta peuvent les traiter hors du Maroc.</p>
+<p>Nous ne vendons pas vos informations. Google et Meta peuvent les traiter hors du Maroc.</p>
 <h2 id="cookies">Cookies et mesure</h2>
-<p>Avec votre accord, nous pouvons utiliser Google Analytics, qui compte les visites, Microsoft Clarity, qui montre comment les pages sont utilisées, et TikTok, qui mesure nos publicités. Les coordonnées que vous tapez sont masquées dans Clarity.</p>
-<p>Le pixel Meta fonctionne dès votre arrivée. Il s’arrête si vous refusez.</p>
-<p>Votre panier et votre choix sont gardés dans votre navigateur. Nous vous reposons la question au bout de six mois.</p>
+<p>Les outils de mesure Google Analytics et Meta se chargent dans votre navigateur uniquement si vous acceptez les cookies de mesure. Refuser ne change ni les prix ni la possibilité de commander.</p>
+<p>Votre panier et votre choix sont conservés dans le navigateur. Votre choix reste valable six mois. Si vous acceptez, nous gardons également votre première provenance pendant 90 jours.</p>
+<p>Vous pouvez changer d’avis à tout moment avec le lien « Gérer les cookies » en bas de page.</p>
 <p><button type="button" class="btn btn-out" data-suivi="ouvrir">Modifier mon choix</button></p>
 <h2>Vos droits</h2>
 <p>La loi marocaine 09-08 vous permet de consulter vos informations, de les faire corriger et de vous opposer à leur utilisation. Écrivez-nous à <a href="mailto:benkashoes@gmail.com">benkashoes@gmail.com</a>. Vous pouvez aussi vous adresser à la <abbr title="Commission nationale de contrôle de la protection des données à caractère personnel">CNDP</abbr>.</p>
@@ -131,6 +145,20 @@ redirigerAncienneAncre();</script>
 <div class="pack-guide" id="pack-guide" aria-label="Composer mon trio" hidden></div>
 <footer class="ftr" id="maison">
 <div class="wrap">
+<nav class="liens-atelier" aria-label="Services Benka">
+<a href="/aide/#tailles">
+<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><path d="M3 27 27 3 37 13 13 37ZM9 21 13 25M13 17 16 20M17 13 21 17M21 9 24 12M25 5 29 9"/><circle cx="12" cy="28" r="1.75"/></svg>
+<span>Guide des pointures</span><i aria-hidden="true">↗</i>
+</a>
+<a href="/aide/#commander">
+<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><path d="M4 11 20 3 36 11V29L20 37 4 29ZM4 11 20 19 36 11M20 19V37M12 7 28 15V22L32 20V13L16 5M9 25 15 28"/></svg>
+<span>Commandes et livraison</span><i aria-hidden="true">↗</i>
+</a>
+<a href="/aide/#faq">
+<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><path d="M6 22H34Q37 22 37 25V28H3V25Q3 22 6 22ZM5 28V35H35V28M10 28V35M15 28V35M20 28V35M25 28V35M30 28V35M12 22Q12 17 16 15L14 9C12 1 28 1 26 9L24 15Q28 17 28 22Z"/></svg>
+<span>Entretien du daim</span><i aria-hidden="true">↗</i>
+</a>
+</nav>
 <div class="ftr-in">
 <div>
 <a class="brand" href="/" aria-label="Benka Shoes, accueil"><img class="brand-logo" src="/assets/marque/benka-clair.png" width="440" height="120" alt="Benka Shoes"></a>
@@ -140,9 +168,7 @@ redirigerAncienneAncre();</script>
 <div><h2>La maison</h2><ul>
 <li><a href="/maison/">Notre atelier à Fès</a></li>
 <li><a href="/showroom/">Le showroom</a></li>
-<li><a href="/aide/#tailles">Guide des pointures</a></li>
-<li><a href="/aide/#faq">Entretien du daim</a></li>
-<li><a href="/aide/#commander">Livraison &amp; commande</a></li>
+<li><a href="/aide/">Service client</a></li>
 </ul></div>
 <div id="ftrcontact"></div>
 </div>
@@ -154,10 +180,10 @@ redirigerAncienneAncre();</script>
 </div>
 </div>
 </footer>
-</div>
 <div class="bandeau-suivi" id="bandeau-suivi" role="region" aria-label="Choix des cookies" hidden>
-<p>Nous utilisons des cookies pour savoir quelles pages et quelles publicités vous amènent ici. <a href="/confidentialite/">En savoir plus</a></p>
+<p>Avec votre accord, Google Analytics et Meta mesurent les visites et les achats. <a href="/confidentialite/">En savoir plus</a></p>
 <div><button type="button" data-suivi="non">Refuser</button><button type="button" data-suivi="oui">Accepter</button></div>
+</div>
 </div>
 <div id="admview" data-clarity-mask="True" hidden></div>
 <div id="overlays"></div>

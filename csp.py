@@ -2,13 +2,9 @@
 """Remplace @@CSP@@ dans le HTML construit par une politique de sécurité
 du contenu où chaque script en ligne est désigné par son empreinte.
 
-Depuis que les polices sont servies par le site lui-même, la page ne contacte
-plus aucune origine extérieure : la politique se referme sur 'self'.
-
-Un script injecté dans la page n'aurait alors ni la bonne empreinte pour
-s'exécuter, ni le droit de se connecter ailleurs pour emporter ce qu'il a lu.
-Appelé par build.sh ; si quelque chose cloche, on retombe sur une politique
-sans empreintes plutôt que de livrer une page muette."""
+Les polices et visuels sont locaux. Seuls les services configurés sont
+autorisés, leur activation reste soumise aux préférences de la personne.
+L'assemblage s'arrête en cas de politique incomplète."""
 import base64, hashlib, io, json, re, sys
 
 CHEMIN = sys.argv[1]
@@ -33,7 +29,7 @@ if not empreintes:
 
 script_src = "'self' " + ' '.join(empreintes)
 
-# Le même tableau fournit les destinations JS, le repli sans JS et les autorisations CSP.
+# Le même tableau fournit les destinations JS, les autorisations CSP.
 configuration = re.search(r'\bconst META_PIXELS\s*=\s*(\[[^\]]*\])', code)
 pixels = json.loads(configuration.group(1)) if configuration else []
 if any(not isinstance(p, str) or not re.fullmatch(r'[0-9]+', p) for p in pixels) or len(set(pixels)) != len(pixels):
@@ -42,11 +38,7 @@ images = ["'self'", 'data:']
 if pixels:
     script_src += ' https://connect.facebook.net'
     images.append('https://www.facebook.com')
-    secours = ''.join(
-        f'<img height="1" width="1" alt="" hidden src="https://www.facebook.com/tr?id={p}&amp;ev=PageView&amp;noscript=1">'
-        for p in pixels
-    )
-    h = h.replace('<body>', '<body>\n<noscript>' + secours + '</noscript>', 1)
+    # Sans JavaScript, aucun accord ne peut être vérifié. Aucun pixel de secours.
     print(f'  pixels Meta : {len(pixels)} configurés')
 
 # La page ne se connecte qu'à elle-même. Seule exception : si le tableur de
@@ -62,10 +54,10 @@ for nom, valeur in outils.items():
 # (script-src, img-src, connect-src) demandés par chaque outil, ouverts
 # seulement quand son identifiant est rempli.
 ORIGINES = {
-    'ga4': ('https://*.googletagmanager.com',
+    'ga4': ('https://www.googletagmanager.com',
             'https://*.google-analytics.com https://*.googletagmanager.com',
             'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com'),
-    'clarity': ('https://*.clarity.ms', 'https://*.clarity.ms https://c.bing.com', 'https://*.clarity.ms https://c.bing.com'),
+    'clarity': ('https://www.clarity.ms', 'https://*.clarity.ms https://c.bing.com', 'https://*.clarity.ms https://c.bing.com'),
     'tiktok': ('https://analytics.tiktok.com', 'https://analytics.tiktok.com', 'https://analytics.tiktok.com https://*.tiktokw.us'),
 }
 mesures = []
@@ -97,7 +89,10 @@ politique = '; '.join([
     'img-src ' + ' '.join(images),
     'connect-src ' + ' '.join(destinations),
     "media-src " + ("'self'" if videos else "'none'"),
+    "frame-src 'none'",
     "worker-src 'none'",
+    "script-src-attr 'none'",
+    "manifest-src 'none'",
     'upgrade-insecure-requests',
 ])
 

@@ -3,21 +3,21 @@
     <div class="edition-shots" id="campagne-photos" data-carousel-track tabindex="0" role="group" aria-label="Photographies de la campagne Opus">
       <figure class="edition-shot edition-portrait" data-carousel-slide aria-label="1 sur 3, Portrait">
         <picture>
-          <source type="image/webp" srcset="/assets/campagne/opus-portrait-640.webp 640w, /assets/campagne/opus-portrait-800.webp 800w, /assets/campagne/opus-portrait-960.webp 960w, /assets/campagne/opus-portrait-1440.webp 1440w" sizes="(max-width: 760px) 100vw, (max-aspect-ratio: 11/10) 63vw, 60vw">
-          <img src="/assets/campagne/opus-portrait-960.jpg" width="960" height="1440" alt="Une femme présente la semelle de l’Opus devant son œil." fetchpriority="high" decoding="async">
+          <source type="image/webp" srcset="/assets/campagne/opus-portrait-640.webp 640w, /assets/campagne/opus-portrait-800.webp 800w, /assets/campagne/opus-portrait-960.webp 960w, /assets/campagne/opus-portrait-1440.webp 1440w" sizes="(max-width: 760px) and (min-height: 541px) 100vw, (max-width: 519px) 100vw, 56vw">
+          <img src="/assets/campagne/opus-portrait-960.jpg" width="960" height="1440" alt="Une femme présente une mule Opus en daim devant son œil." fetchpriority="high" decoding="async">
         </picture>
         <figcaption><a class="edition-photo-link" href="/collection/#modeles" aria-label="Découvrir l’Opus et ses coloris">Découvrir l’Opus <span aria-hidden="true">↗</span></a></figcaption>
       </figure>
       <figure class="edition-shot edition-gris" data-carousel-slide aria-label="2 sur 3, Opus Gris au porté">
         <picture>
-          <source type="image/webp" srcset="/assets/campagne/opus-gris-porte-640.webp 640w, /assets/campagne/opus-gris-porte-800.webp 800w, /assets/campagne/opus-gris-porte-960.webp 960w, /assets/campagne/opus-gris-porte-1440.webp 1440w" sizes="(max-width: 760px) 100vw, (max-aspect-ratio: 11/10) 63vw, 60vw">
+          <source type="image/webp" srcset="/assets/campagne/opus-gris-porte-640.webp 640w, /assets/campagne/opus-gris-porte-800.webp 800w, /assets/campagne/opus-gris-porte-960.webp 960w, /assets/campagne/opus-gris-porte-1440.webp 1440w" sizes="(max-width: 760px) and (min-height: 541px) 100vw, (max-width: 519px) 100vw, 56vw">
           <img src="/assets/campagne/opus-gris-porte-960.jpg" width="960" height="1440" alt="Jean retroussé et mules Opus grises, au pied d’un tabouret en bois." loading="lazy" decoding="async">
         </picture>
         <figcaption><a class="edition-photo-link" href="/collection/#opus-gris" aria-label="Opus Gris, voir la fiche">Opus Gris <span aria-hidden="true">↗</span></a></figcaption>
       </figure>
       <figure class="edition-shot edition-bordeaux" data-carousel-slide aria-label="3 sur 3, Opus Burgundy de face">
         <picture>
-          <source type="image/webp" srcset="/assets/campagne/opus-bordeaux-640.webp 640w, /assets/campagne/opus-bordeaux-800.webp 800w, /assets/campagne/opus-bordeaux-960.webp 960w, /assets/campagne/opus-bordeaux-1440.webp 1440w" sizes="(max-width: 760px) 100vw, (max-aspect-ratio: 11/10) 63vw, 60vw">
+          <source type="image/webp" srcset="/assets/campagne/opus-bordeaux-640.webp 640w, /assets/campagne/opus-bordeaux-800.webp 800w, /assets/campagne/opus-bordeaux-960.webp 960w, /assets/campagne/opus-bordeaux-1440.webp 1440w" sizes="(max-width: 760px) and (min-height: 541px) 100vw, (max-width: 519px) 100vw, 56vw">
           <img src="/assets/campagne/opus-bordeaux-960.jpg" width="960" height="1440" alt="Deux mules Opus bordeaux tenues face à l’objectif, brides et coutures au premier plan." loading="lazy" decoding="async">
         </picture>
         <figcaption><a class="edition-photo-link" href="/collection/#opus-burgundy" aria-label="Opus Burgundy, voir la fiche">Opus Burgundy <span aria-hidden="true">↗</span></a></figcaption>
@@ -31,17 +31,28 @@
     </div>
   </div>
   <div class="edition-copy">
-    <p class="edition-kicker"><span></span>Collection de fin d’année</p>
+    <p class="edition-kicker"><img src="/assets/marque/etoile.svg" alt="" width="24" height="24">Édition de fin d’année</p>
     <h1 id="home-title">L’allure <em>de Fès</em></h1>
-    <a class="edition-cover-link" href="/collection/">Découvrir la collection <svg aria-hidden="true" width="25" height="16" viewBox="0 0 25 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 8h23m-7-7 7 7-7 7"/></svg></a>
+    <p class="edition-phrase">Trois modèles en daim, coupés et montés à la main dans notre atelier de Fès.</p>
+    <div class="edition-choix">
+      <a class="edition-cover-link" href="/collection/">Découvrir la collection <svg aria-hidden="true" width="25" height="16" viewBox="0 0 25 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 8h23m-7-7 7 7-7 7"/></svg></a>
+      <a class="edition-lien-trios" href="/collection/#packs">Les trios <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
+  <img class="edition-fes" width="720" height="135" src="/assets/marque/fes.svg" alt="" decoding="async">
 </section>
-<script defer src="/assets/js/carrousel-accueil.js?v=5"></script>
+<script defer src="@@CARROUSEL@@"></script>
 
-<section class="edition-signatures edition-wrap" aria-labelledby="home-signatures-title">
+<section id="signatures" class="edition-signatures edition-wrap" aria-labelledby="home-signatures-title">
   <div class="edition-heading">
-    <div><p class="edition-kicker"><span></span>La collection</p><h2 id="home-signatures-title">Trois signatures</h2></div>
+    <div><p class="edition-kicker"><span></span>La collection</p><h2 id="home-signatures-title">Trois <em>signatures</em></h2></div>
     <a class="edition-underlink" href="/collection/">Toute la collection <span aria-hidden="true">↗</span></a>
+  </div>
+  <div id="pointure-accueil" class="pointure-accueil" hidden>
+    <span id="pointure-accueil-titre">Ma pointure</span>
+    <div role="group" aria-labelledby="pointure-accueil-titre"></div>
+    <p role="status" aria-live="polite" aria-atomic="true"></p>
+    <a href="/aide/#tailles">Guide des pointures <span aria-hidden="true">↗</span></a>
   </div>
   <div class="edition-modeles">
     <article class="edition-piece" data-piece="oslo" data-tint="tabac">
@@ -76,27 +87,29 @@
     <picture><source type="image/avif" srcset="/assets/atelier/rangee-mules-noires-480w.avif 480w, /assets/atelier/rangee-mules-noires-600w.avif 600w, /assets/atelier/rangee-mules-noires-800w.avif 800w, /assets/atelier/rangee-mules-noires-1189w.avif 1189w" sizes="(max-width: 700px) 100vw, 53vw"><source type="image/webp" srcset="/assets/atelier/rangee-mules-noires-480w.webp 480w, /assets/atelier/rangee-mules-noires-800w.webp 800w, /assets/atelier/rangee-mules-noires-1189w.webp 1189w" sizes="(max-width: 700px) 100vw, 53vw"><img loading="lazy" decoding="async" src="/assets/atelier/rangee-mules-noires-800.jpg" width="800" height="1077" alt="Les brides en daim noir de plusieurs paires d’Opus alignées à l’atelier."></picture>
   </div>
   <div class="edition-trios-interieur">
+    <img class="rosace-trios" src="/assets/marque/rosace.svg" width="240" height="240" loading="lazy" alt="">
     <p class="edition-kicker"><span></span>Les trios Benka</p>
     <h2 id="home-edition-title">Trois paires, <em>à votre façon</em></h2>
-    <p>Un seul modèle ou plusieurs, dès <strong>699 DH</strong>. Choisissez le coloris et la pointure de chaque paire.</p>
+    <p>Dès <strong>699 DH</strong> les trois paires. Choisissez un trio, puis le coloris et la pointure de chaque paire.</p>
     <a class="edition-cover-link" href="/collection/#packs">Composer mon trio <svg aria-hidden="true" width="25" height="16" viewBox="0 0 25 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 8h23m-7-7 7 7-7 7"/></svg></a>
   </div>
 </aside>
 
 <section class="edition-maison edition-wrap" aria-labelledby="edition-maison-title">
   <div class="edition-heading">
-    <div><p class="edition-kicker"><span></span>Savoir-faire</p><h2 id="edition-maison-title">La maison Benka</h2></div>
+    <div><p class="edition-kicker"><span></span>Fès, Maroc</p><h2 id="edition-maison-title">La maison <em>Benka</em></h2></div>
+    <p class="edition-lede">À Fès, une paire passe de main en main. Entrez dans l’atelier, puis poussez la porte de notre riad virtuel.</p>
   </div>
   <div class="edition-recits">
     <a class="edition-recit" href="/maison/">
       <div class="edition-recit-photo"><picture><source type="image/avif" srcset="/assets/atelier/03-480w.avif 480w, /assets/atelier/03-600w.avif 600w, /assets/atelier/03-800w.avif 800w, /assets/atelier/03-1200w.avif 1200w" sizes="(max-width: 700px) 94vw, (max-width: 1500px) 45vw, 680px"><source type="image/webp" srcset="/assets/atelier/03-480w.webp 480w, /assets/atelier/03-800w.webp 800w, /assets/atelier/03-1200w.webp 1200w" sizes="(max-width: 700px) 94vw, (max-width: 1500px) 45vw, 680px"><img src="/assets/atelier/03-800.jpg" width="600" height="800" alt="Outils de l’atelier et tiges en daim montées sur des formes." loading="lazy" decoding="async"></picture></div>
       <div class="edition-recit-titre"><h3>L’atelier de Fès</h3><span aria-hidden="true">↗</span></div>
-      <p>Du premier trait de coupe au montage sur forme.</p>
+      <p>La coupe, la bride, le montage. Sept gestes en images.</p>
     </a>
-    <a class="edition-recit" href="/showroom/">
-      <div class="edition-recit-photo"><img id="edition-riad-image" src="/assets/visite/riad-fin-annee-800.webp" srcset="/assets/visite/riad-fin-annee-800.webp 800w, /assets/visite/riad-fin-annee-1440.webp 1440w" sizes="(max-width: 700px) 94vw, (max-width: 1500px) 45vw, 680px" width="1440" height="1080" alt="Illustration de l’architecture du riad virtuel Benka." loading="lazy" decoding="async"></div>
-      <div class="edition-recit-titre"><h3>Le showroom</h3><span aria-hidden="true">↗</span></div>
-      <p>Un parcours en neuf étapes dans notre riad virtuel.</p>
+    <a class="edition-recit edition-porte" href="/showroom/">
+      <div class="edition-recit-photo"><img id="edition-riad-image" src="/assets/visite/riad-fin-annee-800.webp" srcset="/assets/visite/riad-fin-annee-800.webp 800w, /assets/visite/riad-fin-annee-1440.webp 1440w" sizes="(max-width: 760px) 82vw, (max-width: 1500px) 33vw, 520px" width="1440" height="1080" alt="Illustration de l’architecture du riad virtuel Benka." loading="lazy" decoding="async"></div>
+      <div class="edition-recit-titre"><h3>Le riad virtuel</h3><span aria-hidden="true">↗</span></div>
+      <p>Neuf étapes pour voir la collection sous un autre angle.</p>
     </a>
   </div>
 </section>

@@ -17,9 +17,13 @@ function draw(){
   const ligne=focus?.dataset.n,sens=focus?.dataset.d,focusId=focus?.id;
   const selection=focus&&['text','email','tel'].includes(focus.type)?[focus.selectionStart,focus.selectionEnd]:null;
   if(S.panel&&!panneauAffiche)retourFocus=focus;
-  const adm=location.hash==='#admin';
+  const adm=espaceAtelier();
   $('#shopview').hidden=adm;$('#admview').hidden=!adm;
-  if(adm)$('#admview').innerHTML=admHTML();else if(renderGrid()){revelations();}
+  if(adm)$('#admview').innerHTML=admHTML();
+  else{
+    if($('#admview').hasChildNodes())$('#admview').replaceChildren();
+    if(renderGrid())revelations();
+  }
   poserLogo();
   actualiserRecherche();
   const o=$('#overlays');
@@ -44,7 +48,10 @@ function draw(){
     const bd=o.querySelector('.panel-bd'),g=o.querySelector('.galerie');
     if(bd)bd.scrollTop=defilement;if(g)g.scrollLeft=galerieX;
   }
-  if(S.panel==='sheet')installerGalerie(o);
+  if(S.panel==='sheet'){
+    installerGalerie(o);
+    if(memePanneau&&!memeColoris)o.querySelector('.sheet-gallery')?.classList.add('nouveau-ton');
+  }
   panneauAffiche=S.panel;etapePanierAffichee=S.panel==='cart'?S.step:null;
   if(!S.panel&&retourFocus){
     const retour=retourFocus.isConnected?retourFocus:$('#cartbtn');
@@ -71,8 +78,6 @@ async function copy(t){try{await navigator.clipboard.writeText(t);return true}ca
   document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok;}}
 const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 
-function saveLocal(){lsSet('benkashoes.orders',S.orders);}
-function loadLocal(){S.orders=nettoyerListe(lsGet('benkashoes.orders'));}
 async function dlFile(name,text,mime){
   if(!STATIC){const dl=await use('downloads');
     if(dl){try{await dl.save({filename:name,data:text});return true;}catch(e){if(e&&e.code==='declined')return true;}}
@@ -82,9 +87,14 @@ async function dlFile(name,text,mime){
     setTimeout(()=>URL.revokeObjectURL(u),3000);return true;}catch(e){return await copy(text);}
 }
 async function refreshCatalog(){try{const c=await api('catalog');appliquerCatalogueServeur(c);}catch(e){}}
-async function loadOrders(){if(MODE!=='api')return;
-  try{const r=await api('orders');S.orders=nettoyerListe(r.orders);}
-  catch(e){if(e.status===401){TOKEN='';lsSet('benkashoes.token','');S.canAdmin=false;}}}
+async function loadOrders(){
+  if(MODE!=='api'||!TOKEN||!espaceAtelier()||!S.canAdmin)return;
+  const session=TOKEN;
+  try{
+    const r=await api('orders');
+    if(TOKEN===session&&espaceAtelier())S.orders=nettoyerListe(r.orders);
+  }catch(e){if(e.status===401)fermerSessionAtelier();}
+}
 async function saveCat(){
   if(MODE==='api'){try{const r=await api('catalog',{method:'PUT',body:{prices:S.ov.prices,stock:S.ov.stock}});
     S.ov={prices:r.prices,stock:r.stock};}catch(e){toast(e.message);}return;}
@@ -95,7 +105,7 @@ async function patchOrder(ref,patch){const o=S.orders.find(x=>x.ref===ref);if(!o
   Object.assign(o,patch);draw();
   if(MODE==='api'){try{await api('orders/'+ref,{method:'PATCH',body:patch});}
     catch(e){toast(e.message);await loadOrders();draw();}return;}
-  if(MODE==='local'){saveLocal();return;}
+  if(MODE==='local')return;
   if(S.db){try{await S.db.doc('orders/'+ref).update(patch);}catch(e){toast('Modification non enregistrée');}}}
 async function exportExcel(){
   if(!S.orders.length){toast('Aucune commande à exporter');return;}
@@ -227,9 +237,10 @@ document.addEventListener('click',async e=>{
       num_items:cartCount(),value:cartSub()+shipCost(),currency:'MAD'},undefined,{articles:articlesMesure(cartPricing().items)});}
   else if(a==='back'){S.form=readForm();S.step=1;draw();}
   else if(a==='copysum'){const ok=await copy(orderText(S.lastOrder));toast(ok?'Récapitulatif copié':'Sélectionnez le texte pour le copier');}
-  /* admin */
+  /* Toute action de gestion reste dans l'atelier ouvert. */
+  else if(!espaceAtelier()||(!S.canAdmin&&a!=='login'&&a!=='toshop'))return;
   else if(a==='admtab'){S.admTab=d.k;S.openRow=null;draw();}
-  else if(a==='toshop'){location.hash='';draw();}
+  else if(a==='toshop'){if(MODE==='api')fermerSessionAtelier();location.hash='';draw();}
   else if(a==='stf'){S.stFilter=d.k||null;draw();}
   else if(a==='row'){S.openRow=S.openRow===d.r?null:d.r;draw();}
   else if(a==='setst'){patchOrder(d.r,{status:d.k});toast('Statut : '+STATUS[d.k]);}
@@ -247,7 +258,7 @@ document.addEventListener('click',async e=>{
   else if(a==='del'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer ?';return;}
     S.orders=S.orders.filter(x=>x.ref!==d.r);S.openRow=null;draw();
     if(MODE==='api'){try{await api('orders/'+d.r,{method:'DELETE'});}catch(err){toast(err.message);await loadOrders();draw();}return;}
-    if(MODE==='local'){saveLocal();return;}
+    if(MODE==='local')return;
     if(S.db){try{await S.db.doc('orders/'+d.r).delete();}catch(err){toast('Suppression non enregistrée');}}}
   else if(a==='copyord'){const o=S.orders.find(x=>x.ref===d.r);const ok=await copy(orderText(o));toast(ok?'Commande copiée':'Copie refusée');}
   else if(a==='excel'){exportExcel();}
@@ -256,11 +267,12 @@ document.addEventListener('click',async e=>{
     JSON.stringify({version:1,exportedAt:new Date().toISOString(),orders:S.orders,catalog:S.ov},null,2),'application/json');
     toast('Sauvegarde enregistrée');}
   else if(a==='restore'){$('#impfile')?.click();}
-  else if(a==='login'){const el=$('#loginerr');if(el)el.textContent='';
+  else if(a==='login'&&MODE==='api'){const el=$('#loginerr');if(el)el.textContent='';
     try{const r=await api('login',{method:'POST',body:{password:$('#pw')?.value||''}});
-      TOKEN=r.token;lsSet('benkashoes.token',TOKEN);S.canAdmin=true;await loadOrders();draw();toast('Bienvenue dans l\'atelier');}
+      if(!espaceAtelier()||!r.token)return;
+      TOKEN=r.token;S.canAdmin=true;await loadOrders();draw();if(S.canAdmin)toast('Bienvenue dans l\'atelier');}
     catch(err){if(el)el.textContent=err.message;$('#pw')?.focus();}}
-  else if(a==='logout'){TOKEN='';lsSet('benkashoes.token','');S.canAdmin=false;S.orders=[];draw();toast('Déconnecté');}
+  else if(a==='logout'){fermerSessionAtelier();draw();toast('Déconnecté');}
   else if(a==='resetcat'){S.ov={prices:{},stock:{}};saveCat();draw();toast('Valeurs de départ rétablies');}
   else if(a==='manual'){S.manual={name:'',phone:'',email:'',addr:'',zip:'',city:'',country:'Maroc',note:'',
     lines:[{id:CATALOG[0].id,c:CATALOG[0].colors[0],s:40,q:1}]};S.panel='manual';draw();}
@@ -289,7 +301,7 @@ async function saveManual(){readManual();const m=S.manual;
       S.orders=nettoyerListe([r.order]).concat(S.orders);await refreshCatalog();
       S.panel=null;S.manual=null;S.openRow=r.order.ref;draw();toast('Commande '+r.order.ref+' enregistrée');return;}
     catch(e){toast(e.message);return;}}
-  if(MODE==='local'){S.orders=[o].concat(S.orders);saveLocal();}
+  if(MODE==='local'){S.orders=[o].concat(S.orders);}
   else if(S.db){try{await S.db.doc('orders/'+o.ref).set(o);}catch(err){toast("Commande non enregistrée — droits insuffisants");return;}}
   else{S.orders=[o].concat(S.orders);}
   S.panel=null;S.manual=null;S.openRow=o.ref;draw();toast('Commande '+o.ref+' enregistrée');
@@ -297,6 +309,7 @@ async function saveManual(){readManual();const m=S.manual;
 document.addEventListener('change',e=>{
   if(e.target.id==='oslo-size-filter'){const size=+e.target.value;S.osloSizeFilter=sizesOf(prod('oslo')).includes(size)?size:null;draw();return;}
   if(e.target.id==='size-filter'||e.target.id==='as-size-filter'){S.sizeFilter=SIZES.includes(+e.target.value)?+e.target.value:null;draw();return;}
+  if(!espaceAtelier()||!S.canAdmin)return;
   const c=e.target.closest('[data-ch]');
   if(c){const v=Math.max(0,Math.round(+e.target.value||0));
     if(c.dataset.ch==='price'){S.ov.prices[c.dataset.id]=v;}
@@ -314,7 +327,7 @@ document.addEventListener('change',e=>{
     draw();}
 });
 document.addEventListener('change',e=>{
-  if(e.target.id!=='impfile'||!e.target.files||!e.target.files[0])return;
+  if(MODE!=='local'||!espaceAtelier()||!S.canAdmin||e.target.id!=='impfile'||!e.target.files||!e.target.files[0])return;
   const fr=new FileReader();
   fr.onload=()=>{try{const v=JSON.parse(fr.result);
     if(!v||!Array.isArray(v.orders))throw 0;
@@ -322,7 +335,7 @@ document.addEventListener('change',e=>{
     const add=nettoyerListe(v.orders).filter(o=>!seen.has(o.ref));
     S.orders=add.concat(S.orders).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
     if(v.catalog)S.ov=nettoyerCatalogue(v.catalog);
-    saveLocal();if(STATIC)lsSet('benkashoes.catalog',S.ov);draw();
+    lsSet('benkashoes.catalog',S.ov);draw();
     toast(add.length+' commande(s) restaurée(s)');
   }catch(err){toast('Fichier de sauvegarde illisible');}};
   fr.readAsText(e.target.files[0]);e.target.value='';
@@ -557,7 +570,8 @@ addEventListener('hashchange',()=>{
   if(lienInterne)return;
   if(redirigerAncienneAncre())return;
   if(S.panel==='cart'&&S.step===2&&$('#f_name'))S.form=readForm();
-  const admin=location.hash==='#admin';
+  const admin=espaceAtelier();
+  if(!admin&&MODE==='api')fermerSessionAtelier();
   const fiche=depuisLien();
   if(fiche){S.sheet=fiche;S.tab='fiche';S.panel='sheet';draw();ancienAdmin=admin;return;}
   const previousModel=document.body.dataset.collectionModel;

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" fill="none" stroke="#7a3429" stroke-width=".95" stroke-linejoin="round">
+  <title>Rosace de la maison Benka</title>
+  <defs>
+    <g id="petale">
+      <path d="M0-96 16-68 0-39-16-68ZM0-83 9-68 0-52-9-68ZM0-39 13-32 33-33 32-13 39 0"/>
+      <path d="M16-68 31-75 37-60 34-38 16-46 0-39 13-32 33-33 46-16 39 0"/>
+      <path d="M0-39 0-20 13-32 14-14 32-13 20 0 39 0M0-20 7-8 14-14 8-7 20 0"/>
+      <path d="M0-96 35-83 68-68M35-83 31-75M17-46 13-32"/>
+      <circle cx="24" cy="-55" r="2.4" fill="#7a3429" stroke="none"/>
+    </g>
+    <g id="quart">
+      <use href="#petale"/><use href="#petale" transform="rotate(45)"/>
+    </g>
+  </defs>
+  <use href="#quart"/><use href="#quart" transform="rotate(90)"/><use href="#quart" transform="rotate(180)"/><use href="#quart" transform="rotate(270)"/>
+  <path d="M0-8 3-3 8 0 3 3 0 8-3 3-8 0-3-3Z" fill="#7a3429"/>
+</svg>

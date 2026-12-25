@@ -22,7 +22,8 @@ const PW_HASH = ADMIN_PASSWORD ? crypto.createHash('sha256').update(ADMIN_PASSWO
    permettrait de remettre à zéro la limitation de débit à chaque requête. */
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
-const SESSION_DAYS = 14;
+const DUREE_SESSION = 8 * 3600e3;
+const sessions = new Map();
 
 /* ---------- catalogue de référence : le serveur fait foi sur les prix ---------- */
 const SIZES = [37, 38, 39, 40, 41];
@@ -43,6 +44,7 @@ const STATUSES = ['nouvelle','confirmee','expediee','livree','annulee'];
 /* ---------- stockage : un fichier JSON, écritures sérialisées ---------- */
 let db = { orders: [], catalog: null, seq: 0 };
 let writing = Promise.resolve();
+let stockageIndisponible = false;
 
 /* Le stock vit en grille « coloris -> une valeur par pointure ». SEED accepte
    une grille par coloris, ou une ancienne ligne commune à tous les coloris.
@@ -71,10 +73,14 @@ function defaultCatalog() {
   return { prices, stock };
 }
 async function load() {
-  await fsp.mkdir(DATA_DIR, { recursive: true });
+  await fsp.mkdir(DATA_DIR, { recursive: true, mode: 0o700 });
+  const emplacement = await fsp.realpath(DATA_DIR);
+  const vitrine = await fsp.realpath(PUBLIC_DIR);
+  if (emplacement === vitrine || emplacement.startsWith(vitrine + path.sep)) throw Error('Le stockage doit être hors du dossier public.');
   try {
     const raw = JSON.parse(await fsp.readFile(DB_FILE, 'utf8'));
-    db.orders = Array.isArray(raw.orders) ? raw.orders : [];
+    if (!Array.isArray(raw.orders) || !raw.catalog?.prices) throw Error('Format de stockage invalide.');
+    db.orders = raw.orders;
     db.catalog = raw.catalog && raw.catalog.prices ? raw.catalog : defaultCatalog();
     db.catalog.stock ||= {};
     // L'ajout d'un modèle se fait une seule fois. Une quantité déjà à zéro reste à zéro.
@@ -84,7 +90,9 @@ async function load() {
     }
     db.seq = Number(raw.seq) || 0;
     console.log(`[benkashoes] base chargée : ${db.orders.length} commande(s)`);
-  } catch {
+  } catch (error) {
+    // Une base illisible ne doit jamais être remplacée par une base vierge.
+    if (error.code !== 'ENOENT') throw error;
     db.catalog = defaultCatalog();
     console.log('[benkashoes] nouvelle base créée');
   }
@@ -92,41 +100,49 @@ async function load() {
 function save() {
   writing = writing.then(async () => {
     const tmp = DB_FILE + '.tmp';
-    await fsp.writeFile(tmp, JSON.stringify(db), 'utf8');
+    await fsp.writeFile(tmp, JSON.stringify(db), {encoding:'utf8', mode:0o600});
     await fsp.rename(tmp, DB_FILE);
-  }).catch(e => console.error('[benkashoes] échec écriture', e));
+  }).catch(e => {
+    stockageIndisponible = true;
+    throw e;
+  });
   return writing;
 }
 
 /* ---------- jetons de session ---------- */
-function makeToken() {
-  const exp = Date.now() + SESSION_DAYS * 864e5;
-  const body = String(exp);
-  const sig = crypto.createHmac('sha256', SECRET).update(body).digest('base64url');
-  return `${body}.${sig}`;
+// Une session opaque par connexion, révocable côté serveur. La mémoire ne
+// contient que son empreinte et son expiration, jamais le jeton réutilisable.
+function cleSession(token) {
+  return crypto.createHmac('sha256', SECRET).update(token).digest('base64url');
 }
-function validToken(tok) {
-  if (typeof tok !== 'string' || !tok.includes('.')) return false;
-  const i = tok.lastIndexOf('.');
-  const body = tok.slice(0, i), sig = tok.slice(i + 1);
-  const want = crypto.createHmac('sha256', SECRET).update(body).digest('base64url');
-  const a = Buffer.from(sig), b = Buffer.from(want);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
-  return Number(body) > Date.now();
+function makeToken() {
+  const now = Date.now();
+  for (const [key, expires] of sessions) if (expires <= now) sessions.delete(key);
+  const token = crypto.randomBytes(32).toString('base64url');
+  sessions.set(cleSession(token), now + DUREE_SESSION);
+  return token;
 }
 function isAdmin(req) {
   const h = req.headers.authorization || '';
-  return h.startsWith('Bearer ') && validToken(h.slice(7));
+  if (!h.startsWith('Bearer ')) return false;
+  const key = cleSession(h.slice(7));
+  if (sessions.get(key) > Date.now()) return true;
+  sessions.delete(key);
+  return false;
 }
 
 /* ---------- limitation du débit ---------- */
 const hits = new Map();
 function tooMany(key, max, windowMs) {
   const now = Date.now();
-  const arr = (hits.get(key) || []).filter(t => now - t < windowMs);
-  arr.push(now); hits.set(key, arr);
-  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some(t => now - t < windowMs)) hits.delete(k);
-  return arr.length > max;
+  const arr = (hits.get(key) || []).filter(expire => expire > now);
+  if (arr.length >= max) return true;
+  if (hits.size >= 5000 && !hits.has(key)) {
+    for (const [k, v] of hits) if (v.at(-1) <= now) hits.delete(k);
+    if (hits.size >= 5000) return true;
+  }
+  arr.push(now + windowMs); hits.set(key, arr);
+  return false;
 }
 const ipOf = req => (TRUST_PROXY && (req.headers['x-forwarded-for'] || '').split(',')[0].trim())
   || req.socket.remoteAddress || 'inconnu';
@@ -151,27 +167,24 @@ function json(res, code, body) {
   res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
   res.end(res.req && res.req.method === 'HEAD' ? undefined : s);
 }
-/* Politique de sécurité du contenu : la page est entièrement autonome, seules
-   les polices Google viennent de l'extérieur. Tout le reste est refusé — un
-   script injecté n'aurait ni d'où se charger ni où envoyer ce qu'il a lu. */
+/* Le script de routage commun est signé lors de la génération des pages.
+   L'atelier Node n'a besoin d'aucun domaine tiers. */
+const page = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+const routage = page.match(/<script>([\s\S]*?)<\/script>/);
+if (!routage) throw Error('Page non construite. Exécuter npm run build.');
+const hashRoutage = crypto.createHash('sha256').update(routage[1]).digest('base64');
 const CSP = [
-  "default-src 'self'",
-  "base-uri 'none'",
-  "object-src 'none'",
-  "frame-ancestors 'none'",
-  "form-action 'none'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data:",
+  "default-src 'self'", "base-uri 'none'", "object-src 'none'", "frame-src 'none'",
+  "worker-src 'none'", "frame-ancestors 'none'", "form-action 'none'",
+  "script-src 'self' 'sha256-" + hashRoutage + "'", "script-src-attr 'none'",
+  "style-src 'self' 'unsafe-inline'", "font-src 'self'", "img-src 'self' data:",
   "connect-src 'self'",
-  'upgrade-insecure-requests',
 ].join('; ');
 function durcir(res, chiffre) {
-  res.setHeader('content-security-policy', CSP);
+  res.setHeader('content-security-policy', chiffre ? CSP + '; upgrade-insecure-requests' : CSP);
   res.setHeader('x-content-type-options', 'nosniff');
   res.setHeader('x-frame-options', 'DENY');
-  res.setHeader('referrer-policy', 'strict-origin-when-cross-origin');
+  res.setHeader('referrer-policy', 'strict-origin');
   res.setHeader('permissions-policy', 'geolocation=(), camera=(), microphone=(), payment=(), usb=()');
   res.setHeader('cross-origin-opener-policy', 'same-origin');
   res.setHeader('cross-origin-resource-policy', 'same-origin');
@@ -180,28 +193,40 @@ function durcir(res, chiffre) {
 function readBody(req, limit = 64 * 1024) {
   return new Promise((resolve, reject) => {
     let n = 0; const chunks = [];
-    req.on('data', c => { n += c.length; if (n > limit) { reject(new Error('trop volumineux')); req.destroy(); } else chunks.push(c); });
-    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { reject(new Error('json invalide')); } });
+    req.on('data', c => {
+      n += c.length;
+      if (n <= limit) chunks.push(c);
+      else if (n - c.length <= limit) reject(new RangeError('trop volumineux'));
+    });
+    req.on('end', () => {
+      if (n > limit) return;
+      try {
+        const data = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+        if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error();
+        resolve(data);
+      } catch { reject(new Error('json invalide')); }
+    });
     req.on('error', reject);
   });
 }
 
 /* ---------- validation d'une commande ---------- */
 function buildOrder(input, source) {
-  const rawItems = Array.isArray(input.items) ? input.items.slice(0, 20) : [];
+  const rawItems = Array.isArray(input?.items) ? input.items : [];
+  if (rawItems.length > 40) return {error:'Trop de lignes dans la commande.'};
   if (!rawItems.length) return { error: 'Aucun article dans la commande.' };
   let items = [];
   for (const it of rawItems) {
-    const p = SEED[it && it.id];
-    if (!p || !Object.hasOwn(SEED,it.id)) return { error: 'Modèle inconnu.' };
+    if (typeof it?.id !== 'string' || !Object.hasOwn(SEED,it.id)) return {error:'Modèle inconnu.'};
+    const p = SEED[it.id];
     const unit = db.catalog.prices[it.id] ?? p.price;
     if (!Number.isFinite(unit) || unit <= 0) return {error:'Ce modèle est en présentation. Les commandes ouvriront prochainement.'};
     const colorKey = COLORS.includes(it.colorKey) && p.colors.includes(it.colorKey) ? it.colorKey : null;
     if (!colorKey) return { error: 'Couleur indisponible pour ce modèle.' };
     const size = Number(it.size);
     if (!(p.sizes || SIZES).includes(size)) return { error: 'Pointure invalide.' };
-    const q = Math.floor(Number(it.q));
-    if (!(q >= 1 && q <= 10)) return { error: 'Quantité invalide.' };
+    const q = Number(it.q);
+    if (!Number.isInteger(q) || q < 1 || q > 10) return { error: 'Quantité invalide.' };
     items.push({ id: it.id, name: str(it.name, 40) || it.id, color: str(it.color, 40), colorKey, size, q,
                  unit });
   }
@@ -221,6 +246,8 @@ function buildOrder(input, source) {
   if (!customer.name) return { error: 'Le nom du client est obligatoire.' };
   if (source === 'boutique') {
     for (const k of ['phone', 'addr', 'city']) if (!customer[k]) return { error: 'Coordonnées de livraison incomplètes.' };
+    if (customer.country !== 'Maroc') return {error:'Adresse de livraison hors Maroc.'};
+    if (!/^[0-9+().\s-]+$/.test(customer.phone) || !/^\d{8,15}$/.test(customer.phone.replace(/\D/g,''))) return {error:'Téléphone invalide.'};
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(customer.email)) return { error: 'Adresse e-mail invalide.' };
   }
   const pricing = prixBlackFriday(items, source === 'boutique');
@@ -251,6 +278,7 @@ function buildOrder(input, source) {
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
+  '.avif':'image/avif', '.woff2':'font/woff2', '.csv':'text/csv; charset=utf-8',
   '.mp3': 'audio/mpeg', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
 function serveStatic(req, res, pathname) {
   let rel;
@@ -303,7 +331,9 @@ function serveStatic(req, res, pathname) {
 
 /* ---------- serveur ---------- */
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://x');
+  let url;
+  try { url = new URL(req.url, 'http://x'); }
+  catch { return json(res, 400, {error:'Adresse invalide.'}); }
   const p = url.pathname;
   // Railway et Cloudflare terminent le TLS en amont : l'en-tête dit si le
   // client, lui, était bien en HTTPS. Sans cela on promettrait HSTS en clair.
@@ -315,6 +345,10 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
+    if (stockageIndisponible) return json(res, 503, {error:'Service temporairement indisponible.'});
+    if (req.headers['sec-fetch-site'] === 'cross-site') return json(res, 403, {error:'Origine refusée.'});
+    if (['POST','PUT','PATCH'].includes(req.method) && !/^application\/json(?:;|$)/i.test(req.headers['content-type'] || ''))
+      return json(res, 415, {error:'Format JSON attendu.'});
     /* ouvert à tous : le catalogue */
     if (p === '/api/catalog' && req.method === 'GET') {
       return json(res, 200, { prices: db.catalog.prices, stock: db.catalog.stock, protege: !!ADMIN_PASSWORD });
@@ -345,6 +379,10 @@ const server = http.createServer(async (req, res) => {
     /* tout le reste est réservé à l'atelier */
     if (!isAdmin(req)) return json(res, 401, { error: 'Connexion requise.' });
 
+    if (p === '/api/logout' && req.method === 'POST') {
+      sessions.delete(cleSession(req.headers.authorization.slice(7)));
+      return json(res, 200, {ok:true});
+    }
     if (p === '/api/session' && req.method === 'GET') return json(res, 200, { ok: true });
 
     if (p === '/api/orders' && req.method === 'GET') return json(res, 200, { orders: db.orders });
@@ -399,7 +437,11 @@ const server = http.createServer(async (req, res) => {
 
     return json(res, 404, { error: 'Route inconnue.' });
   } catch (e) {
-    console.error('[benkashoes]', e.message);
+    if (stockageIndisponible) {
+      console.error('[benkashoes] stockage indisponible, vérification requise');
+      return json(res, 503, {error:'Enregistrement non confirmé.'});
+    }
+    if (e instanceof RangeError) return json(res, 413, {error:'Envoi trop volumineux.'});
     return json(res, 400, { error: 'Requête invalide.' });
   }
 });
@@ -409,9 +451,12 @@ server.requestTimeout = 20000;
 server.keepAliveTimeout = 5000;
 server.maxHeadersCount = 60;
 
-load().then(() => server.listen(PORT, () => {
-  console.log(`[benkashoes] en écoute sur le port ${PORT}`);
+load().then(() => server.listen(PORT, process.env.BIND_ADDRESS || undefined, () => {
+  console.log(`[benkashoes] en écoute sur le port ${server.address().port}`);
   if (!ADMIN_PASSWORD) console.warn('[benkashoes] ATTENTION : ADMIN_PASSWORD non défini — espace atelier inaccessible.');
-  if (!process.env.SESSION_SECRET) console.warn('[benkashoes] SESSION_SECRET non défini — les sessions seront perdues à chaque redémarrage.');
+
   if (!TRUST_PROXY) console.warn('[benkashoes] TRUST_PROXY non défini — derrière un proxy, posez TRUST_PROXY=1 pour que la limitation de débit voie la vraie adresse.');
-}));
+})).catch(()=>{
+  console.error('[benkashoes] démarrage suspendu, vérifier le stockage et les droits du répertoire.');
+  process.exitCode=1;
+});

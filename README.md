@@ -47,13 +47,21 @@ Ouvrir `http://127.0.0.1:8766/`. Le serveur local sert la version statique ; ses
 - [Alertes de réassort](integrations/REASSORT.md) par modèle, coloris et pointure, avec demande par messagerie et option de notification automatique.
 - `tests/` : règles de prix, sécurité de réception, intégrité du panier, animations et chargement différé.
 
-`build.sh` produit les cinq pages (accueil `/`, `/collection/`, `/showroom/`, `/maison/`, `/aide/`) à la racine pour GitHub Pages et dans `public/` pour le serveur Node, ainsi que les images dérivées, le flux catalogue et les données structurées. Le cadre commun se trouve dans `src/page.html` et le contenu de chaque page dans `src/pages/`. `tools/preparer-pages.py` génère les titres, canoniques, ressources absolues et empreintes CSP de chaque page. Les anciennes ancres produit sont redirigées vers la Collection en conservant les paramètres de campagne ; le panier reste partagé entre les pages. Modifier les sources, puis reconstruire ; ne pas modifier uniquement les fichiers générés.
+`build.sh` produit les six pages (accueil, collection, showroom, maison, aide et confidentialité) à la racine pour GitHub Pages et dans `public/` pour le serveur Node, ainsi que les images dérivées, le flux catalogue et les données structurées. Le cadre commun se trouve dans `src/page.html` et le contenu de chaque page dans `src/pages/`. `tools/preparer-pages.py` génère les titres, canoniques, ressources absolues et empreintes CSP de chaque page. Les anciennes ancres produit sont redirigées vers la Collection en conservant les paramètres de campagne ; le panier reste partagé entre les pages. Modifier les sources, puis reconstruire ; ne pas modifier uniquement les fichiers générés.
 
 ## Publication
 
 Vérifier le build, les tests et les vues PC/mobile avant de publier sur `main`. GitHub Pages prend en charge le site statique. **Une modification de `integrations/tableur.gs` nécessite aussi une nouvelle version du déploiement Apps Script existant** : une publication GitHub ne met pas ce service à jour.
 
 Conserver le même déploiement et les mêmes droits, remplacer le code vérifié, enregistrer puis choisir « Manage deployments → Edit → New version → Deploy ». Vérifier ensuite le GET public du service, qui expose uniquement son état et le stock, jamais les commandes.
+
+### Vérifier une publication
+
+- La vitrine GitHub Pages sert les fichiers à la racine. La copie dans `public/` correspond à la variante Node. Ne pas intervertir ces dossiers. Après toute modification des sources, reconstruire les pages avec leurs scripts, leurs styles et leurs empreintes d’intégrité. Conserver les versions référencées par les pages encore en cache.
+- Contrôler les six pages, le lien de l’accueil vers la collection avec les animations activées, puis le retour à la liste des modèles. Vérifier les pointures sur un inventaire simulé, y compris une réponse incomplète. À l’accueil, « à vérifier » signifie que la dernière synchronisation n’a pas confirmé cette disponibilité.
+- Contrôler le choix des cookies dans un profil vierge, son refus et son retrait. Les deux pixels Meta et Google Analytics attendent l’accord du visiteur. Le choix du navigateur expire après 182 jours. Le site public conserve le panier et le stock en cache. Il n’ouvre pas le carnet local des commandes.
+- La publication de la vitrine n’active ni le serveur Node ni un déploiement Google. L’option d’envoi des achats à Meta dans le code Apps Script est désactivée par défaut. La version du dépôt exige aussi un accord explicite pour cet envoi. Vérifier toute différence avec la version en service et obtenir l’autorisation de publication avant de mettre à jour ce composant.
+- La politique fournie par les pages HTML ne peut pas définir `frame-ancestors`. Cette directive nécessite un en-tête HTTP sur l’hébergement. Le serveur Node la définit pour ses propres réponses.
 
 ## Données et limites
 
