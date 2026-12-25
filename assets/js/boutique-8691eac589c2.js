@@ -1,7 +1,7 @@
 const PHOTOS_AUTO={"opus":{"beige":{"b":"/assets/produits/opus-beige","j":[320,480,640,960],"p":[320,480,640,960],"n":[1,2,3,4,5],"w":320,"h":424},"burgundy":{"b":"/assets/produits/opus-burgundy","j":[320,480,640,960],"p":[320,480,640,960],"n":[1,2,3],"w":320,"h":424},"gris":{"b":"/assets/produits/opus-gris","j":[320,480,640,960],"p":[320,480,640,960],"n":[1,2,3,4,5],"w":320,"h":427},"marine":{"b":"/assets/produits/opus-marine","j":[320,480,640,960],"p":[320,480,640,960],"n":[1,2,3,4,5],"w":320,"h":423},"marron":{"b":"/assets/produits/opus-marron","j":[320,480,640,960],"p":[320,480,640,960],"n":[1],"w":320,"h":429},"noir":{"b":"/assets/produits/opus-noir","j":[320,480,640,960],"p":[320,480,640,960],"n":[1,2],"w":320,"h":422},"tabac":{"b":"/assets/produits/opus-tabac","j":[320,480,640,960],"p":[320,480,640,960],"n":[1,2],"w":320,"h":423},"taupe":{"b":"/assets/produits/opus-taupe","j":[320,480,640,960],"p":[320,480,640,960],"n":[1],"w":320,"h":425}}};
 const SHOWROOM_SOURCE='/assets/js/showroom-8c7815b5be47.js';
 const META_PIXELS=["2324082461765253","1500315425356970"];
-const MESURE={"ga4":"","clarity":"","tiktok":""};
+const MESURE={"ga4":"G-LCR13BN4DX","clarity":"","tiktok":""};
 const CLE_SUIVI='benka.suivi',DUREE_SUIVI=182*864e5;
 function choixSuivi(){
   try{

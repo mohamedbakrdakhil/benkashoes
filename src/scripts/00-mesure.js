@@ -13,7 +13,7 @@ const META_PIXELS=["2324082461765253","1500315425356970"];
      clarity  Microsoft Clarity → Settings → Overview → « Project ID »
      tiktok   TikTok Ads → Outils → Événements → identifiant du pixel
    Ces trois outils attendent l'accord du visiteur. */
-const MESURE={"ga4":"","clarity":"","tiktok":""};
+const MESURE={"ga4":"G-LCR13BN4DX","clarity":"","tiktok":""};
 
 /* ---------- l'accord du visiteur ----------
    'oui', 'non', ou '' tant qu'il n'a pas répondu. La réponse vaut six mois. */
