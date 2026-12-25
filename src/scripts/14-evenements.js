@@ -180,6 +180,7 @@ document.addEventListener('click',async e=>{
     choice?.scrollIntoView({block:'center',behavior:MOTION?'smooth':'instant'});
   }
   else if(a==='show-restock'){
+    if(S.sheet)mesurerGeste('demande_reassort',{produit:refMeta(S.sheet.id,S.sheet.c)});
     const details=$('#overlays .reassort-details');
     if(details){
       details.open=true;
@@ -187,7 +188,8 @@ document.addEventListener('click',async e=>{
       details.scrollIntoView({block:'center',behavior:MOTION?'smooth':'instant'});
     }
   }
-  else if(a==='setsize'){S.sheet.s=+d.s;draw();}
+  else if(a==='setsize'){S.sheet.s=+d.s;draw();
+    mesurerGeste('choix_pointure',{produit:refMeta(S.sheet.id,S.sheet.c),pointure:String(S.sheet.s)});}
   else if(a==='add'){const{id,c,s}=S.sheet;
     // le bouton est désactivé sans pointure, mais une ligne sans pointure
     // fausserait le panier et la commande : on refuse aussi ici.
@@ -222,7 +224,7 @@ document.addEventListener('click',async e=>{
   else if(a==='next'){if(!S.cart.length||!disponibilitePanier().achatOuvert)return;S.checkoutError='';S.step=2;draw();
     mesure('InitiateCheckout',{content_type:'product',
       content_ids:S.cart.map(i=>refMeta(i.id,i.c)),
-      num_items:cartCount(),value:cartSub()+shipCost(),currency:'MAD'});}
+      num_items:cartCount(),value:cartSub()+shipCost(),currency:'MAD'},undefined,{articles:articlesMesure(cartPricing().items)});}
   else if(a==='back'){S.form=readForm();S.step=1;draw();}
   else if(a==='copysum'){const ok=await copy(orderText(S.lastOrder));toast(ok?'Récapitulatif copié':'Sélectionnez le texte pour le copier');}
   /* admin */

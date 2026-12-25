@@ -7,6 +7,7 @@ function degrader(raison){
   console.warn('[benka] affichage simplifié :',raison);
 }
 preparerPanierLocal();
+try{initSuivi();}catch(e){}
 try{
   renderStatic();
   initMotion();initShowroomDemande();initAtelier();initNav();initCounters();initProgress();

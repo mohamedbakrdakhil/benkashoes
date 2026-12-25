@@ -10,7 +10,10 @@ function benkaPagePourAncre(hash){
 function redirigerAncienneAncre(){
   const destination=benkaPagePourAncre(location.hash);
   const ici=location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
-  if(destination&&ici!==destination){location.replace(destination+location.search+location.hash);return true;}
+  if(destination&&ici!==destination){
+    // La redirection ferait oublier d'où vient le visiteur.
+    try{if(document.referrer)sessionStorage.setItem('benka.referent',document.referrer);}catch(e){}
+    location.replace(destination+location.search+location.hash);return true;}
   return false;
 }
 redirigerAncienneAncre();

@@ -16,7 +16,8 @@ PAGES={
  'collection':('collection/','Collection — Oslo, Opus et AS by BENKA | Benka Shoes','Découvrez Oslo, Opus et AS by BENKA. Trois Oslo à 799 DH, trois Opus à 699 DH ou trois AS à 799 DH. Trios mélangés dès 749 DH. Livraison offerte au Maroc.'),
  'showroom':('showroom/','Le riad de Fès — Le showroom Benka | Benka Shoes','Entrez dans le riad virtuel Benka. Architecture inspirée de Fès, zellige, cèdre et collection dans une visite immersive à votre rythme.'),
  'maison':('maison/','La maison — Notre atelier à Fès | Benka Shoes','Les matières et les gestes de l’atelier Benka : découvrez le daim, la coupe, le montage et les détails de nos mocassins-mules.'),
- 'aide':('aide/','Aide — Pointures, livraison & commandes | Benka Shoes','Trouvez votre pointure du 36 au 41 selon le modèle, les informations de livraison et les réponses aux questions sur votre commande Benka.')
+ 'aide':('aide/','Aide — Pointures, livraison & commandes | Benka Shoes','Trouvez votre pointure du 36 au 41 selon le modèle, les informations de livraison et les réponses aux questions sur votre commande Benka.'),
+ 'confidentialite':('confidentialite/','Confidentialité et cookies | Benka Shoes','Quelles informations Benka Shoes utilise pour vos commandes et la mesure du site, avec qui elles sont partagées et comment exercer vos droits.')
 }
 
 def absolute_assets(content):
@@ -50,7 +51,7 @@ def schema_for(source,route,url,title,description):
         graph.append(copy.deepcopy(item))
     page_id=url+'#page'
     graph.append({'@type':'WebPage','@id':page_id,'url':url,'name':title,'description':description,'inLanguage':'fr','isPartOf':{'@id':sys.argv[1].rstrip('/')+'/#site'}})
-    if route!='home':graph.append({'@type':'BreadcrumbList','@id':url+'#fil','itemListElement':[{'@type':'ListItem','position':1,'name':'Accueil','item':sys.argv[1]},{'@type':'ListItem','position':2,'name':{'collection':'Collection','showroom':'Showroom','maison':'La maison','aide':'Aide'}[route],'item':url}]})
+    if route!='home':graph.append({'@type':'BreadcrumbList','@id':url+'#fil','itemListElement':[{'@type':'ListItem','position':1,'name':'Accueil','item':sys.argv[1]},{'@type':'ListItem','position':2,'name':{'collection':'Collection','showroom':'Showroom','maison':'La maison','aide':'Aide','confidentialite':'Confidentialité'}[route],'item':url}]})
     return json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':'))
 
 def size_rows():

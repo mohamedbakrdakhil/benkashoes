@@ -1,0 +1,22 @@
+/* Bandeau des cookies et page de confidentialité. Le bandeau passe sous les
+   panneaux : il ne doit jamais couvrir le bouton de commande. */
+.bandeau-suivi{position:fixed;z-index:30;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:720px;margin-inline:auto;display:flex;align-items:center;gap:14px 24px;padding:16px 20px;background:var(--bg);color:var(--fg);border:1px solid var(--line-2);box-shadow:0 8px 30px rgba(28,13,9,.14)}
+.bandeau-suivi[hidden]{display:none}
+.bandeau-suivi p{flex:1;margin:0;font:400 14px/1.5 var(--fu)}
+.bandeau-suivi a{color:inherit;text-underline-offset:3px}
+.bandeau-suivi div{display:flex;gap:8px}
+.bandeau-suivi button{min-height:44px;min-width:104px;padding:0 16px;font:500 14px/1.2 var(--fu);background:var(--accent);color:#fff;border:0;cursor:pointer}
+.bandeau-suivi button:hover{background:var(--accent-2)}
+.bandeau-suivi button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.page-texte{max-width:760px}
+.page-texte h2{font:400 clamp(1.5rem,2vw,2.1rem)/1.2 var(--fb);letter-spacing:-.025em;margin:36px 0 10px}
+.page-texte h2:first-child{margin-top:0}
+.page-texte :is(p,li){font:400 16px/1.65 var(--fu);color:var(--fg-soft)}
+.page-texte p{margin:0 0 12px}
+.page-texte ul{margin:0 0 12px;padding-left:20px;list-style:disc}
+.page-texte a{color:var(--accent-text)}
+.ftr .copyline a{color:inherit}
+@media(max-width:620px){
+  .bandeau-suivi{flex-direction:column;align-items:stretch;left:10px;right:10px;padding:14px}
+  .bandeau-suivi button{flex:1}
+}

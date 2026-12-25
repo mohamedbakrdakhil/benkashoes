@@ -12,6 +12,7 @@ const PAGES = [
   {route: '/showroom/', file: 'showroom/index.html'},
   {route: '/maison/', file: 'maison/index.html'},
   {route: '/aide/', file: 'aide/index.html'},
+  {route: '/confidentialite/', file: 'confidentialite/index.html'},
 ];
 
 function decode(value) {

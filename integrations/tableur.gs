@@ -715,6 +715,13 @@ function doPost(e) {
       try { ecrireArticles(recue, ref, cmd.lignes); } catch (err) {
         console.error('Détail des articles non écrit (' + ref + ') : ' + err);
       }
+      // D'où vient ce client (integrations/origine.gs). Même règle : un détail
+      // manquant ne fait pas perdre la commande.
+      if (typeof ecrireOrigine === 'function') {
+        try { ecrireOrigine(recue, ref, entree.origine); } catch (err) {
+          console.error('Origine non écrite (' + ref + ') : ' + err);
+        }
+      }
       memoire.retenir(ref);
     } catch (err) {
       verrou.releaseLock();

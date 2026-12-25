@@ -53,7 +53,30 @@ if pixels:
 # l'atelier est configuré, on ouvre juste ce qu'il faut pour lui parler —
 # Apps Script répond derrière une redirection, d'où les deux origines. Tant
 # que SHOP.tableur est vide, la politique reste entièrement refermée.
-destinations = ["'self'"]
+outils = re.search(r'\bconst MESURE\s*=\s*(\{[^}]*\})', code)
+outils = json.loads(re.sub(r'([{,])\s*(\w+)\s*:', r'\1"\2":', outils.group(1))) if outils else {}
+FORMES = {'ga4': r'G-[A-Z0-9]{6,14}', 'clarity': r'[a-z0-9]{8,12}', 'tiktok': r'[A-Z0-9]{16,24}'}
+for nom, valeur in outils.items():
+    if nom not in FORMES or (valeur and not re.fullmatch(FORMES[nom], valeur)):
+        sys.exit('csp.py : identifiant de mesure invalide : ' + nom)
+# (script-src, img-src, connect-src) demandés par chaque outil, ouverts
+# seulement quand son identifiant est rempli.
+ORIGINES = {
+    'ga4': ('https://*.googletagmanager.com',
+            'https://*.google-analytics.com https://*.googletagmanager.com',
+            'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com'),
+    'clarity': ('https://*.clarity.ms', 'https://*.clarity.ms https://c.bing.com', 'https://*.clarity.ms https://c.bing.com'),
+    'tiktok': ('https://analytics.tiktok.com', 'https://analytics.tiktok.com', 'https://analytics.tiktok.com https://*.tiktokw.us'),
+}
+mesures = []
+for nom, valeur in outils.items():
+    if valeur:
+        script_src += ' ' + ORIGINES[nom][0]
+        images += ORIGINES[nom][1].split()
+        mesures += ORIGINES[nom][2].split()
+        print('  mesure ' + nom + ' : ouverte')
+
+destinations = ["'self'"] + mesures
 if re.search(r"tableur:\s*'https://script\.google\.com/[^']+'", code):
     destinations += ['https://script.google.com', 'https://script.googleusercontent.com']
     print('  tableur configuré : connect-src ouvert vers Apps Script')

@@ -106,7 +106,7 @@ function cartHTML(){
     <div class="panel-hd"><h3 id="cart-panel-title" tabindex="-1">${S.step===3?(S.lastOrder?.saved?'Merci':'Votre récapitulatif'):S.step===2?'Livraison':'Votre panier'}</h3>
       ${S.step===1?'<span id="cart-feedback" role="status"></span>':''}
       <button class="close" data-act="closep" aria-label="Fermer">✕</button></div>
-    <div class="panel-bd">${body}</div>${foot?`<div class="panel-ft">${foot}</div>`:''}</div>`;
+    <div class="panel-bd"${S.step>1?' data-clarity-mask="True"':''}>${body}</div>${foot?`<div class="panel-ft">${foot}</div>`:''}</div>`;
 }
 function blackFridayPackLabel(pack){
   return {opus:'Trio Opus',as:'Trio AS by BENKA',oslo:'Trio Oslo',mixte:'Trio mixte', 'oslo-as':'Trio Oslo + 2 AS','oslo-mixte':'Trio Oslo + AS + Opus'}[pack]||'Votre trio';
@@ -184,7 +184,9 @@ async function envoyerAuTableur(o,cle,leurre){
     finally{clearTimeout(timeout);}
   }
   const charge=JSON.stringify({cle,items,
-    customer:o.customer,note:o.note,expectedTotal:o.total,pricingVersion,site:leurre||''});
+    customer:o.customer,note:o.note,expectedTotal:o.total,pricingVersion,site:leurre||'',
+    // Lue ici et non dans la signature : elle ne doit pas changer la clé d'envoi.
+    origine:typeof origineCommande==='function'?origineCommande():undefined});
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
   try{
     const r=await fetch(SHOP.tableur,{method:'POST',mode:'cors',signal:controller.signal,
@@ -223,19 +225,24 @@ function afficherErreursLivraison(erreurs){
   }
   const premier=Object.keys(erreurs)[0];if(premier)$('#f_'+premier)?.focus();
 }
+/* Les articles en clair pour Google Analytics, avec le prix remisé du trio. */
+const articlesMesure=items=>(items||[]).map(i=>({id:refMeta(i.id,i.colorKey),nom:i.name+' '+i.color,pointure:i.size,prix:i.unit,q:i.q}));
 /* Appelée une seule fois, quand la commande est vraiment passée. */
 function mesurerAchat(o,id){
   mesure('Purchase',{content_type:'product',
     content_ids:(o.items||[]).map(i=>refMeta(i.id,i.colorKey)),
     num_items:(o.items||[]).reduce((a,i)=>a+i.q,0),
-    value:o.total,currency:'MAD'},id);
+    value:o.total,currency:'MAD'},id,{ref:o.ref,articles:articlesMesure(o.items)});
 }
 async function placeOrder(){
   if(S.envoi||!S.cart.length)return;
   if(!S.cart.every(i=>commandable(prod(i.id)))){S.step=1;draw();return;}
   const f=readForm();S.form=f;
   const erreurs=erreursLivraison(f);afficherErreursLivraison(erreurs);
-  if(Object.keys(erreurs).length)return;
+  if(Object.keys(erreurs).length){
+    if(typeof mesurerGeste==='function')mesurerGeste('formulaire_incomplet',{champs:Object.keys(erreurs).join(',')});
+    return;
+  }
   if(f.country!=='Maroc'){S.checkoutError='Pour une livraison hors Maroc, contactez l’atelier pour un devis.';draw();return;}
   const pricing=cartPricing(),sub=pricing.sub,ship=shipCost();
   const o={ref:newRef(),createdAt:new Date().toISOString(),status:'nouvelle',source:'boutique',
@@ -256,7 +263,8 @@ async function placeOrder(){
       await refreshCatalog();
     }else if(SHOP.tableur){
       const r=await envoyerAuTableur(o,cle,f.site);
-      if(!r.ok){S.tentative.incertaine=!!r.incertain;S.checkoutError=r.message;toast(r.message);return;}
+      if(!r.ok){S.tentative.incertaine=!!r.incertain;S.checkoutError=r.message;toast(r.message);
+        if(typeof mesurerGeste==='function')mesurerGeste('commande_refusee',{raison:r.incertain?'sans reponse':'refus'});return;}
       o.ref=r.ref;S.lastOrder=Object.assign({},nettoyerCommande(o),{saved:true,canal:'tableur'});
     }else{
       let saved=false;

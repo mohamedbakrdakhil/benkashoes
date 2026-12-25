@@ -8,7 +8,7 @@ const path = require('node:path');
 const {once} = require('node:events');
 
 const root = fs.realpathSync(path.resolve(__dirname, '..'));
-const pages = new Set(['/', '/collection/', '/showroom/', '/maison/', '/aide/']);
+const pages = new Set(['/', '/collection/', '/showroom/', '/maison/', '/aide/', '/confidentialite/']);
 const mime = new Map(Object.entries({
   css:'text/css', js:'text/javascript', png:'image/png', webp:'image/webp',
   jpg:'image/jpeg', jpeg:'image/jpeg', avif:'image/avif', svg:'image/svg+xml',
