@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 135" fill="none" stroke="#935745" stroke-linejoin="round" stroke-linecap="round">
+  <title>Les toits de Fès</title>
+  <defs>
+    <g id="arche"><path d="M0 13V6Q0 2 4 0Q8 2 8 6V13Z"/><path d="M2 13V6Q2 3.5 4 2Q6 3.5 6 6V13"/></g>
+    <g id="terrasse"><path d="M0 0H55V27H0ZM-2 0V-3H57V0Z"/><use href="#arche" x="7" y="6"/><use href="#arche" x="18" y="6"/><use href="#arche" x="29" y="6"/><use href="#arche" x="40" y="6"/></g>
+    <g id="tour"><path d="M0 76V21H21V76M-2 21V18H23V21ZM1 18V15H20V18M2 15V12H4V15M7 15V12H9V15M12 15V12H14V15M17 15V12H19V15M6 12V6H15V12M5 6L10.5 1 16 6ZM10.5 1V-7"/><circle cx="10.5" cy="-3" r="1.4"/><path d="M0 25H21M0 31H21M0 59H21M17 32V59M4 32V59M4 37L17 51M4 44L17 58M10 37L17 44M17 37L4 51M17 44L4 58M11 37L4 44M0 62H21"/></g>
+    <g id="toit"><path d="M0 15 20 0H46L66 15ZM2 15V18H64V15M5 18V44H61V18M5 21H61M20 0 13 15M46 0 53 15M23 3H48M19 6H51M16 9H55M14 12H58"/><use href="#arche" x="11" y="25"/><use href="#arche" x="23" y="25"/><use href="#arche" x="35" y="25"/><use href="#arche" x="47" y="25"/></g>
+    <g id="palmier"><path d="M-5 51Q-6 25 1 0Q-3 26 -1 51M1 0Q-6 -10 -21 -1Q-5 -6 1 0Q-2 -13 -13 -14Q-1 -9 1 0Q4 -14 15 -13Q6 -9 1 0Q14 -10 23 0Q11 -5 1 0Q14 -2 17 12Q10 2 1 0Q-14 -1 -15 13Q-10 4 1 0Q4 5 5 14Q9 8 1 0"/></g>
+  </defs>
+  <g stroke-width=".85" opacity=".65">
+    <circle cx="536" cy="53" r="32" stroke="none" fill="#c8926a" fill-opacity=".42"/>
+    <path d="M-5 76Q74 61 110 65T181 61Q218 51 249 60T337 68Q398 70 458 45Q495 33 536 40T621 43Q650 37 680 28L736 19M451 56L469 50 483 47 501 46 522 50M541 46Q587 60 628 48L698 31M352 68L424 58M29 76Q104 64 169 72M0 88L62 80M226 75Q247 67 289 74M620 57Q666 45 722 41"/>
+    <path d="M360 35Q365 34 367 37Q370 32 375 32M385 25Q388 24 391 26Q391 23 396 23M379 42Q382 41 384 43Q387 39 391 40"/>
+  </g>
+  <g stroke-width="1" fill="#f5f0e7">
+    <path d="M-4 97V72H27V65H63V86H79V77H112V81H148V71H168V81H214V74H240V83H266V71H286V86H341V78H379V68H412V65H438V72H465V73H478V65H511V58H546V73H590V69H626V62H659V64H681V56H723V138H-4Z"/>
+    <use href="#tour" transform="translate(411 27) scale(.62)"/>
+    <use href="#toit" transform="translate(350 61) scale(.76)"/>
+    <use href="#terrasse" x="59" y="90"/><use href="#tour" transform="translate(125 52) scale(.55)"/>
+    <path d="M28 69H60M81 80H100M217 79H235M616 73H637M661 69H694M534 63H516M264 76H281M152 76H164M456 76H469"/>
+    <use href="#palmier" transform="translate(206 67) scale(.78)"/>
+    <use href="#palmier" transform="translate(651 51) scale(.83)"/>
+    <use href="#tour" transform="translate(556 18) scale(1.21)"/>
+    <path d="M-6 132V87H41V104H91V111H120V90H168V98H190V94H227V93H267V102H307V89H333V97H359V89H384V95H410V83H437V92H466V86H509V96H546V85H556V95H593V76H619V85H688V79H726V138H-6Z"/>
+    <use href="#toit" transform="translate(228 69) scale(.98)"/>
+    <use href="#terrasse" x="12" y="97"/>
+    <use href="#terrasse" x="137" y="104"/>
+    <use href="#toit" transform="translate(471 67) scale(1.13)"/>
+    <use href="#terrasse" x="590" y="91"/>
+    <path d="M-4 132V116H45V119H76V105H112V115H147V124H173V117H206V107H240V116H284V111H329V100H363V109H413V100H455V110H484V120H532V105H575V113H608V118H630V100H667V87H704V97H725V140H-4Z"/>
+    <path d="M80 109H109M214 111H236M337 105H360M417 104H451M539 109H570M672 91H701M292 115H322M296 119V124M301 119V124M306 119V124M311 119V124M91 119V115H95V119M99 119V115H103V119"/>
+    <use href="#arche" x="423" y="111"/><use href="#arche" x="438" y="111"/>
+    <use href="#palmier" transform="translate(386 97) scale(.76)"/>
+    <path d="M-4 130H30V125H60V128H108V123H152V132H222V127H241V123H275V131H315V121H358V129H396V124H433V132H465V125H517V130H556V118H591V126H616V131H657V114H682V121H728V143H-4Z"/>
+  </g>
+</svg>

@@ -124,10 +124,10 @@
   .edition-service a{font-size:10px;gap:7px}
 }
 @media(prefers-reduced-motion:no-preference){
-  @view-transition{navigation:auto}
-  ::view-transition-old(root){animation:edition-out .13s ease-out both}
-  ::view-transition-new(root){animation:edition-in .22s ease-out both}
-  @keyframes edition-out{to{opacity:0}}
+  /* Le nouveau document reste interactif dès son arrivée, même si le
+     navigateur ne termine pas la capture de la page précédente. */
+  .edition-fin-annee #contenu:not(:has(.edition-cover)){animation:edition-page .24s ease-out}
+  @keyframes edition-page{from{opacity:.84}}
   @keyframes edition-in{from{opacity:0}}
   .edition-fin-annee .nav a::after{transition:transform .3s var(--ease-out)}
   .edition-link span{transition:transform .2s ease}

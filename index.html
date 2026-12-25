@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-JxmbLpusQ6KA8lg9taY9Vb4hF2SOLJjQnrERk90jygU=' https://connect.facebook.net https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://www.facebook.com https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://script.google.com https://script.googleusercontent.com https://www.facebook.com https://connect.facebook.net; media-src 'none'; worker-src 'none'; upgrade-insecure-requests">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-5+yHyE/EmQku7Veayv3FsRUr3ZzsvzMQb1Y4QSFR184=' https://connect.facebook.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://www.facebook.com https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://script.google.com https://script.googleusercontent.com https://www.facebook.com https://connect.facebook.net; media-src 'none'; frame-src 'none'; worker-src 'none'; script-src-attr 'none'; manifest-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin">
 <title>L’édition de fin d’année | Benka Shoes</title>
 <meta name="description" content="L’édition de fin d’année de Benka. Découvrez les mules en daim Opus, Oslo et AS by BENKA, notre atelier à Fès et le showroom.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -21,17 +21,32 @@
   if(['tailles','commander','faq'].includes(anchor))return '/aide/';
   return null;
 }
+function decisionInitiale(){
+  try{
+    const v=JSON.parse(localStorage.getItem('benka.suivi'));
+    const age=v&&Date.now()-v.t;
+    if((v?.choix==='oui'||v?.choix==='non')&&Number.isFinite(v.t)&&age>=0&&age<182*864e5)return v.choix;
+  }catch(e){}
+  return '';
+}
 function redirigerAncienneAncre(){
   const destination=benkaPagePourAncre(location.hash);
   const ici=location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
   if(destination&&ici!==destination){
-    try{if(document.referrer)sessionStorage.setItem('benka.referent',document.referrer);}catch(e){}
+    try{
+      if(document.referrer&&decisionInitiale()==='oui'){
+        const origine=new URL(document.referrer).origin;
+        if(origine!=='null')sessionStorage.setItem('benka.referent',origine);
+      }
+    }catch(e){}
     location.replace(destination+location.search+location.hash);return true;}
   return false;
 }
-redirigerAncienneAncre();</script>
-<link rel="stylesheet" href="/assets/css/boutique-8077604fc643.css">
-<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/campagne/opus-portrait-640.webp 640w, /assets/campagne/opus-portrait-800.webp 800w, /assets/campagne/opus-portrait-960.webp 960w, /assets/campagne/opus-portrait-1440.webp 1440w" imagesizes="(max-width: 760px) 100vw, (max-aspect-ratio: 11/10) 63vw, 60vw" fetchpriority="high">
+if(!redirigerAncienneAncre()&&typeof document!=='undefined'&&!decisionInitiale()&&location.hash!=='#admin'){
+  document.documentElement?.setAttribute('data-choix-attendu','');
+}</script>
+<link rel="stylesheet" href="/assets/css/boutique-906c39532657.css" integrity="sha384-qqTuhCyMGGa+/w5sMdPEkNAUl73H5rgssPqR7Xwl8OtvL011uiqFIyTbXL31gf1J">
+<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/campagne/opus-portrait-640.webp 640w, /assets/campagne/opus-portrait-800.webp 800w, /assets/campagne/opus-portrait-960.webp 960w, /assets/campagne/opus-portrait-1440.webp 1440w" imagesizes="(max-width: 760px) and (min-height: 541px) 100vw, (max-width: 519px) 100vw, 56vw" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="/assets/polices/archivo.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/assets/polices/newsreader.woff2" crossorigin>
 <meta name="theme-color" content="#fcfbf8">
@@ -50,14 +65,12 @@ redirigerAncienneAncre();</script>
 <meta name="twitter:title" content="L’édition de fin d’année | Benka Shoes">
 <meta name="twitter:description" content="L’édition de fin d’année de Benka. Découvrez les mules en daim Opus, Oslo et AS by BENKA, notre atelier à Fès et le showroom.">
 <meta name="twitter:image" content="https://www.benkashoes.ma/assets/marque/partage-1200x630.jpg">
-<link rel="icon" type="image/png" href="/logo-source/benka-logo.png">
-<link rel="stylesheet" href="/assets/css/benka-finitions.css">
+<link rel="icon" type="image/png" href="/assets/marque/benka-carre.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.benkashoes.ma/#organisation","name":"Benkashoes","alternateName":["Benka","benka","Benka Shoes","BenkaShoes","Benkashoes Maroc","Atelier Benkashoes","Benka chaussures","Benka Fès"],"url":"https://www.benkashoes.ma/","description":"Les trios Benka : trois Oslo à 799 DH, trois Opus à 699 DH ou trois AS à 799 DH. Packs mélangés dès 749 DH. Livraison offerte au Maroc.","logo":{"@type":"ImageObject","url":"https://www.benkashoes.ma/assets/marque/benka-carre.png","width":600,"height":600},"image":"https://www.benkashoes.ma/assets/marque/partage-1200x630.jpg","foundingDate":"2005","knowsLanguage":["fr","ar"],"address":{"@type":"PostalAddress","addressCountry":"MA"},"areaServed":{"@type":"Country","name":"Maroc"},"email":"benkashoes@gmail.com","contactPoint":{"@type":"ContactPoint","email":"benkashoes@gmail.com","contactType":"customer service","areaServed":"MA","availableLanguage":["fr","ar"]}},{"@type":"WebSite","@id":"https://www.benkashoes.ma/#site","url":"https://www.benkashoes.ma/","name":"Benkashoes","alternateName":["Benka","benka","Benka Shoes","BenkaShoes","Benkashoes Maroc","Atelier Benkashoes","Benka chaussures","Benka Fès"],"inLanguage":"fr-MA","publisher":{"@id":"https://www.benkashoes.ma/#organisation"}},{"@type":"ShoeStore","@id":"https://www.benkashoes.ma/#boutique","name":"Benkashoes","alternateName":["Benka","benka","Benka Shoes","BenkaShoes","Benkashoes Maroc","Atelier Benkashoes","Benka chaussures","Benka Fès"],"url":"https://www.benkashoes.ma/","description":"Les trios Benka : trois Oslo à 799 DH, trois Opus à 699 DH ou trois AS à 799 DH. Packs mélangés dès 749 DH. Livraison offerte au Maroc.","image":"https://www.benkashoes.ma/assets/marque/partage-1200x630.jpg","parentOrganization":{"@id":"https://www.benkashoes.ma/#organisation"},"currenciesAccepted":"MAD","priceRange":"279-299 MAD","paymentAccepted":"Paiement à la livraison, virement","address":{"@type":"PostalAddress","addressCountry":"MA"},"areaServed":{"@type":"Country","name":"Maroc"},"openingHours":"Mo-Fr 09:00-18:00"},{"@type":"WebPage","@id":"https://www.benkashoes.ma/#page","url":"https://www.benkashoes.ma/","name":"L’édition de fin d’année | Benka Shoes","description":"L’édition de fin d’année de Benka. Découvrez les mules en daim Opus, Oslo et AS by BENKA, notre atelier à Fès et le showroom.","inLanguage":"fr","isPartOf":{"@id":"https://www.benkashoes.ma/#site"}}]}</script>
 <style>:root{color-scheme:only light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html,body{margin:0}body{font:14px system-ui,sans-serif;background:#f9f8f5}img{max-width:100%}[hidden]{display:none!important}</style>
-<script defer src="/assets/js/boutique-6e3bcad03fee.js"></script>
+<script defer src="/assets/js/boutique-f5834c9e08dd.js" integrity="sha384-KWR3IINkbmRoFI4M6TypRWwoMSw17FIoWdG4u8Q86zcX/cnVFAi/2FCBH0RllOrQ"></script>
 </head>
 <body>
-<noscript><img height="1" width="1" alt="" hidden src="https://www.facebook.com/tr?id=2324082461765253&amp;ev=PageView&amp;noscript=1"><img height="1" width="1" alt="" hidden src="https://www.facebook.com/tr?id=1500315425356970&amp;ev=PageView&amp;noscript=1"></noscript>
 <div id="shopview" class="edition-fin-annee" data-page="home">
 <div id="top" aria-hidden="true"></div>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -108,21 +121,21 @@ redirigerAncienneAncre();</script>
 <div class="edition-shots" id="campagne-photos" data-carousel-track tabindex="0" role="group" aria-label="Photographies de la campagne Opus">
 <figure class="edition-shot edition-portrait" data-carousel-slide aria-label="1 sur 3, Portrait">
 <picture>
-<source type="image/webp" srcset="/assets/campagne/opus-portrait-640.webp 640w, /assets/campagne/opus-portrait-800.webp 800w, /assets/campagne/opus-portrait-960.webp 960w, /assets/campagne/opus-portrait-1440.webp 1440w" sizes="(max-width: 760px) 100vw, (max-aspect-ratio: 11/10) 63vw, 60vw">
-<img src="/assets/campagne/opus-portrait-960.jpg" width="960" height="1440" alt="Une femme présente la semelle de l’Opus devant son œil." fetchpriority="high" decoding="async">
+<source type="image/webp" srcset="/assets/campagne/opus-portrait-640.webp 640w, /assets/campagne/opus-portrait-800.webp 800w, /assets/campagne/opus-portrait-960.webp 960w, /assets/campagne/opus-portrait-1440.webp 1440w" sizes="(max-width: 760px) and (min-height: 541px) 100vw, (max-width: 519px) 100vw, 56vw">
+<img src="/assets/campagne/opus-portrait-960.jpg" width="960" height="1440" alt="Une femme présente une mule Opus en daim devant son œil." fetchpriority="high" decoding="async">
 </picture>
 <figcaption><a class="edition-photo-link" href="/collection/#modeles" aria-label="Découvrir l’Opus et ses coloris">Découvrir l’Opus <span aria-hidden="true">↗</span></a></figcaption>
 </figure>
 <figure class="edition-shot edition-gris" data-carousel-slide aria-label="2 sur 3, Opus Gris au porté">
 <picture>
-<source type="image/webp" srcset="/assets/campagne/opus-gris-porte-640.webp 640w, /assets/campagne/opus-gris-porte-800.webp 800w, /assets/campagne/opus-gris-porte-960.webp 960w, /assets/campagne/opus-gris-porte-1440.webp 1440w" sizes="(max-width: 760px) 100vw, (max-aspect-ratio: 11/10) 63vw, 60vw">
+<source type="image/webp" srcset="/assets/campagne/opus-gris-porte-640.webp 640w, /assets/campagne/opus-gris-porte-800.webp 800w, /assets/campagne/opus-gris-porte-960.webp 960w, /assets/campagne/opus-gris-porte-1440.webp 1440w" sizes="(max-width: 760px) and (min-height: 541px) 100vw, (max-width: 519px) 100vw, 56vw">
 <img src="/assets/campagne/opus-gris-porte-960.jpg" width="960" height="1440" alt="Jean retroussé et mules Opus grises, au pied d’un tabouret en bois." loading="lazy" decoding="async">
 </picture>
 <figcaption><a class="edition-photo-link" href="/collection/#opus-gris" aria-label="Opus Gris, voir la fiche">Opus Gris <span aria-hidden="true">↗</span></a></figcaption>
 </figure>
 <figure class="edition-shot edition-bordeaux" data-carousel-slide aria-label="3 sur 3, Opus Burgundy de face">
 <picture>
-<source type="image/webp" srcset="/assets/campagne/opus-bordeaux-640.webp 640w, /assets/campagne/opus-bordeaux-800.webp 800w, /assets/campagne/opus-bordeaux-960.webp 960w, /assets/campagne/opus-bordeaux-1440.webp 1440w" sizes="(max-width: 760px) 100vw, (max-aspect-ratio: 11/10) 63vw, 60vw">
+<source type="image/webp" srcset="/assets/campagne/opus-bordeaux-640.webp 640w, /assets/campagne/opus-bordeaux-800.webp 800w, /assets/campagne/opus-bordeaux-960.webp 960w, /assets/campagne/opus-bordeaux-1440.webp 1440w" sizes="(max-width: 760px) and (min-height: 541px) 100vw, (max-width: 519px) 100vw, 56vw">
 <img src="/assets/campagne/opus-bordeaux-960.jpg" width="960" height="1440" alt="Deux mules Opus bordeaux tenues face à l’objectif, brides et coutures au premier plan." loading="lazy" decoding="async">
 </picture>
 <figcaption><a class="edition-photo-link" href="/collection/#opus-burgundy" aria-label="Opus Burgundy, voir la fiche">Opus Burgundy <span aria-hidden="true">↗</span></a></figcaption>
@@ -136,16 +149,27 @@ redirigerAncienneAncre();</script>
 </div>
 </div>
 <div class="edition-copy">
-<p class="edition-kicker"><span></span>Collection de fin d’année</p>
+<p class="edition-kicker"><img src="/assets/marque/etoile.svg" alt="" width="24" height="24">Édition de fin d’année</p>
 <h1 id="home-title">L’allure <em>de Fès</em></h1>
+<p class="edition-phrase">Trois modèles en daim, coupés et montés à la main dans notre atelier de Fès.</p>
+<div class="edition-choix">
 <a class="edition-cover-link" href="/collection/">Découvrir la collection <svg aria-hidden="true" width="25" height="16" viewBox="0 0 25 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 8h23m-7-7 7 7-7 7"/></svg></a>
+<a class="edition-lien-trios" href="/collection/#packs">Les trios <span aria-hidden="true">↗</span></a>
 </div>
+</div>
+<img class="edition-fes" width="720" height="135" src="/assets/marque/fes.svg" alt="" decoding="async">
 </section>
-<script defer src="/assets/js/carrousel-accueil.js?v=5"></script>
-<section class="edition-signatures edition-wrap" aria-labelledby="home-signatures-title">
+<script defer src="/assets/js/carrousel-cdc4664b8fc0.js" integrity="sha384-tQo+IqBs7CTKQmA7gwA4BO0yiK63sM5WEI9u2dvGw0RVC7NcwfHbdIKx8zIuBccV"></script>
+<section id="signatures" class="edition-signatures edition-wrap" aria-labelledby="home-signatures-title">
 <div class="edition-heading">
-<div><p class="edition-kicker"><span></span>La collection</p><h2 id="home-signatures-title">Trois signatures</h2></div>
+<div><p class="edition-kicker"><span></span>La collection</p><h2 id="home-signatures-title">Trois <em>signatures</em></h2></div>
 <a class="edition-underlink" href="/collection/">Toute la collection <span aria-hidden="true">↗</span></a>
+</div>
+<div id="pointure-accueil" class="pointure-accueil" hidden>
+<span id="pointure-accueil-titre">Ma pointure</span>
+<div role="group" aria-labelledby="pointure-accueil-titre"></div>
+<p role="status" aria-live="polite" aria-atomic="true"></p>
+<a href="/aide/#tailles">Guide des pointures <span aria-hidden="true">↗</span></a>
 </div>
 <div class="edition-modeles">
 <article class="edition-piece" data-piece="oslo" data-tint="tabac">
@@ -179,26 +203,28 @@ redirigerAncienneAncre();</script>
 <picture><source type="image/avif" srcset="/assets/atelier/rangee-mules-noires-480w.avif 480w, /assets/atelier/rangee-mules-noires-600w.avif 600w, /assets/atelier/rangee-mules-noires-800w.avif 800w, /assets/atelier/rangee-mules-noires-1189w.avif 1189w" sizes="(max-width: 700px) 100vw, 53vw"><source type="image/webp" srcset="/assets/atelier/rangee-mules-noires-480w.webp 480w, /assets/atelier/rangee-mules-noires-800w.webp 800w, /assets/atelier/rangee-mules-noires-1189w.webp 1189w" sizes="(max-width: 700px) 100vw, 53vw"><img loading="lazy" decoding="async" src="/assets/atelier/rangee-mules-noires-800.jpg" width="800" height="1077" alt="Les brides en daim noir de plusieurs paires d’Opus alignées à l’atelier."></picture>
 </div>
 <div class="edition-trios-interieur">
+<img class="rosace-trios" src="/assets/marque/rosace.svg" width="240" height="240" loading="lazy" alt="">
 <p class="edition-kicker"><span></span>Les trios Benka</p>
 <h2 id="home-edition-title">Trois paires, <em>à votre façon</em></h2>
-<p>Un seul modèle ou plusieurs, dès <strong>699 DH</strong>. Choisissez le coloris et la pointure de chaque paire.</p>
+<p>Dès <strong>699 DH</strong> les trois paires. Choisissez un trio, puis le coloris et la pointure de chaque paire.</p>
 <a class="edition-cover-link" href="/collection/#packs">Composer mon trio <svg aria-hidden="true" width="25" height="16" viewBox="0 0 25 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 8h23m-7-7 7 7-7 7"/></svg></a>
 </div>
 </aside>
 <section class="edition-maison edition-wrap" aria-labelledby="edition-maison-title">
 <div class="edition-heading">
-<div><p class="edition-kicker"><span></span>Savoir-faire</p><h2 id="edition-maison-title">La maison Benka</h2></div>
+<div><p class="edition-kicker"><span></span>Fès, Maroc</p><h2 id="edition-maison-title">La maison <em>Benka</em></h2></div>
+<p class="edition-lede">À Fès, une paire passe de main en main. Entrez dans l’atelier, puis poussez la porte de notre riad virtuel.</p>
 </div>
 <div class="edition-recits">
 <a class="edition-recit" href="/maison/">
-<div class="edition-recit-photo"><picture><source type="image/avif" srcset="/assets/atelier/03-480w.avif 480w, /assets/atelier/03-600w.avif 600w, /assets/atelier/03-800w.avif 800w, /assets/atelier/03-1200w.avif 1200w" sizes="(max-width: 700px) 94vw, (max-width: 1500px) 45vw, 680px"><source type="image/webp" srcset="/assets/atelier/03-480w.webp 480w, /assets/atelier/03-800w.webp 800w, /assets/atelier/03-1200w.webp 1200w" sizes="(max-width: 700px) 94vw, (max-width: 1500px) 45vw, 680px"><img src="/assets/atelier/03-800.jpg" width="600" height="800" alt="Outils de l’atelier et tiges en daim montées sur des formes." loading="lazy" decoding="async"></picture></div>
+<div class="edition-recit-photo"><template data-photo-maison><picture><source type="image/avif" srcset="/assets/atelier/03-480w.avif 480w, /assets/atelier/03-600w.avif 600w, /assets/atelier/03-800w.avif 800w, /assets/atelier/03-1200w.avif 1200w" sizes="(max-width: 700px) 94vw, (max-width: 1500px) 45vw, 680px"><source type="image/webp" srcset="/assets/atelier/03-480w.webp 480w, /assets/atelier/03-800w.webp 800w, /assets/atelier/03-1200w.webp 1200w" sizes="(max-width: 700px) 94vw, (max-width: 1500px) 45vw, 680px"><img src="/assets/atelier/03-800.jpg" width="600" height="800" alt="Outils de l’atelier et tiges en daim montées sur des formes." loading="lazy" decoding="async"></picture></template><noscript><picture><source type="image/avif" srcset="/assets/atelier/03-480w.avif 480w, /assets/atelier/03-600w.avif 600w, /assets/atelier/03-800w.avif 800w, /assets/atelier/03-1200w.avif 1200w" sizes="(max-width: 700px) 94vw, (max-width: 1500px) 45vw, 680px"><source type="image/webp" srcset="/assets/atelier/03-480w.webp 480w, /assets/atelier/03-800w.webp 800w, /assets/atelier/03-1200w.webp 1200w" sizes="(max-width: 700px) 94vw, (max-width: 1500px) 45vw, 680px"><img src="/assets/atelier/03-800.jpg" width="600" height="800" alt="Outils de l’atelier et tiges en daim montées sur des formes." loading="lazy" decoding="async"></picture></noscript></div>
 <div class="edition-recit-titre"><h3>L’atelier de Fès</h3><span aria-hidden="true">↗</span></div>
-<p>Du premier trait de coupe au montage sur forme.</p>
+<p>La coupe, la bride, le montage. Sept gestes en images.</p>
 </a>
-<a class="edition-recit" href="/showroom/">
-<div class="edition-recit-photo"><img id="edition-riad-image" src="/assets/visite/riad-fin-annee-800.webp" srcset="/assets/visite/riad-fin-annee-800.webp 800w, /assets/visite/riad-fin-annee-1440.webp 1440w" sizes="(max-width: 700px) 94vw, (max-width: 1500px) 45vw, 680px" width="1440" height="1080" alt="Illustration de l’architecture du riad virtuel Benka." loading="lazy" decoding="async"></div>
-<div class="edition-recit-titre"><h3>Le showroom</h3><span aria-hidden="true">↗</span></div>
-<p>Un parcours en neuf étapes dans notre riad virtuel.</p>
+<a class="edition-recit edition-porte" href="/showroom/">
+<div class="edition-recit-photo"><template data-photo-maison><img id="edition-riad-image" src="/assets/visite/riad-fin-annee-800.webp" srcset="/assets/visite/riad-fin-annee-800.webp 800w, /assets/visite/riad-fin-annee-1440.webp 1440w" sizes="(max-width: 760px) 82vw, (max-width: 1500px) 33vw, 520px" width="1440" height="1080" alt="Illustration de l’architecture du riad virtuel Benka." loading="lazy" decoding="async"></template><noscript><img src="/assets/visite/riad-fin-annee-800.webp" srcset="/assets/visite/riad-fin-annee-800.webp 800w, /assets/visite/riad-fin-annee-1440.webp 1440w" sizes="(max-width: 760px) 82vw, (max-width: 1500px) 33vw, 520px" width="1440" height="1080" alt="Illustration de l’architecture du riad virtuel Benka." loading="lazy" decoding="async"></noscript></div>
+<div class="edition-recit-titre"><h3>Le riad virtuel</h3><span aria-hidden="true">↗</span></div>
+<p>Neuf étapes pour voir la collection sous un autre angle.</p>
 </a>
 </div>
 </section>
@@ -206,6 +232,20 @@ redirigerAncienneAncre();</script>
 <div class="pack-guide" id="pack-guide" aria-label="Composer mon trio" hidden></div>
 <footer class="ftr" id="maison">
 <div class="wrap">
+<nav class="liens-atelier" aria-label="Services Benka">
+<a href="/aide/#tailles">
+<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><path d="M3 27 27 3 37 13 13 37ZM9 21 13 25M13 17 16 20M17 13 21 17M21 9 24 12M25 5 29 9"/><circle cx="12" cy="28" r="1.75"/></svg>
+<span>Guide des pointures</span><i aria-hidden="true">↗</i>
+</a>
+<a href="/aide/#commander">
+<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><path d="M4 11 20 3 36 11V29L20 37 4 29ZM4 11 20 19 36 11M20 19V37M12 7 28 15V22L32 20V13L16 5M9 25 15 28"/></svg>
+<span>Commandes et livraison</span><i aria-hidden="true">↗</i>
+</a>
+<a href="/aide/#faq">
+<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><path d="M6 22H34Q37 22 37 25V28H3V25Q3 22 6 22ZM5 28V35H35V28M10 28V35M15 28V35M20 28V35M25 28V35M30 28V35M12 22Q12 17 16 15L14 9C12 1 28 1 26 9L24 15Q28 17 28 22Z"/></svg>
+<span>Entretien du daim</span><i aria-hidden="true">↗</i>
+</a>
+</nav>
 <div class="ftr-in">
 <div>
 <a class="brand" href="/" aria-label="Benka Shoes, accueil"><img class="brand-logo" src="/assets/marque/benka-clair.png" width="440" height="120" alt="Benka Shoes"></a>
@@ -215,9 +255,7 @@ redirigerAncienneAncre();</script>
 <div><h2>La maison</h2><ul>
 <li><a href="/maison/">Notre atelier à Fès</a></li>
 <li><a href="/showroom/">Le showroom</a></li>
-<li><a href="/aide/#tailles">Guide des pointures</a></li>
-<li><a href="/aide/#faq">Entretien du daim</a></li>
-<li><a href="/aide/#commander">Livraison &amp; commande</a></li>
+<li><a href="/aide/">Service client</a></li>
 </ul></div>
 <div id="ftrcontact"></div>
 </div>
@@ -229,10 +267,10 @@ redirigerAncienneAncre();</script>
 </div>
 </div>
 </footer>
-</div>
 <div class="bandeau-suivi" id="bandeau-suivi" role="region" aria-label="Choix des cookies" hidden>
-<p>Nous utilisons des cookies pour savoir quelles pages et quelles publicités vous amènent ici. <a href="/confidentialite/">En savoir plus</a></p>
+<p>Avec votre accord, Google Analytics et Meta mesurent les visites et les achats. <a href="/confidentialite/">En savoir plus</a></p>
 <div><button type="button" data-suivi="non">Refuser</button><button type="button" data-suivi="oui">Accepter</button></div>
+</div>
 </div>
 <div id="admview" data-clarity-mask="True" hidden></div>
 <div id="overlays"></div>

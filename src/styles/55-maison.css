@@ -1,0 +1,151 @@
+/* Du dessin des toits au seuil du riad, les motifs de Fès parcourent la boutique. */
+.edition-trios-interieur{position:relative;isolation:isolate}
+.edition-trios{overflow:hidden}
+.rosace-trios{
+  position:absolute;z-index:-1;pointer-events:none;inset:auto -5vw -5vw auto;
+  width:clamp(190px,21vw,380px);height:auto;filter:brightness(3.5) saturate(.38);opacity:.31
+}
+.edition-lede{color:var(--fg-soft);font:400 clamp(.95rem,1.16vw,1.08rem)/1.6 var(--fu);max-width:41ch;text-wrap:pretty}
+.edition-maison .edition-heading{align-items:end;gap:18px 6vw;flex-wrap:wrap}
+.edition-maison .edition-recits{align-items:start}
+.edition-maison .edition-recit-photo{aspect-ratio:1.24}
+.edition-porte{position:relative}
+.edition-porte .edition-recit-photo{
+  aspect-ratio:1/1.14;border-radius:50% 50% 0 0 / 44% 44% 0 0;
+  outline:1px solid #bd9f84;outline-offset:9px
+}
+.edition-porte img{object-position:61% 52%}
+.edition-porte .edition-recit-titre{margin-top:32px}
+.edition-recit-titre>span{font-size:21px;line-height:1;min-width:40px;min-height:40px;
+  display:grid;place-items:center;color:var(--accent);border:1px solid var(--line-2);border-radius:50%}
+@media(min-width:761px){
+  .edition-maison .edition-recits{grid-template-columns:1.45fr 1fr;gap:clamp(52px,8vw,132px);padding-right:2.5vw}
+  .edition-porte{margin-top:clamp(50px,6vw,100px)}
+  .edition-maison .edition-recit:first-child .edition-recit-photo{aspect-ratio:1.26}
+  .edition-porte::before{content:"";position:absolute;inset:auto -4% calc(100% - 10px) auto;width:clamp(66px,8vw,118px);aspect-ratio:1;background:url(/assets/marque/rosace.svg) center/contain no-repeat;opacity:.82}
+}
+@media(max-width:760px){
+  .edition-maison .edition-heading{display:block}
+  .edition-lede{margin-top:14px}
+  .edition-maison .edition-recits{gap:48px}
+  .edition-porte{margin-inline:4vw}
+  .edition-porte .edition-recit-photo{aspect-ratio:1/1.08;border-radius:50% 50% 0 0 / 46% 46% 0 0;outline-offset:7px}
+  .edition-recit-titre{margin-top:18px}
+  .edition-porte .edition-recit-titre{margin-top:24px}
+  .rosace-trios{right:-54px;bottom:-36px;opacity:.18}
+}
+#collection .edition-collection-head h1 em,#packs .bf-packs-heading h2 em,
+.edition-fin-annee :is(.inner-intro,.house-story,.sec-head,.at-intro,.help-head) :is(h1,h2) em{
+  font-weight:340;font-style:italic;color:var(--accent);letter-spacing:-.05em
+}
+#collection .collection-kicker,.edition-fin-annee .house-story .eyebrow,
+.edition-fin-annee .inner-intro .eyebrow,#packs .bf-packs-heading .eyebrow{gap:11px}
+#collection .collection-kicker::before,.edition-fin-annee .house-story .eyebrow::before,
+.edition-fin-annee .inner-intro .eyebrow::before,#packs .bf-packs-heading .eyebrow::before{
+  content:"";width:27px;height:27px;display:inline-block;flex:none;background:transparent url(/assets/marque/etoile.svg) center/contain no-repeat
+}
+#collection .look-photo,.edition-produit-photo{position:relative}
+@media(min-width:761px) and (hover:hover){
+  :is(.look-card,.edition-modele) :is(.look-photo,.edition-produit-photo)::after{
+    content:"↗";font:400 1.26rem/1 var(--fu);display:grid;place-items:center;
+    position:absolute;inset:auto 17px 17px auto;width:44px;height:44px;background:var(--bg);
+    border-radius:50%;color:var(--accent);opacity:0;pointer-events:none
+  }
+  :is(.look-card,.edition-modele):is(:hover,:focus-visible) :is(.look-photo,.edition-produit-photo)::after{opacity:1}
+}
+/* Des raccourcis à hauteur du pouce, une seule fois dans le pied de page. */
+.edition-fin-annee .ftr{--band-bg:#391819;--band-line:#774947;--band-soft:#efe0d5}
+.liens-atelier{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--band-line)}
+.liens-atelier a{
+  display:flex;gap:clamp(12px,1.4vw,23px);align-items:center;justify-content:center;
+  padding:clamp(24px,3.3vw,52px) 6px;color:var(--band-fg);text-decoration:none;
+  font:390 clamp(1.28rem,1.7vw,1.7rem)/1.12 var(--fb);letter-spacing:-.025em
+}
+.liens-atelier a:first-child{justify-content:start}
+.liens-atelier a:last-child{justify-content:end}
+.liens-atelier svg{flex:none;stroke:#e7bf9e;stroke-linejoin:round;stroke-linecap:round;fill:none;stroke-width:1.35}
+.liens-atelier i{font:400 1.04rem/1 var(--fu);color:var(--band-accent)}
+.edition-fin-annee .ftr-in{padding-block:clamp(36px,4vw,62px)}
+.edition-fin-annee .ftr .liens-atelier a:hover{text-decoration:none}
+.edition-fin-annee .ftr a:focus-visible,.edition-fin-annee .ftr button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:940px){
+  .liens-atelier a{font-size:1.14rem;gap:9px}
+  .liens-atelier svg{width:28px;height:28px}
+}
+@media(max-width:760px){
+  .liens-atelier{grid-template-columns:1fr;padding-top:12px}
+  .liens-atelier a,.liens-atelier a:last-child{justify-content:start;gap:16px;min-height:64px;padding:12px 0;font-size:1.32rem}
+  .liens-atelier i{margin-left:auto}
+  .liens-atelier a+a{border-top:1px solid var(--band-line)}
+}
+/* Transitions natives en amélioration progressive. Les photos et les actions
+   restent visibles dans les navigateurs sans animation liée au défilement. */
+@media(prefers-reduced-motion:no-preference){
+  .edition-collection-head,.house-story,.inner-intro,.showroom-cover-copy{animation:benka-entree .54s var(--ease-out) backwards}
+  #collection .look-card{animation:benka-entree .54s var(--ease-out) .05s backwards}
+  #collection .look-card:nth-child(2){animation-delay:.12s}
+  #collection .look-card:nth-child(3){animation-delay:.19s}
+  .liens-atelier i,.edition-fin-annee .ftr-top span{display:inline-block;transition:transform .32s var(--ease-out)}
+  .liens-atelier a:is(:hover,:focus-visible) i{transform:translate(4px,-4px)}
+  .edition-fin-annee .ftr-top:hover span{transform:translateY(-4px)}
+  .edition-recit-titre>span{transition:transform .34s var(--ease-out),background-color .25s,color .25s}
+  .edition-recit:is(:hover,:focus-visible) .edition-recit-titre>span{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  :is(.look-card,.edition-modele) :is(.look-photo,.edition-produit-photo)::after{transform:translateY(7px);transition:opacity .25s,transform .4s var(--ease-out)}
+  :is(.look-card,.edition-modele):is(:hover,:focus-visible) :is(.look-photo,.edition-produit-photo)::after{transform:none}
+  #packs .bf-trio .btn,.pointure-accueil button{transition:background-color .23s,color .23s,border-color .23s}
+  #packs .bf-trio .trio-composition img{transition:scale .68s var(--ease-out)}
+  #packs .bf-trio .trio-composition img:nth-child(2){transition-delay:.05s}
+  #packs .bf-trio .trio-composition img:nth-child(3){transition-delay:.1s}
+  @media(hover:hover){
+    #packs .bf-trio:hover .trio-composition img{scale:1.035}
+  }
+  @supports(animation-timeline:view()){
+    .edition-porte::before,.rosace-trios{animation:benka-rotation linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+    .edition-trios-photo img{animation:benka-tissu linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+    .bf-pack-group .bf-trio,.liens-atelier,.edition-maison .edition-heading{
+      animation:benka-defilement linear both;animation-timeline:view();animation-range:entry 0% entry 58%
+    }
+  }
+}
+@keyframes benka-rotation{from{transform:rotate(-22.5deg)}to{transform:rotate(22.5deg)}}
+@keyframes benka-tissu{from{transform:scale(1.08) translateY(-3%)}to{transform:scale(1.08) translateY(3%)}}
+@keyframes benka-entree{from{opacity:.5;translate:0 14px}}
+
+
+/* À l'arrivée sur un modèle, laisser entière la ligne d'information
+   au-dessus du menu. Les ancres plus bas gardent la hauteur du menu seul. */
+[data-page="collection"] :is(#collection,#modeles,#oslo,#as-by-benka){scroll-margin-top:36px}
+/* Passer de la palette d'un modèle à une autre en une seule action. */
+[data-family] .collection-nav{display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:4px 12px;margin:0 0 clamp(18px,2vw,32px);border-bottom:1px solid var(--line)}
+[data-family] .collection-nav .collection-retour{margin:0}
+.collection-nav div{display:flex;align-items:stretch;gap:clamp(14px,2vw,28px)}
+.collection-nav div a{display:flex;align-items:center;justify-content:center;min-height:46px;
+  min-width:34px;padding:2px 0 0;font:480 .91rem/1.3 var(--fu);text-decoration:none;
+  color:var(--fg-soft);border-bottom:2px solid transparent}
+.collection-nav div a:is([aria-current],:hover,:focus-visible){color:var(--accent);border-color:currentColor}
+.collection-nav div a[aria-current]{font-weight:630}
+.pack-guiding .collection-nav div{display:none}
+@media(max-width:450px){
+  [data-family] .collection-nav{margin-bottom:20px;gap:8px}
+  [data-family] .collection-nav .collection-retour{font-size:.75rem;gap:5px}
+  .collection-nav div{gap:10px}
+  .collection-nav div a{font-size:.82rem}
+}
+#overlays .panel .colopt[aria-pressed=true] i{outline-color:var(--accent)}
+#overlays .panel .sizebtn[aria-pressed=true]{background:var(--accent-2);border-color:var(--accent-2)}
+#overlays .sheet-details>.eyebrow{color:var(--accent)}
+#overlays .panel .gallery-thumbs button[aria-pressed=true]{border-color:var(--accent)}
+#overlays .panel.plein .panel-hd .eyebrow::before{content:"";display:inline-block;width:22px;height:22px;flex:none;background:transparent url(/assets/marque/etoile.svg) center/contain no-repeat}
+@media(prefers-reduced-motion:no-preference){
+  #overlays .nouveau-ton .galerie{animation:benka-coloris .38s var(--ease-out)}
+  .collection-nav div a,#overlays .panel :is(.sizebtn,.btn-pri,.gallery-thumbs button){
+    transition:color .2s,border-color .2s,background-color .2s
+  }
+  #overlays .panel .colopt i{transition:transform .36s var(--ease-out),outline-color .2s}
+  #overlays .panel .colopt:focus-visible i{transform:scale(1.07)}
+  @media(hover:hover){
+    #overlays .panel .colopt:hover i{transform:scale(1.07)}
+  }
+}
+@keyframes benka-coloris{from{opacity:.6;translate:0 3px}}

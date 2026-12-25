@@ -174,7 +174,7 @@ async function envoyerAuTableur(o,cle,leurre){
   if(o.discount){
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
     try{
-      const check=await fetch(SHOP.tableur,{method:'GET',cache:'no-store',signal:controller.signal});
+      const check=await fetch(SHOP.tableur,{method:'GET',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal});
       const data=await check.json();
       const availableVersion=osloTrio?data?.promotion?.osloPacksVersion:data?.promotion?.packsVersion;
       // La première version Oslo ne connaissait que les deux trios mélangés.
@@ -186,12 +186,13 @@ async function envoyerAuTableur(o,cle,leurre){
   const origine=typeof origineCommande==='function'?origineCommande():undefined;
   const note=typeof noteAvecOrigine==='function'?noteAvecOrigine(o.note,origine):o.note;
   const charge=JSON.stringify({cle,items,
+    accordMesure:typeof suiviAutorise==='function'&&suiviAutorise(),
     customer:o.customer,note,expectedTotal:o.total,pricingVersion,site:leurre||'',
     // Lue ici et non dans la signature : elle ne doit pas changer la clé d'envoi.
     origine});
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
   try{
-    const r=await fetch(SHOP.tableur,{method:'POST',mode:'cors',signal:controller.signal,
+    const r=await fetch(SHOP.tableur,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal,
       headers:{'Content-Type':'text/plain;charset=utf-8'},body:charge});
     let d=null;try{d=await r.json();}catch(e){}
     if(r.ok&&d?.ok===true&&/^[A-Za-z0-9-]{1,24}$/.test(d.ref||''))return {ok:true,ref:d.ref};
@@ -275,7 +276,7 @@ async function placeOrder(){
     }
     if(S.lastOrder.saved)mesurerAchat(o,cle);
     S.cart=[];S.packMode=null;syncCart();S.step=3;S.form=null;S.tentative=null;
-    if(MODE==='local'){S.orders=[S.lastOrder].concat(S.orders);saveLocal();}
+    if(MODE==='local'&&!SHOP.tableur)S.orders=[S.lastOrder].concat(S.orders);
     if(!S.panel)toast(S.lastOrder.saved?'Commande reçue : '+S.lastOrder.ref:'Votre récapitulatif est disponible dans le panier.');
   }catch(e){S.checkoutError='L’envoi n’a pas pu être confirmé. Votre panier et vos coordonnées sont conservés ; réessayez dans un moment.';toast(S.checkoutError);}
   finally{S.envoi=false;draw();}

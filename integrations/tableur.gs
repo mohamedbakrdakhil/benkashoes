@@ -451,14 +451,13 @@ function envoyerAchatAMeta(cle, cmd, ref) {
 
   try {
     var r = UrlFetchApp.fetch(
-      'https://graph.facebook.com/v21.0/' + META_PIXEL + '/events?access_token='
-        + encodeURIComponent(META_JETON),
-      { method: 'post', contentType: 'application/json',
+      'https://graph.facebook.com/v21.0/' + META_PIXEL + '/events',
+      { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + META_JETON },
         payload: JSON.stringify(charge), muteHttpExceptions: true });
     if (r.getResponseCode() !== 200)
-      console.error('Meta a refusé l\'achat ' + ref + ' : ' + r.getContentText().slice(0, 300));
+      console.error('Meta a refusé l\'achat ' + ref + ' : ' + r.getResponseCode());
   } catch (err) {
-    console.error('Achat non transmis à Meta (' + ref + ') : ' + err);
+    console.error('Achat non transmis à Meta (' + ref + ')');
   }
 }
 
@@ -748,7 +747,8 @@ function doPost(e) {
       }
     }
 
-    envoyerAchatAMeta(cle, cmd, ref);
+    // Aucun signal publicitaire sans accord explicite, y compris pour un ancien panier.
+    if (entree.accordMesure === true) envoyerAchatAMeta(cle, cmd, ref);
 
     return reponse({ ok: true, ref: ref, total: cmd.total, livraison: cmd.livraison });
   } catch (err) {

@@ -23,17 +23,7 @@ URL="${SITE_URL:-https://www.benkashoes.ma/}"
 TITRE="Benka Shoes | L’édition de fin d’année"
 DESC="Les trios Benka : trois Oslo à 799 DH, trois Opus à 699 DH ou trois AS à 799 DH. Packs mélangés dès 749 DH. Livraison offerte au Maroc."
 PARTAGE="assets/marque/partage-1200x630.jpg"
-# L'icône d'onglet : l'empreinte de la marque, relevée sur le fichier de logo
-# par logo.py, encodée en adresse de données. Le dessin au jugé qu'elle
-# remplace n'avait ni les bonnes proportions ni les bonnes couleurs. Inline
-# plutôt qu'en fichier : c'est une requête de moins avant la première image.
-ICONE=$(python3 - <<'PYICONE' 2>/dev/null || true
-import io, urllib.parse
-s = io.open('assets/marque/benka-icone.svg', encoding='utf-8').read()
-print('data:image/svg+xml,' + urllib.parse.quote(s.replace('"', "'"),
-                                                 safe="/:=' "))
-PYICONE
-)
+# Le favicon est la déclinaison carrée du logo Benka, incluse dans les deux publications.
 # Jeton de propriété Search Console. Il vit dans .google-verif, pas dans une
 # variable passée à la main : Google retire le statut de propriétaire si la
 # preuve disparaît de la page, et un build lancé sans la variable l'aurait
@@ -50,11 +40,8 @@ cp pilotage/config.json public/pilotage/config.json
 
 # ---------- 0. les données structurées, tirées du catalogue ----------
 # Avant tout le reste : le graphe part dans l'en-tête de la page.
-if command -v python3 >/dev/null 2>&1 && python3 seo.py "$DESC"; then
-  SEO="$(cat .build/seo.json)"
-else
-  SEO='{"@context":"https://schema.org","@type":"ShoeStore","name":"Benkashoes","url":"'"$URL"'"}'
-fi
+python3 seo.py "$DESC"
+SEO="$(cat .build/seo.json)"
 
 # ---------- 1. concaténation des modules ----------
 # Les dessins statiques sont compilés avant le JavaScript de la page.
@@ -63,9 +50,7 @@ cat src/styles/*.css  > .build/site.css
 # Le manifeste des photos vient EN PREMIER : les modules qui suivent le lisent
 # au moment d'afficher une vignette, et une déclaration plus bas que son usage
 # ferait tomber le démarrage.
-if command -v python3 >/dev/null 2>&1; then
-  python3 -c "import images,sys;n=images.manifeste();sys.stderr.write('  %-18s %d visuel(s) depuis assets/produits/\n'%('photos',n))" 2>&1 >/dev/null || true
-fi
+python3 -c "import images,sys;n=images.manifeste();sys.stderr.write('  %-18s %d visuel(s) depuis assets/produits/\n'%('photos',n))" >/dev/null
 python3 tools/preparer-showroom.py
 printf '  %-18s %s modules, %s Ko\n' "styles" "$(ls src/styles | wc -l | tr -d ' ')" "$(( $(wc -c < .build/site.css) / 1024 ))"
 printf '  %-18s %s modules, %s Ko\n' "scripts" "$(ls src/scripts | wc -l | tr -d ' ')" "$(( $(wc -c < .build/site.js) / 1024 ))"
@@ -101,7 +86,7 @@ cat <<HEAD
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="@@CSP@@">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="referrer" content="strict-origin">
 <title>$TITRE</title>
 <meta name="description" content="$DESC">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -129,7 +114,7 @@ $VERIF<script>@@ROUTAGE@@</script>
 <meta name="twitter:title" content="$TITRE">
 <meta name="twitter:description" content="$DESC">
 <meta name="twitter:image" content="${URL}${PARTAGE}">
-<link rel="icon" type="image/png" sizes="1600x1600" href="/logo-source/benka-logo.png">
+<link rel="icon" type="image/png" href="/assets/marque/benka-carre.png">
 <script type="application/ld+json">$SEO</script>
 <style>:root{color-scheme:only light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{margin:0}body{font:14px system-ui,sans-serif;background:#f9f8f5}
@@ -152,20 +137,26 @@ python3 tools/preparer-pages.py "$URL"
 # ---------- 8b. le flux catalogue, pour les publicités dynamiques ----------
 # Meta relit ce fichier tous les jours à son adresse publique : il doit donc
 # suivre le catalogue et le stock sans qu'on y pense.
-if command -v python3 >/dev/null 2>&1; then python3 flux.py "$URL" || true; fi
-cp -f flux-meta.csv public/ 2>/dev/null || true
+python3 flux.py "$URL"
+cp -f flux-meta.csv public/
 
 # La clé IndexNow doit être servie à la racine pour que les moteurs qui
 # l'utilisent (Bing, Yandex, DuckDuckGo…) acceptent nos annonces d'adresse.
 # Google, lui, ne s'en sert pas : voir REFERENCEMENT.md.
-cp -f robots.txt sitemap.xml public/ 2>/dev/null || true
+cp -f robots.txt sitemap.xml public/
 for f in *.txt; do
-  case "$f" in robots.txt) ;; *) cp -f "$f" public/ 2>/dev/null || true ;; esac
+  # Seul le fichier de preuve IndexNow peut accompagner robots.txt.
+  printf '%s\n' "$f" | grep -Eq '^[0-9a-fA-F]{32}\.txt$' || continue
+  cp -f "$f" public/
 done
 # fichier de preuve de propriété Google, à ne jamais supprimer
 for f in google*.html; do
-  [ -f "$f" ] && cp -f "$f" public/ 2>/dev/null || true
+  [ -f "$f" ] || continue
+  printf '%s\n' "$f" | grep -Eq '^google[0-9a-fA-F]+\.html$' || continue
+  cp -f "$f" public/
 done
-rm -rf public/assets && cp -R assets public/assets 2>/dev/null || true
+# Copier sans détruire la version précédente. Une copie incomplète fait échouer le build.
+mkdir -p public/assets
+cp -R assets/. public/assets/
 printf '  %-18s %s Ko (gzip %s Ko) — canonique : %s\n' "index.html" \
   "$(( $(wc -c < index.html) / 1024 ))" "$(( $(gzip -9 -c index.html | wc -c) / 1024 ))" "$URL"

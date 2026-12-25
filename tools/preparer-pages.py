@@ -2,6 +2,7 @@
 from pathlib import Path
 import copy
 import hashlib
+import base64
 import html
 import json
 import re
@@ -23,14 +24,30 @@ PAGES={
 def absolute_assets(content):
     return re.sub(r'(?<![/\w-])assets/', '/assets/', content)
 
-def bundled_asset(extension, content):
+def bundled_asset(extension, content, nom='boutique'):
     # Un nom dépendant du contenu permet de réutiliser le cache entre les pages.
     data = absolute_assets(content).encode('utf-8')
     digest = hashlib.sha256(data).hexdigest()[:12]
-    file = Path('assets') / extension / f'boutique-{digest}.{extension}'
+    file = Path('assets') / extension / f'{nom}-{digest}.{extension}'
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_bytes(data)
     return file
+
+def ressources_signees(page):
+    """Lier les fichiers locaux aux octets vérifiés pendant cet assemblage."""
+    def empreinte(match):
+        source = Path(match['fichier'])
+        digest = base64.b64encode(hashlib.sha384(source.read_bytes()).digest()).decode('ascii')
+        return match[0] + ' integrity="sha384-' + digest + '"'
+    return re.sub(r'(?:(?:<script defer src)|(?:<link rel="stylesheet" href))="/(?P<fichier>assets/[\w/-]+\.(?:css|js))(?:\?[^"]*)?"', empreinte, page)
+
+def photos_maison(body):
+    # Un seul balisage source pour la photo différée et la version sans scripts.
+    def photo(m):
+        originale=m[2]
+        repli=re.sub(r' id="[^"]+"', '', originale)
+        return m[1]+'<template data-photo-maison>'+originale+'</template><noscript>'+repli+'</noscript></div>'
+    return re.sub(r'(<div class="edition-recit-photo">)(.*?)</div>', photo, body, flags=re.S)
 
 def home_image_preload(body):
     """Reprend les candidats de la première photo pour télécharger le même fichier que <picture>."""
@@ -71,12 +88,15 @@ def main():
     assert '@@PAGE@@' in template and '@@ROUTE@@' in template
     stylesheet = bundled_asset('css', css(Path('.build/site.css').read_text()))
     script = bundled_asset('js', js(Path('.build/site.js').read_text()))
+    carrousel = bundled_asset('js', js(Path('assets/js/carrousel-accueil.js').read_text()), 'carrousel')
     template = template.replace('@@CSS_BOUTIQUE@@', '/' + stylesheet.as_posix())
     template = template.replace('@@JS_BOUTIQUE@@', '/' + script.as_posix())
     template = template.replace('@@ROUTAGE@@', Path('src/scripts/00b-pages.js').read_text())
     seo=json.loads(Path('.build/seo.json').read_text())
     for route,(path,title,desc) in PAGES.items():
         body=Path('src/pages/'+route+'.html').read_text()
+        if route == 'home':
+            body = photos_maison(body)
         if route == 'aide':
             body = body.replace('@@POINTURES@@', size_rows())
         body=body.replace('@@CATALOGUE@@',Path('.build/catalogue-repli.html').read_text())
@@ -87,12 +107,16 @@ def main():
         page=re.sub(r'<link rel="canonical" href="[^"]*">','<link rel="canonical" href="'+origin+path+'">',page,count=1)
         page=re.sub(r'<script type="application/ld\+json">.*?</script>',lambda m:'<script type="application/ld+json">'+schema_for(seo,route,origin+path,title,desc)+'</script>',page,count=1,flags=re.S)
         page=page.replace('@@PRELOAD_IMAGE@@',home_image_preload(body) if route=='home' else '')
-        page=absolute_assets(page)
+        page=page.replace('@@CARROUSEL@@', '/' + carrousel.as_posix())
+        page=ressources_signees(absolute_assets(page))
         out=Path(path)/'index.html';out.parent.mkdir(parents=True,exist_ok=True);out.write_text(page)
         minifier(str(out))
         subprocess.run([sys.executable,'csp.py',str(out),str(script)],check=True,stdout=subprocess.DEVNULL)
         public=Path('public')/path/'index.html';public.parent.mkdir(parents=True,exist_ok=True)
-        public.write_text(out.read_text().replace('<meta name="referrer"','<meta name="benka-api" content="oui">\n<meta name="referrer"',1))
+        # Le serveur renvoie la directive de mise à niveau dans son en-tête HTTPS.
+        # Une visite locale en HTTP doit aussi fonctionner sous WebKit.
+        interne = out.read_text().replace('; upgrade-insecure-requests"', '"', 1)
+        public.write_text(interne.replace('<meta name="referrer"','<meta name="benka-api" content="oui">\n<meta name="referrer"',1))
         print('  page '+(path or '/')+' : '+str(out.stat().st_size//1024)+' Ko')
     today=datetime.date.today().isoformat()
     entries=''.join('<url><loc>'+origin+path+'</loc><lastmod>'+today+'</lastmod></url>' for path,_,_ in PAGES.values())

@@ -1,5 +1,6 @@
 """Sépare le moteur 3D du parcours d'achat et prépare ses images responsive."""
 import hashlib
+import base64
 import re
 from pathlib import Path
 import sys
@@ -15,7 +16,9 @@ def preparer():
     dossier.mkdir(parents=True, exist_ok=True)
     source = dossier / ('showroom-' + empreinte + '.js')
     source.write_text(code)
-    Path('.build/showroom-manifest.js').write_text(f"const SHOWROOM_SOURCE='{source.as_posix()}';\n")
+    integrity = base64.b64encode(hashlib.sha384(code.encode()).digest()).decode('ascii')
+    Path('.build/showroom-manifest.js').write_text(
+        f"const SHOWROOM_SOURCE='{source.as_posix()}';\nconst SHOWROOM_INTEGRITE='sha384-{integrity}';\n")
     with Path('.build/site.js').open('w') as sortie:
         for chemin in [Path('.build/photos.js'), Path('.build/showroom-manifest.js')]:
             if chemin.exists():

@@ -36,23 +36,20 @@ draw();
     const p=prod(f.id);
     mesure('ViewContent',{content_type:'product',content_ids:[refMeta(f.id,f.c)],
       content_name:p.name+' '+colorName(p,f.c),value:priceOf(p),currency:'MAD'});}})();
-if(!HASCLAUDE){
-  TOKEN=lsGet('benkashoes.token')||'';
-  S.canAdmin=true;loadLocal();
-  draw();
-  (async function(){
-    // Sur l'hébergement statique il n'y a pas de serveur : sonder /api/catalog
-    // coûterait un aller-retour et un 404 rouge dans la console à chaque
-    // visiteur. build.sh ne pose ce repère que sur la page servie par server.js.
-    if(!document.querySelector('meta[name="benka-api"]'))return;
-    let cat;try{cat=await api('catalog');}catch(e){return;}   // serveur injoignable : on reste en carnet local
-    MODE='api';appliquerCatalogueServeur(cat);S.orders=[];S.canAdmin=false;
-    if(TOKEN){try{await api('session');S.canAdmin=true;await loadOrders();}
-      catch(e){TOKEN='';lsSet('benkashoes.token','');}}
-    draw();
-    setInterval(()=>{if(S.canAdmin&&location.hash==='#admin'&&!S.panel&&S.admTab==='commandes')
-      loadOrders().then(draw);},20000);
-  })();
+if(MODE==='local'){
+  S.canAdmin=true;draw();
+}
+if(MODE==='api'){
+  // Une session d'administration est liée à cet onglet et reste en mémoire.
+  try{localStorage.removeItem('benkashoes.token');}catch(e){}
+  refreshCatalog().then(()=>{S.stockRecu??={};actualiserAccueil?.();draw();});
+  setInterval(()=>{if(S.canAdmin&&espaceAtelier()&&!S.panel&&S.admTab==='commandes')
+    loadOrders().then(draw);},20000);
+  addEventListener('pagehide',()=>{
+    fermerSessionAtelier();
+    document.getElementById('admview').replaceChildren();
+    if(espaceAtelier())draw();
+  });
 }
 suivreStockTableur();
 
@@ -65,7 +62,7 @@ suivreStockTableur();
   if(db){
     try{const snap=await db.doc('settings/catalog').get();
       if(snap.exists)S.ov=nettoyerCatalogue(snap.data());}catch(e){}
-    db.collection('orders').orderBy('createdAt','desc').limit(500).onSnapshot(
+    if(S.canAdmin)db.collection('orders').orderBy('createdAt','desc').limit(500).onSnapshot(
       s=>{S.orders=nettoyerListe(s.docs.map(d=>d.data()));draw();},
       ()=>{});
   }
@@ -97,7 +94,7 @@ function chargerStockCache(){
   S.ov.stock=Object.assign({},S.ov.stock,cache.stock);return true;
 }
 function preparerPanierLocal(){
-  if(!HASCLAUDE)S.ov=nettoyerCatalogue(lsGet('benkashoes.catalog'));
+  if(typeof MODE!=='undefined'&&MODE==='local')S.ov=nettoyerCatalogue(lsGet('benkashoes.catalog'));
   chargerStockCache();
   S.cart=lireSelectionPanier(lsGet('benkashoes.cart'));
   syncCart();

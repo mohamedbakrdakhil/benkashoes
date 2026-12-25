@@ -25,7 +25,7 @@ function admHTML(){
     <h2 style="font-size:1.5rem;margin-bottom:10px">Réservé à l'atelier</h2>
     <p class="serif">Cet espace affiche les commandes et le stock. Il s'ouvre uniquement pour le compte propriétaire de la boutique${S.me?` — vous êtes connecté comme ${esc(S.me)}, sans droit d'édition sur cette page.`:', connecté sur claude.ai.'}</p>
     <a class="btn btn-out" href="#top" data-act="toshop" style="margin-top:22px">Retour à la boutique</a></div></div>`;
-  const warn=MODE==='local'?`<div class="wrap" style="padding-top:18px"><div class="callout"><b>Carnet de commandes local.</b> Sur cette version hébergée, les commandes et le stock sont enregistrés dans ce navigateur, sur cet appareil uniquement. Sauvegardez régulièrement le fichier JSON. Cet espace n'est pas protégé par mot de passe : qui connaît l'adresse peut l'ouvrir.</div></div>`:'';
+  const warn=MODE==='local'?'<div class="wrap"><div class="callout">Aperçu local. Les commandes de démonstration disparaissent à la fermeture de la page.</div></div>':'';
   if(S.admTab==='catalogue') return hd+warn+admCatalogue();
   return hd+warn+admOrders();
 }
