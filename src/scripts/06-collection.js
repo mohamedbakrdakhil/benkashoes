@@ -236,7 +236,7 @@ function renderGrid(){
 function productCard(p,c,i){
     const out=totStockCol(p,c)===0;
     // Le bandeau du modèle ne se répète pas sur chaque coloris.
-    const ruban=out?`<span class="card-flag out">'+(p.id==='opus'&&c==='taupe'?'Rupture':'Indisponible en ligne')+''</span>`
+    const ruban=out?'<span class="card-flag out">'+(p.id==="opus"&&c==="taupe"?"Rupture":"Indisponible en ligne")+'</span>'
                    :((p.vedette?c===p.vedette:i===0)&&p.flag
                        ?`<span class="card-flag">${p.flag}</span>`:'');
     return `<button class="card" data-act="open" data-id="${p.id}" data-c="${c}">
